@@ -10,3 +10,4 @@ export_credentials.cfg
 /build/
 *.aab
 *.apk
+build_info.txt

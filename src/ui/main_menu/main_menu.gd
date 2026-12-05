@@ -5,6 +5,7 @@ extends Control
 @onready var continue_button: Button = %ContinueButton
 @onready var quit_button: Button = %QuitButton
 @onready var gems_label: Label = %GemsLabel
+@onready var version_label: Label = %VersionLabel
 
 
 func _ready() -> void:
@@ -12,6 +13,8 @@ func _ready() -> void:
 	continue_button.visible = SaveManager.has_run_save()
 	quit_button.visible = not (OS.has_feature("mobile") or OS.has_feature("web"))   # mobil ve web'de çıkış butonu gereksiz
 	gems_label.text = tr("MENU_GEMS").format({"n": int(SaveManager.meta.get("gems", 0))})
+
+	version_label.text = _version_text()
 
 	play_button.pressed.connect(_on_play)
 	continue_button.pressed.connect(_on_continue)
@@ -35,3 +38,11 @@ func _on_continue() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		get_tree().quit()
+
+
+## "v0.1.0 · abc1234" — derleme kimliği CI tarafından build_info.txt'ye yazılır.
+func _version_text() -> String:
+	var text := "v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
+	if FileAccess.file_exists("res://build_info.txt"):
+		text += " · " + FileAccess.get_file_as_string("res://build_info.txt").strip_edges()
+	return text

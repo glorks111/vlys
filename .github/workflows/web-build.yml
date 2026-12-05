@@ -51,11 +51,19 @@ jobs:
       - name: Projeyi içe aktar
         run: ~/godot/godot --headless --import 2>&1 | tee import.log
 
+      - name: Sürüm bilgisini yaz
+        run: echo "${GITHUB_SHA::7}" > build_info.txt
+
       - name: Web'e export et
+        # Dosya adlarına commit kimliği eklenir (vlys-<sha>.wasm/.pck/.js); böylece tarayıcı ve
+        # GitHub Pages önbelleği eski sürümü göstermez. Sadece index.html sabit adla kalır.
         run: |
+          SHA=${GITHUB_SHA::7}
           mkdir -p build/web
-          ~/godot/godot --headless --export-release "Web" build/web/index.html 2>&1 | tee export.log
-          test -f build/web/index.wasm
+          ~/godot/godot --headless --export-release "Web" build/web/vlys-$SHA.html 2>&1 | tee export.log
+          test -f build/web/vlys-$SHA.wasm
+          mv build/web/vlys-$SHA.html build/web/index.html
+          ls -la build/web
 
       - name: Script hatası kontrolü
         run: |
