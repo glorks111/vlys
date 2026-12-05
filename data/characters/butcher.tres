@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="he"]
+[ext_resource type="Script" path="res://src/data_types/effects/bleed_effect.gd" id="fx0"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/bleed_heal_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+max_hp = 5.0
+move_speed_pct = -5.0
+
+[sub_resource type="Resource" id="FX0"]
+script = ExtResource("fx0")
+dps = 3.0
+duration = 3.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+heal = 1.0
+cooldown = 0.5
+
+[resource]
+script = ExtResource("1_cd")
+id = &"butcher"
+name_key = "CHAR_BUTCHER"
+desc_key = "CHAR_BUTCHER_DESC"
+color = Color(0.4196, 0.2902, 0.2275, 1)
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+range_multiplier = 0.7
+melee_damage_multiplier = 1.35
+ranged_damage_multiplier = 1.0
+can_use_melee = true
+can_use_ranged = false
+max_weapon_slots = 6
+ranged_attack_speed_bonus = 0.0
+ranged_crit_bonus = 0.0
+crit_chance_multiplier = 1.0
+heal_multiplier = 1.0
+material_gain_pct = 0.0
+melee_hit_effects = Array[ExtResource("he")]([SubResource("FX0")])
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+starting_weapon_options = PackedStringArray("machete", "bat", "knife")
+hair_color = Color(0.3529, 0.2314, 0.1647, 1)
+jacket_color = Color(0.4196, 0.2902, 0.2275, 1)
+shirt_color = Color(0.8471, 0.8118, 0.7529, 1)
+pants_color = Color(0.2431, 0.2275, 0.2118, 1)
+skin_color = Color(0.9412, 0.7882, 0.6275, 1)
+accessory = 6
+accessory_color = Color(0.9098, 0.8941, 0.8627, 1)
+unlocked_by_default = true
+unlock_type = 0
+unlock_value = 0

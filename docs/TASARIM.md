@@ -1,9 +1,23 @@
-# Vlys — Tekrar Oynanabilirlik Tasarımı (Taslak v1, onay bekliyor)
+# Vlys — Tekrar Oynanabilirlik Tasarımı (v1.1, onaylandı)
 
 Sayılar projenin mevcut ölçeğine göredir: temel can 10, 15 zırh = %50 hasar azaltma, tabanca 10 hasar / 0,8 sn,
 statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 
-> Karar bekleyen: Ana run **20 dalga + isteğe bağlı sonsuz mod** (öneri) mi, yoksa 30 dalga mı?
+> **Onaylanan kararlar:** 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod · eski 10 karakter kaldırıldı,
+> yerine 5 hayatta kalan · tüm düşmanlar zombi türleri · arena koyu asfalt + barikatlı sınır.
+>
+> **Durum:** ✅ 20 dalga + Sonsuz Mod · ✅ 5 hayatta kalan + yetenekler · ✅ yeni silahlar + kanama/yanma/yavaşlatma ·
+> ✅ zombi türleri · ✅ asfalt arena · ⏳ Tehlike Kademeleri · ⏳ Başarımlar · ⏳ Boss'lar
+
+| Eski düşman | Yeni zombi | Davranış |
+|---|---|---|
+| runner | Koşan Zombi | düz kovalar |
+| splitter | Kokuşmuş Zombi | ölünce 2 Sürünen Zombi'ye ayrılır |
+| splitling | Sürünen Zombi | hızlı, küçük |
+| shooter | Asit Tüküren | mesafe korur, asit tükürür |
+| tank | Zırhlı Zombi | çok canlı, geri itmeye dirençli |
+| kamikaze | Patlayan Şişko | yaklaşır, şişer, patlar |
+| elite | Dev Zombi (elit) | halka asit + uyarılı hücum |
 
 ---
 

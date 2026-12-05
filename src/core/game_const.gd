@@ -18,7 +18,7 @@ const LAYER_PICKUP := 32        # 6: malzeme vb.
 
 # ---------------- Test ----------------
 ## game.tscn doğrudan çalıştırılınca (CI / F6) başlangıç silahları
-const TEST_START_WEAPONS := [["pistol", 1], ["shotgun", 1], ["sword", 1], ["laser", 1], ["wand", 1], ["flamethrower", 1]]
+const TEST_START_WEAPONS := [["pistol", 1], ["machete", 1], ["molotov", 1], ["bat", 1], ["nailgun", 1], ["dart", 1]]
 ## Test sürecinde tüm karakterler açık (Aşama 8'de meta ilerleme ile false yapılacak)
 const TEST_UNLOCK_ALL := true
 

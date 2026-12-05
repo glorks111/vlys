@@ -15,10 +15,14 @@
 - Geliştirme dalı: `ccr-397786e5-75z512`.
 
 ## Kullanıcının kalıcı istekleri (UNUTMA)
-- Karakter: sarı saçlı, şapkasız, çantasız kaşif. Ekran boyutuna göre büyüklük (dik ekranda devleşmemeli).
-- Düşmanlar basit şekil değil yaratık olmalı (yarasa, örümcek, balçık, böcek, mantar, akrep...).
+- Tema: ZOMBİ KIYAMETİ. Tasarım dokümanı: docs/TASARIM.md (onaylı kararlar orada).
+- Karakterler: 5 hayatta kalan (Kasap, Mühendis, Eski Asker, Kurye, Sahra Doktoru). Eski 10 karakter kaldırıldı.
+  Ekran boyutuna göre büyüklük (dik ekranda devleşmemeli).
+- Düşmanlar zombi türleri (koşan, sürünen, kokuşmuş, asit tüküren, zırhlı, patlayan şişko, dev zombi).
+- Arena: koyu asfalt (#1e2024-#26292e), çatlak/şerit/moloz/leke, paslı barikat + beton blok + dikenli tel sınır.
 - Joystick ekranın her yerinde, dokunulan yerde belirir.
-- Silah sayısı fazla olmalı (şu an 17 aile × 4 tier), dalga sayısı fazla (30), karakter sayısı fazla (10).
-- Her dalga sonunda seçenek: özellik (stat) seçimi + silah/eşya seçimi (mağaza). Run başında silah seçimi.
-- Her dalgada oyun bir tık daha zorlaşmalı (can, hasar, hız, yoğunluk artışı — wave_config.tres).
+- Run 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod. Her dalgada oyun bir tık zorlaşır (wave_config.tres).
+- Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
+- Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
+- Sıradaki adımlar: Tehlike Kademeleri 0-5, Başarımlar/kilitler, Boss'lar (docs/TASARIM.md).
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

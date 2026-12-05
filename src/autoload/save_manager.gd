@@ -31,7 +31,7 @@ func _default_meta() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"gems": 0,
-		"unlocked_characters": ["soldier", "barbarian", "lucky"],
+		"unlocked_characters": ["butcher", "engineer", "veteran"],
 		"unlocked_weapons": ["knife", "sword", "pistol", "smg"],
 		"max_difficulty_unlocked": 0,
 		"permanent_upgrades": {},

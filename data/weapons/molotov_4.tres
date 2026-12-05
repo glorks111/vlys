@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/burn_effect.gd" id="3_fx"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 1.0
+dps = 7.2
+duration = 4.0
+
+[resource]
+script = ExtResource("1_wd")
+id = &"molotov_4"
+family = &"molotov"
+name_key = "WEAPON_MOLOTOV"
+tier = 4
+kind = 1
+style = 8
+base_damage = 28.8
+stat_scaling = 1.16
+cooldown = 1.404
+attack_range = 410.0
+crit_chance = 0.09
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 620.0
+pierce = 0
+aoe_radius = 120.0
+swing_arc_degrees = 130.0
+price = 266
+effects = Array[ExtResource("4_he")]([SubResource("FX")])

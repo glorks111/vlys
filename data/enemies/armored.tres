@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_ed")
-id = &"tank"
-name_key = "ENEMY_TANK"
+id = &"armored"
+name_key = "ENEMY_ARMORED"
 behavior = 1
 scene = ExtResource("2_scene")
 max_hp = 40.0
@@ -17,7 +17,7 @@ first_wave = 6
 spawn_weight = 3.0
 group_size = 1
 material_drop = 3
-species = 3
-color = Color(0.2471, 0.6824, 0.6039, 1)
+species = 4
+color = Color(0.1843, 0.2431, 0.3333, 1)
 radius = 34.0
 

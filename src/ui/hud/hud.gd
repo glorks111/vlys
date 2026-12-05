@@ -65,5 +65,5 @@ func _on_timer_changed(time_left: float) -> void:
 
 
 func _refresh_texts() -> void:
-	wave_label.text = tr("HUD_WAVE").format({"n": _wave})
+	wave_label.text = tr("HUD_WAVE_ENDLESS" if RunState.endless else "HUD_WAVE").format({"n": _wave, "m": RunState.get_config().total_waves})
 	level_label.text = tr("HUD_LEVEL").format({"n": RunState.level})

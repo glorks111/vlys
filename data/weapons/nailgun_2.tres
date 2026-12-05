@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/nailgun_3.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"nailgun_2"
+family = &"nailgun"
+name_key = "WEAPON_NAILGUN"
+tier = 2
+kind = 1
+style = 6
+base_damage = 8.0
+stat_scaling = 0.69
+cooldown = 0.23
+attack_range = 410.0
+crit_chance = 0.07
+crit_multiplier = 2.0
+knockback = 5.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 6.0
+projectile_speed = 1700.0
+pierce = 3
+aoe_radius = 0.0
+swing_arc_degrees = 110.0
+price = 68
+next_tier = ExtResource("2_next")

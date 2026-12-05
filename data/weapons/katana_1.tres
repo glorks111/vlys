@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/katana_2.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"katana_1"
+family = &"katana"
+name_key = "WEAPON_KATANA"
+tier = 1
+kind = 0
+style = 1
+base_damage = 14
+stat_scaling = 1.2
+cooldown = 0.9
+attack_range = 200.0
+crit_chance = 0.2
+crit_multiplier = 2.0
+knockback = 25.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 160.0
+price = 45
+next_tier = ExtResource("2_next")

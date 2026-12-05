@@ -46,6 +46,8 @@ enum Style {
 @export var pierce: int = 0                ## kaç düşmanı delip geçer
 @export var aoe_radius: float = 0.0        ## EXPLOSIVE için patlama yarıçapı
 @export var swing_arc_degrees: float = 100.0 ## SWING için yay açısı
+## Vuruş efektleri (kanama, yanma, yavaşlatma). Alan hasarında patlamadaki herkese uygulanır.
+@export var effects: Array[HitEffect] = []
 
 @export_group("Mağaza")
 @export var price: int = 20

@@ -2,10 +2,25 @@
 
 [ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
 [ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/turret_ability.gd" id="ab0"]
+[ext_resource type="Script" path="res://src/data_types/abilities/barricade_ability.gd" id="ab1"]
 
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 ranged_damage = 1.0
+damage_pct = -15.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+interval = 10.0
+max_count = 3
+
+[sub_resource type="Resource" id="AB1"]
+script = ExtResource("ab1")
+interval = 20.0
+hp = 60.0
+duration = 8.0
 
 [resource]
 script = ExtResource("1_cd")
@@ -20,9 +35,14 @@ melee_damage_multiplier = 1.0
 ranged_damage_multiplier = 1.0
 can_use_melee = true
 can_use_ranged = true
-ability = 1
-ability_interval = 10.0
-starting_weapon_options = PackedStringArray("pistol", "laser", "smg")
+max_weapon_slots = 4
+ranged_attack_speed_bonus = 0.0
+ranged_crit_bonus = 0.0
+crit_chance_multiplier = 1.0
+heal_multiplier = 1.0
+material_gain_pct = 0.0
+abilities = Array[ExtResource("ca")]([SubResource("AB0"), SubResource("AB1")])
+starting_weapon_options = PackedStringArray("wrench", "nailgun", "pistol")
 hair_color = Color(0.5451, 0.3529, 0.1686, 1)
 jacket_color = Color(0.8784, 0.5373, 0.1686, 1)
 shirt_color = Color(0.9451, 0.8902, 0.7686, 1)
@@ -30,6 +50,6 @@ pants_color = Color(0.2431, 0.3529, 0.4784, 1)
 skin_color = Color(0.949, 0.7569, 0.5608, 1)
 accessory = 4
 accessory_color = Color(1, 0.6471, 0.2392, 1)
-unlocked_by_default = false
-unlock_type = 1
-unlock_value = 20
+unlocked_by_default = true
+unlock_type = 0
+unlock_value = 0

@@ -20,6 +20,8 @@ var _hit: Dictionary = {}   # aynı düşmana iki kez vurmasın
 var _homing_target: Enemy
 var _homing_timer: float = 0.0
 var _tint: Color = Color.WHITE
+var _effects: Array = []
+var _family: StringName = &""
 var _active: bool = false
 
 
@@ -54,6 +56,8 @@ func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_c
 	_homing_target = null
 	_homing_timer = 0.0
 	_tint = data.get_tier_color()
+	_effects = data.effects
+	_family = data.family
 	z_index = 6
 	queue_redraw()
 
@@ -90,6 +94,7 @@ func _on_area_entered(area: Area2D) -> void:
 	info.direction = velocity.normalized()
 	info.knockback = _knockback
 	info.life_steal_chance = _life_steal
+	info.effects = _effects
 	Combat.apply_hit(enemy, info)
 	_pierce_left -= 1
 	if _pierce_left < 0:
@@ -114,12 +119,28 @@ func _finish() -> void:
 		return
 	_active = false
 	if _aoe_radius > 0.0:
-		Combat.explode(global_position, _aoe_radius, _base_damage, _crit_chance, _crit_multiplier, _knockback, _life_steal)
+		Combat.explode(global_position, _aoe_radius, _base_damage, _crit_chance, _crit_multiplier, _knockback, _life_steal, _effects)
 	Pools.despawn(self)
 
 
 func _draw() -> void:
 	var outline := Color("2b1d2e")
+	match _family:
+		&"molotov":   # dönen şişe
+			draw_rect(Rect2(-8, -5, 13, 10), outline)
+			draw_rect(Rect2(-6, -3.5, 10, 7), Color(0.45, 0.7, 0.35))
+			draw_rect(Rect2(5, -2, 6, 4), Color("e8dcc0"))
+			draw_circle(Vector2(12, 0), 4.0, Color(1.0, 0.6, 0.15, 0.9))
+			return
+		&"dart":
+			draw_line(Vector2(-12, 0), Vector2(6, 0), outline, 5.0, true)
+			draw_line(Vector2(-11, 0), Vector2(5, 0), Color("e8e8e8"), 2.5, true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-12, -5), Vector2(-6, 0), Vector2(-12, 5)]), Color("4fa36b"))
+			return
+		&"nailgun":
+			draw_line(Vector2(-8, 0), Vector2(6, 0), outline, 5.0, true)
+			draw_line(Vector2(-7, 0), Vector2(5, 0), Color("c9ced6"), 2.5, true)
+			return
 	match style:
 		WeaponData.Style.PIERCE:
 			draw_line(Vector2(-26, 0), Vector2(8, 0), outline, 8.0, true)

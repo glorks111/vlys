@@ -1,22 +1,31 @@
 class_name IntermissionPanel
 extends Control
-## Geçici dalga arası paneli. Aşama 5-6'da yerini level-up ve mağaza ekranlarına bırakacak;
-## oyun sonu (zafer/yenilgi) mesajı için kullanılmaya devam edecek.
+## Oyun sonu paneli (zafer / yenilgi). Zaferde ikinci buton: Sonsuz Mod.
 
 signal continue_pressed
+signal secondary_pressed
 
 @onready var title_label: Label = %TitleLabel
 @onready var continue_button: Button = %ContinueButton
 
 
+var _secondary: Button
+
+
 func _ready() -> void:
 	visible = false
 	continue_button.pressed.connect(_on_continue)
+	_secondary = UiKit.button("", 30, continue_button.custom_minimum_size, Color("b0482a"))
+	_secondary.visible = false
+	_secondary.pressed.connect(_on_secondary)
+	continue_button.get_parent().add_child(_secondary)
 
 
-func show_message(title: String, button_text: String) -> void:
+func show_message(title: String, button_text: String, secondary_text: String = "") -> void:
 	title_label.text = title
 	continue_button.text = button_text
+	_secondary.text = secondary_text
+	_secondary.visible = secondary_text != ""
 	visible = true
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
@@ -25,3 +34,8 @@ func show_message(title: String, button_text: String) -> void:
 func _on_continue() -> void:
 	visible = false
 	continue_pressed.emit()
+
+
+func _on_secondary() -> void:
+	visible = false
+	secondary_pressed.emit()

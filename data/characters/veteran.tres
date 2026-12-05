@@ -5,13 +5,15 @@
 
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
-
+attack_range = 40.0
+move_speed_pct = -5.0
+dodge = -5.0
 
 [resource]
 script = ExtResource("1_cd")
-id = &"soldier"
-name_key = "CHAR_SOLDIER"
-desc_key = "CHAR_SOLDIER_DESC"
+id = &"veteran"
+name_key = "CHAR_VETERAN"
+desc_key = "CHAR_VETERAN_DESC"
 color = Color(0.3647, 0.4196, 0.2078, 1)
 stat_modifiers = SubResource("S")
 max_hp_multiplier = 1.0
@@ -20,16 +22,20 @@ melee_damage_multiplier = 1.0
 ranged_damage_multiplier = 1.25
 can_use_melee = false
 can_use_ranged = true
-ability = 0
-ability_interval = 10.0
-starting_weapon_options = PackedStringArray("pistol", "smg", "shotgun", "sniper")
-hair_color = Color(0.4196, 0.2902, 0.1686, 1)
+max_weapon_slots = 6
+ranged_attack_speed_bonus = 10.0
+ranged_crit_bonus = 10.0
+crit_chance_multiplier = 1.0
+heal_multiplier = 1.0
+material_gain_pct = 0.0
+starting_weapon_options = PackedStringArray("pistol", "shotgun", "revolver")
+hair_color = Color(0.2902, 0.2275, 0.1647, 1)
 jacket_color = Color(0.3647, 0.4196, 0.2078, 1)
 shirt_color = Color(0.6549, 0.6902, 0.4784, 1)
 pants_color = Color(0.3098, 0.3529, 0.1882, 1)
-skin_color = Color(0.9412, 0.7882, 0.6275, 1)
-accessory = 1
-accessory_color = Color(0.2392, 0.2902, 0.1412, 1)
+skin_color = Color(0.9098, 0.7216, 0.5608, 1)
+accessory = 5
+accessory_color = Color(0.3373, 0.3882, 0.2275, 1)
 unlocked_by_default = true
 unlock_type = 0
 unlock_value = 0

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/enemies/enemy.gd" id="1_enemy"]
-[ext_resource type="Script" path="res://src/enemies/creature_visual.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/enemies/zombie_visual.gd" id="2_shape"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
 resource_local_to_scene = true

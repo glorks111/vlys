@@ -49,8 +49,8 @@ func start_wave(p_wave: int) -> void:
 	_spawn_budget = 2.0   # dalga başında küçük bir ilk grup
 	_next_pick = null
 	clear_pending()
-	_elite_wave = not config.is_boss_wave(wave) and spawn_table.is_elite_wave(
-		wave, config.get_difficulty(RunState.difficulty), RunState.rng)
+	_elite_wave = not config.is_boss_wave(wave) and (spawn_table.is_elite_wave(
+		wave, config.get_difficulty(RunState.difficulty), RunState.rng) or (RunState.endless and wave % 3 == 0))
 	_elite_queued = false
 	running = true
 	Events.wave_started.emit(wave, time_left)

@@ -45,12 +45,12 @@ color = Color(1, 0.309804, 0.368627, 1)
 
 [resource]
 script = ExtResource("1_wave")
-total_waves = 30
+total_waves = 20
 first_wave_duration = 20.0
 duration_step = 5.0
 max_wave_duration = 60.0
-mini_boss_waves = PackedInt32Array(10, 20)
-final_boss_wave = 30
+mini_boss_waves = PackedInt32Array(10)
+final_boss_wave = 20
 base_spawn_rate = 1.2
 spawn_rate_per_wave = 0.35
 max_spawn_rate = 9.0

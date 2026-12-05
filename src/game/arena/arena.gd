@@ -1,27 +1,29 @@
 @tool
 class_name Arena
 extends Node2D
-## Kapalı kare arena. Zemini çizer, dört kenara duvar çarpışması kurar,
-## doğma noktası / sınır hesapları için yardımcı fonksiyonlar sunar.
-## Arena (0,0) köşesinden size'a kadar uzanır.
-
-@export var size: Vector2 = Vector2(2400, 2400):
-	set(v): size = v; queue_redraw()
-@export var tile_size: float = 120.0:
-	set(v): tile_size = maxf(v, 16.0); queue_redraw()
-@export var floor_color_a: Color = Color("7cc48f"):
-	set(v): floor_color_a = v; queue_redraw()
-@export var floor_color_b: Color = Color("72ba86"):
-	set(v): floor_color_b = v; queue_redraw()
-@export var border_color: Color = Color("2b1d2e"):
-	set(v): border_color = v; queue_redraw()
-@export var border_width: float = 24.0:
-	set(v): border_width = v; queue_redraw()
+## Kapalı hayatta kalma arenası (zombi kıyameti teması). Görseller tamamen prosedürel:
+##  - Ground  : asfalt shader'ı (koyu mat tonlar, tane, beton yamaları, yağ/kir lekeleri)
+##  - Marks   : soluk yol şeritleri ve yaya geçidi
+##  - Detail_*: çatlaklar, çakıl, moloz, kan izi, rögar kapakları, lastik izleri.
+##              4x4 parçaya bölünür; ekran dışındaki parçalar çizilmez (görünürlük ayıklaması).
+##  - Border_*: arena dışı karanlık zemin + beton bariyerler, paslı metal barikatlar, dikenli tel
+## Çizimler bir kez kaydedilir, sonra önbellekten gelir (her karede yeniden hesaplanmaz).
+## Çarpışma: dört kenarda görünmez duvar. Arena (0,0) köşesinden size'a kadar uzanır.
 
 const WALL_THICKNESS := 200.0
+const CHUNKS := 4
+const SHADER := preload("res://src/game/arena/asphalt.gdshader")
+
+@export var size: Vector2 = Vector2(2400, 2400):
+	set(v): size = v; _rebuild_visuals()
+@export var detail_seed: int = 1337:
+	set(v): detail_seed = v; _rebuild_visuals()
+
+var _visual_root: Node2D
 
 
 func _ready() -> void:
+	_rebuild_visuals()
 	if not Engine.is_editor_hint():
 		_build_walls()
 
@@ -65,19 +67,279 @@ func random_edge_point(rng: RandomNumberGenerator, avoid_point: Vector2, min_dis
 	return p
 
 
-func _draw() -> void:
-	# Damalı zemin (yalnızca bir kez çizilir, sonra önbellekten gelir)
-	var cols := ceili(size.x / tile_size)
-	var rows := ceili(size.y / tile_size)
-	draw_rect(Rect2(Vector2.ZERO, size), floor_color_a)
-	for y in rows:
-		for x in cols:
-			if (x + y) % 2 == 1:
-				var tile := Rect2(Vector2(x, y) * tile_size, Vector2(tile_size, tile_size))
-				draw_rect(tile.intersection(Rect2(Vector2.ZERO, size)), floor_color_b)
-	# Kalın dış çizgi
-	var half := border_width * 0.5
-	draw_rect(Rect2(Vector2(-half, -half), size + Vector2(border_width, border_width)), border_color, false, border_width)
+# ---------------- Görsel kurulum ----------------
+
+func _rebuild_visuals() -> void:
+	if not is_inside_tree():
+		return
+	if _visual_root:
+		_visual_root.queue_free()
+	_visual_root = Node2D.new()
+	_visual_root.name = "Visuals"
+	_visual_root.show_behind_parent = true
+	add_child(_visual_root)
+
+	# Arena dışı karanlık zemin + sınır barikatları (en altta)
+	for side in 4:
+		var b := Node2D.new()
+		b.name = "Border_%d" % side
+		b.draw.connect(_draw_border.bind(b, side))
+		_visual_root.add_child(b)
+
+	var ground := ColorRect.new()
+	ground.name = "Ground"
+	ground.size = size
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	ground.material = mat
+	_visual_root.add_child(ground)
+
+	var marks := Node2D.new()
+	marks.name = "Marks"
+	marks.draw.connect(_draw_marks.bind(marks))
+	_visual_root.add_child(marks)
+
+	var chunks := _generate_details()
+	for key: Vector2i in chunks:
+		var c := Node2D.new()
+		c.name = "Detail_%d_%d" % [key.x, key.y]
+		c.draw.connect(_draw_details.bind(c, chunks[key]))
+		_visual_root.add_child(c)
+
+
+func _generate_details() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = detail_seed
+	var chunk_size := size / CHUNKS
+	var chunks := {}
+	var add := func(pos: Vector2, item: Dictionary) -> void:
+		var key := Vector2i(clampi(int(pos.x / chunk_size.x), 0, CHUNKS - 1), clampi(int(pos.y / chunk_size.y), 0, CHUNKS - 1))
+		if not chunks.has(key):
+			chunks[key] = []
+		chunks[key].append(item)
+	var area := size.x * size.y / (2400.0 * 2400.0)
+
+	# Lastik izleri
+	for i in int(8 * area):
+		var c := _rand_point(rng, 100.0)
+		var r := rng.randf_range(160.0, 380.0)
+		var a0 := rng.randf() * TAU
+		add.call(c, {"t": "skid", "c": c, "r": r, "a0": a0, "a1": a0 + rng.randf_range(0.5, 1.3)})
+	# Kan izleri
+	for i in int(14 * area):
+		var c := _rand_point(rng, 80.0)
+		var drops: Array = []
+		for d in 6:
+			drops.append([c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(14.0, 42.0), rng.randf_range(2.0, 6.0)])
+		add.call(c, {"t": "blood", "c": c, "r": rng.randf_range(10.0, 22.0), "drops": drops})
+	# Rögar kapakları
+	for i in int(5 * area):
+		var c := _rand_point(rng, 150.0)
+		add.call(c, {"t": "manhole", "c": c})
+	# Çatlaklar
+	for i in int(95 * area):
+		var p := _rand_point(rng, 20.0)
+		var pts := _crack_points(rng, p, rng.randi_range(5, 9), 14.0, 40.0)
+		var branch := PackedVector2Array()
+		if rng.randf() < 0.4:
+			branch = _crack_points(rng, pts[pts.size() / 2], 3, 10.0, 24.0)
+		add.call(p, {"t": "crack", "pts": pts, "branch": branch})
+	# Moloz parçaları
+	for i in int(32 * area):
+		var c := _rand_point(rng, 40.0)
+		var v := rng.randf_range(0.34, 0.46)
+		add.call(c, {"t": "rubble", "pts": _rock_points(rng, c, rng.randf_range(6.0, 14.0), 6), "col": Color(v, v, v * 0.98)})
+	# Çakıl taşları
+	for i in int(520 * area):
+		var c := _rand_point(rng, 10.0)
+		var v := rng.randf_range(0.2, 0.36)
+		add.call(c, {"t": "gravel", "pts": _rock_points(rng, c, rng.randf_range(1.5, 4.0), 5),
+				"col": Color(v, v, v + 0.012, rng.randf_range(0.6, 0.95))})
+	return chunks
+
+
+func _rand_point(rng: RandomNumberGenerator, margin: float) -> Vector2:
+	return Vector2(rng.randf_range(margin, size.x - margin), rng.randf_range(margin, size.y - margin))
+
+
+func _crack_points(rng: RandomNumberGenerator, start: Vector2, count: int, min_len: float, max_len: float) -> PackedVector2Array:
+	var pts := PackedVector2Array([start])
+	var a := rng.randf() * TAU
+	var p := start
+	for i in count:
+		a += rng.randf_range(-0.7, 0.7)
+		p += Vector2.from_angle(a) * rng.randf_range(min_len, max_len)
+		pts.append(p)
+	return pts
+
+
+func _rock_points(rng: RandomNumberGenerator, c: Vector2, r: float, n: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var off := rng.randf() * TAU
+	for i in n:
+		pts.append(c + Vector2.from_angle(off + TAU * i / n) * r * rng.randf_range(0.65, 1.15))
+	return pts
+
+
+# ---------------- Çizim ----------------
+
+func _draw_details(ci: Node2D, items: Array) -> void:
+	for it: Dictionary in items:
+		match it["t"]:
+			"skid":
+				for off in [-9.0, 9.0]:
+					ci.draw_arc(it["c"], it["r"] + off, it["a0"], it["a1"], 24, Color(0.04, 0.04, 0.045, 0.32), 6.0, true)
+			"blood":
+				ci.draw_circle(it["c"], it["r"], Color(0.24, 0.05, 0.06, 0.5))
+				ci.draw_circle(it["c"] + Vector2(it["r"] * 0.4, -it["r"] * 0.2), it["r"] * 0.6, Color(0.2, 0.04, 0.05, 0.45))
+				for d in it["drops"]:
+					ci.draw_circle(d[0], d[1], Color(0.24, 0.05, 0.06, 0.5))
+			"manhole":
+				var c: Vector2 = it["c"]
+				ci.draw_circle(c, 28.0, Color(0.07, 0.07, 0.08))
+				ci.draw_circle(c, 25.0, Color(0.16, 0.16, 0.17))
+				ci.draw_arc(c, 25.0, 0.0, TAU, 28, Color(0.24, 0.24, 0.25), 2.0, true)
+				for k in range(-2, 3):
+					var y := k * 8.0
+					var hw := sqrt(maxf(22.0 * 22.0 - y * y, 0.0))
+					ci.draw_line(c + Vector2(-hw, y), c + Vector2(hw, y), Color(0.09, 0.09, 0.1), 2.0)
+			"crack":
+				var pts: PackedVector2Array = it["pts"]
+				ci.draw_polyline(pts, Color(0.04, 0.04, 0.05, 0.6), 2.4, true)
+				var hl := pts.duplicate()
+				for k in hl.size():
+					hl[k] += Vector2(1.2, 1.2)
+				ci.draw_polyline(hl, Color(1, 1, 1, 0.035), 1.2, true)
+				var br: PackedVector2Array = it["branch"]
+				if br.size() > 1:
+					ci.draw_polyline(br, Color(0.04, 0.04, 0.05, 0.5), 1.5, true)
+			"rubble":
+				var pts: PackedVector2Array = it["pts"]
+				var sh := pts.duplicate()
+				for k in sh.size():
+					sh[k] += Vector2(2.5, 3.0)
+				ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+				ci.draw_colored_polygon(pts, it["col"])
+				var closed := pts.duplicate()
+				closed.append(pts[0])
+				ci.draw_polyline(closed, Color(0.12, 0.12, 0.13), 1.5, true)
+			"gravel":
+				ci.draw_colored_polygon(it["pts"], it["col"])
+
+
+## Soluk yol şeritleri: yatay ve dikey bir yol, kesişimde yaya geçidi
+func _draw_marks(ci: Node2D) -> void:
+	var yellow := Color(0.78, 0.66, 0.3, 0.2)
+	var white := Color(0.85, 0.85, 0.8, 0.1)
+	var road_y := size.y * 0.38
+	var road_x := size.x * 0.64
+	var rng := RandomNumberGenerator.new()
+	rng.seed = detail_seed + 7
+	# Yatay yol: kesikli orta şerit + kenar çizgileri
+	var x := 0.0
+	while x < size.x:
+		if rng.randf() > 0.15 and absf(x - road_x) > 200.0:   # yer yer silinmiş
+			ci.draw_line(Vector2(x, road_y), Vector2(minf(x + 80.0 * rng.randf_range(0.6, 1.0), size.x), road_y), yellow, 9.0)
+		x += 150.0
+	for off in [-190.0, 190.0]:
+		ci.draw_line(Vector2(0, road_y + off), Vector2(road_x - 200.0, road_y + off), white, 6.0)
+		ci.draw_line(Vector2(road_x + 200.0, road_y + off), Vector2(size.x, road_y + off), white, 6.0)
+	# Dikey yol
+	var y := 0.0
+	while y < size.y:
+		if rng.randf() > 0.15 and absf(y - road_y) > 200.0:
+			ci.draw_line(Vector2(road_x, y), Vector2(road_x, minf(y + 80.0 * rng.randf_range(0.6, 1.0), size.y)), yellow, 9.0)
+		y += 150.0
+	for off in [-190.0, 190.0]:
+		ci.draw_line(Vector2(road_x + off, 0), Vector2(road_x + off, road_y - 200.0), white, 6.0)
+		ci.draw_line(Vector2(road_x + off, road_y + 200.0), Vector2(road_x + off, size.y), white, 6.0)
+	# Yaya geçitleri (kesişimin dört yanı)
+	for k in 9:
+		var t := -160.0 + k * 40.0
+		if rng.randf() > 0.2:
+			ci.draw_rect(Rect2(road_x - 280.0, road_y + t - 10.0, 60.0, 20.0).abs(), white)
+		if rng.randf() > 0.2:
+			ci.draw_rect(Rect2(road_x + t - 10.0, road_y - 280.0, 20.0, 60.0), white)
+		if rng.randf() > 0.2:
+			ci.draw_rect(Rect2(road_x + 220.0, road_y + t - 10.0, 60.0, 20.0), white)
+		if rng.randf() > 0.2:
+			ci.draw_rect(Rect2(road_x + t - 10.0, road_y + 220.0, 20.0, 60.0), white)
+
+
+## Bir kenarın sınırı. Yerel çerçeve: x kenar boyunca (0..uzunluk), -y arena dışına doğru.
+func _draw_border(ci: Node2D, side: int) -> void:
+	var length := size.x if side % 2 == 0 else size.y
+	match side:
+		0: ci.draw_set_transform(Vector2.ZERO, 0.0)                     # üst
+		1: ci.draw_set_transform(Vector2(size.x, 0), PI / 2.0)          # sağ
+		2: ci.draw_set_transform(size, PI)                              # alt
+		_: ci.draw_set_transform(Vector2(0, size.y), -PI / 2.0)         # sol
+	var rng := RandomNumberGenerator.new()
+	rng.seed = detail_seed + 100 + side
+	# Arena dışı karanlık zemin (köşeleri de kapatacak kadar geniş)
+	ci.draw_rect(Rect2(-420, -420, length + 420, 420), Color("121316"))
+	# Kenar bordürü
+	ci.draw_rect(Rect2(0, -6, length, 6), Color("2c2e33"))
+	# Bariyer dizisi: beton blok / paslı metal barikat
+	var x := 0.0
+	var i := 0
+	while x < length:
+		var w := minf(150.0, length - x)
+		var kind := rng.randi_range(0, 2)
+		if i % 4 == 0 or w < 150.0 or kind == 0:
+			_draw_concrete(ci, Rect2(x + 2, -46, w - 4, 38), rng)
+		else:
+			_draw_rusty(ci, Rect2(x + 2, -48, w - 4, 40), rng)
+		x += 150.0
+		i += 1
+	# Dikenli tel (bobin) bariyerlerin üstünde
+	var wire := Color(0.55, 0.56, 0.58, 0.9)
+	ci.draw_line(Vector2(0, -50), Vector2(length, -50), Color(0.35, 0.36, 0.38), 1.6)
+	var cx := 9.0
+	while cx < length:
+		ci.draw_arc(Vector2(cx, -52), 9.0, 0.0, TAU, 10, wire, 1.4)
+		ci.draw_line(Vector2(cx + 7, -56), Vector2(cx + 11, -48), wire, 1.2)   # diken
+		cx += 18.0
+	ci.draw_set_transform(Vector2.ZERO, 0.0)
+
+
+func _draw_concrete(ci: Node2D, r: Rect2, rng: RandomNumberGenerator) -> void:
+	var base := Color(0.4, 0.4, 0.39).darkened(rng.randf_range(0.0, 0.15))
+	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.4))   # gölge
+	ci.draw_rect(r, base)
+	ci.draw_rect(Rect2(r.position + Vector2(4, 3), Vector2(r.size.x - 8, 10)), base.lightened(0.18))   # üst yüz
+	# soluk uyarı şeritleri
+	var sx := r.position.x + 12.0
+	while sx < r.end.x - 18.0:
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(sx, r.end.y - 4), Vector2(sx + 10, r.end.y - 4),
+			Vector2(sx + 18, r.end.y - 14), Vector2(sx + 8, r.end.y - 14)]), Color(0.75, 0.6, 0.18, 0.35))
+		sx += 26.0
+	# çatlak ve kırıklar
+	var cp := Vector2(rng.randf_range(r.position.x + 15, r.end.x - 15), r.position.y + 14)
+	ci.draw_polyline(PackedVector2Array([cp, cp + Vector2(5, 8), cp + Vector2(2, 15), cp + Vector2(8, 22)]), Color(0.15, 0.15, 0.15, 0.8), 1.4)
+	ci.draw_rect(r, Color(0.1, 0.1, 0.11), false, 2.0)
+
+
+func _draw_rusty(ci: Node2D, r: Rect2, rng: RandomNumberGenerator) -> void:
+	var rust := Color("6e3d22").lerp(Color("8a4b2a"), rng.randf())
+	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.4))
+	ci.draw_rect(r, rust)
+	# oluklu sac
+	var x := r.position.x + 6.0
+	while x < r.end.x - 2.0:
+		ci.draw_line(Vector2(x, r.position.y + 2), Vector2(x, r.end.y - 2), rust.darkened(0.3), 2.5)
+		x += 10.0
+	# pas lekeleri
+	for k in 3:
+		var c := Vector2(rng.randf_range(r.position.x + 10, r.end.x - 10), rng.randf_range(r.position.y + 8, r.end.y - 8))
+		ci.draw_circle(c, rng.randf_range(4.0, 9.0), Color("a8602e", 0.7))
+	# direkler ve cıvatalar
+	for px in [r.position.x + 4.0, r.end.x - 10.0]:
+		ci.draw_rect(Rect2(px, r.position.y - 4, 6, r.size.y + 6), Color("3a3c40"))
+		ci.draw_circle(Vector2(px + 3, r.position.y + 6), 1.8, Color("9a9da2"))
+		ci.draw_circle(Vector2(px + 3, r.end.y - 6), 1.8, Color("9a9da2"))
+	ci.draw_rect(r, Color(0.12, 0.07, 0.04), false, 2.0)
 
 
 func _build_walls() -> void:

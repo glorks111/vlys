@@ -1,12 +1,13 @@
 class_name Enemy
 extends Area2D
 ## Tüm düşman türleri için ortak sınıf. Davranış EnemyData.behavior ile seçilir:
-##   CHASER   Koşucu   : düz kovalar
-##   TANK     Tank     : yavaş, çok canlı, geri itmeye dirençli (CHASER hareketi)
-##   SHOOTER  Atıcı    : mesafesini korur, uyarı verip mermi atar
-##   SPLITTER Bölünen  : ölünce küçük düşmanlara ayrılır (CHASER hareketi)
-##   KAMIKAZE İntiharcı: yaklaşır, yanıp söner ve patlar
-##   ELITE    Elit     : mini boss; halka mermi saldırısı + uyarılı hücum, can barı
+##   CHASER   Koşan Zombi / Sürünen : düz kovalar
+##   TANK     Zırhlı Zombi          : yavaş, çok canlı, geri itmeye dirençli (CHASER hareketi)
+##   SHOOTER  Asit Tüküren          : mesafesini korur, uyarı verip asit tükürür
+##   SPLITTER Kokuşmuş Zombi        : ölünce sürünen zombilere ayrılır (CHASER hareketi)
+##   KAMIKAZE Patlayan Şişko        : yaklaşır, şişip yanıp söner ve patlar
+##   ELITE    Dev Zombi (elit)      : halka asit saldırısı + uyarılı hücum, can barı
+## Durum etkileri: kanama, yanma (0,5 sn'de bir hasar), yavaşlatma.
 ##
 ## Performans: CharacterBody2D yerine Area2D + elle hareket; duvar yerine arenaya sıkıştırma.
 ## Üst üste binmeyi WaveManager'daki ızgara tabanlı ayrışma (separation) önler.
@@ -37,8 +38,16 @@ var _state: AiState = AiState.MOVE
 var _state_timer: float = 0.0
 var _charge_dir: Vector2 = Vector2.ZERO
 var _strafe_sign: float = 1.0
+# Durum etkileri
+var _bleed_dps: float = 0.0
+var _bleed_t: float = 0.0
+var _burn_dps: float = 0.0
+var _burn_t: float = 0.0
+var _slow: float = 0.0
+var _slow_t: float = 0.0
+var _dot_timer: float = 0.0
 
-@onready var visual: CreatureVisual = $Visual
+@onready var visual: ZombieVisual = $Visual
 @onready var shape: CollisionShape2D = $CollisionShape2D
 
 
@@ -68,6 +77,11 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 func on_spawn() -> void:
 	is_alive = true
 	_knockback = Vector2.ZERO
+	_bleed_t = 0.0
+	_burn_t = 0.0
+	_slow_t = 0.0
+	_dot_timer = 0.0
+	visual.modulate = Color.WHITE
 	separation = Vector2.ZERO
 	if not active.has(self):
 		active.append(self)
@@ -99,6 +113,10 @@ func _physics_process(delta: float) -> void:
 	var dist := to_player.length()
 	var dir := to_player / maxf(dist, 0.001)
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
+	if _bleed_t > 0.0 or _burn_t > 0.0 or _slow_t > 0.0:
+		_tick_status(delta)
+		if not is_alive:
+			return
 
 	var move: Vector2
 	match data.behavior:
@@ -113,7 +131,11 @@ func _physics_process(delta: float) -> void:
 
 	if not is_alive:   # patlamış olabilir
 		return
+	if _slow_t > 0.0:
+		move *= 1.0 - _slow
 	global_position += (move + _knockback + separation) * delta
+	if not Barricade.active.is_empty():
+		_resolve_barricades(delta)
 	global_position = arena.clamp_inside(global_position, radius)
 	if absf(move.x) > 1.0:
 		visual.set_facing(move.x)
@@ -196,6 +218,65 @@ func _ai_elite(delta: float, dir: Vector2, dist: float) -> Vector2:
 	return dir * speed
 
 
+func _resolve_barricades(delta: float) -> void:
+	for b in Barricade.active:
+		var p := b.resolve(global_position, radius)
+		if p != global_position:
+			global_position = p
+			b.take_damage(maxf(contact_damage, 1.0) * 2.0 * delta)
+
+
+# ---------------- Durum etkileri ----------------
+
+func add_bleed(dps: float, duration: float) -> void:
+	_bleed_dps = maxf(_bleed_dps if _bleed_t > 0.0 else 0.0, dps)
+	_bleed_t = maxf(_bleed_t, duration)
+	_update_tint()
+
+
+func add_burn(dps: float, duration: float) -> void:
+	_burn_dps = maxf(_burn_dps if _burn_t > 0.0 else 0.0, dps)
+	_burn_t = maxf(_burn_t, duration)
+	_update_tint()
+
+
+func add_slow(amount: float, duration: float) -> void:
+	_slow = maxf(_slow if _slow_t > 0.0 else 0.0, amount)
+	_slow_t = maxf(_slow_t, duration)
+	_update_tint()
+
+
+func is_bleeding() -> bool:
+	return _bleed_t > 0.0
+
+
+func _tick_status(delta: float) -> void:
+	_bleed_t = maxf(_bleed_t - delta, 0.0)
+	_burn_t = maxf(_burn_t - delta, 0.0)
+	_slow_t = maxf(_slow_t - delta, 0.0)
+	_dot_timer += delta
+	if _dot_timer >= 0.5:
+		_dot_timer -= 0.5
+		var dmg := (_bleed_dps if _bleed_t > 0.0 else 0.0) + (_burn_dps if _burn_t > 0.0 else 0.0)
+		if dmg > 0.0:
+			var info := HitInfo.new()
+			info.amount = maxi(1, roundi(dmg * 0.5))
+			take_hit(info, false)
+	if is_alive:
+		_update_tint()
+
+
+func _update_tint() -> void:
+	var c := Color.WHITE
+	if _burn_t > 0.0:
+		c = Color(1.0, 0.72, 0.5)
+	elif _bleed_t > 0.0:
+		c = Color(1.0, 0.65, 0.65)
+	if _slow_t > 0.0:
+		c = c * Color(0.7, 0.85, 1.0)
+	visual.modulate = c
+
+
 # ---------------- Saldırılar ----------------
 
 func _fire(dir: Vector2) -> void:
@@ -228,11 +309,11 @@ func _explode(player: Player) -> void:
 # ---------------- Hasar ----------------
 
 ## Vuruş al. Öldüyse true.
-func take_hit(info: HitInfo) -> bool:
+func take_hit(info: HitInfo, flash: bool = true) -> bool:
 	if not is_alive:
 		return false
 	hp -= info.amount
-	if _state != AiState.ARMED:
+	if flash and _state != AiState.ARMED:
 		visual.hit_flash()
 	if info.knockback > 0.0:
 		_knockback += info.direction * info.knockback * (1.0 - _knockback_resistance) * 6.0

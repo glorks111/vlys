@@ -2,8 +2,8 @@ class_name CharacterDB
 extends RefCounted
 ## Karakter kataloğu. Dosyalar: res://data/characters/<id>.tres
 
-const IDS := ["explorer", "soldier", "barbarian", "lucky", "speedster", "knight", "vampire", "engineer", "mage", "hero"]
-const DEFAULT_ID := "explorer"
+const IDS := ["butcher", "engineer", "veteran", "courier", "medic"]
+const DEFAULT_ID := "veteran"
 const PATH_FORMAT := "res://data/characters/%s.tres"
 
 static var _cache: Dictionary = {}

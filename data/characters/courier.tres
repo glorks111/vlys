@@ -5,32 +5,38 @@
 
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
-move_speed_pct = 25.0
-attack_speed_pct = 10.0
+move_speed_pct = 35.0
+dodge = 15.0
+pickup_range = 50.0
+armor = -3.0
 
 [resource]
 script = ExtResource("1_cd")
-id = &"speedster"
-name_key = "CHAR_SPEEDSTER"
-desc_key = "CHAR_SPEEDSTER_DESC"
-color = Color(0.9098, 0.2902, 0.3725, 1)
+id = &"courier"
+name_key = "CHAR_COURIER"
+desc_key = "CHAR_COURIER_DESC"
+color = Color(0.1843, 0.5608, 0.8157, 1)
 stat_modifiers = SubResource("S")
-max_hp_multiplier = 0.8
+max_hp_multiplier = 0.6
 range_multiplier = 1.0
 melee_damage_multiplier = 1.0
 ranged_damage_multiplier = 1.0
 can_use_melee = true
 can_use_ranged = true
-ability = 0
-ability_interval = 10.0
-starting_weapon_options = PackedStringArray("knife", "smg", "whip")
-hair_color = Color(0.3098, 0.8196, 1, 1)
-jacket_color = Color(0.9098, 0.2902, 0.3725, 1)
+max_weapon_slots = 4
+ranged_attack_speed_bonus = 0.0
+ranged_crit_bonus = 0.0
+crit_chance_multiplier = 1.0
+heal_multiplier = 1.0
+material_gain_pct = 10.0
+starting_weapon_options = PackedStringArray("bat", "knife", "dart")
+hair_color = Color(1, 0.8471, 0.2902, 1)
+jacket_color = Color(0.1843, 0.5608, 0.8157, 1)
 shirt_color = Color(1, 1, 1, 1)
 pants_color = Color(0.2, 0.2275, 0.302, 1)
 skin_color = Color(1, 0.851, 0.6902, 1)
-accessory = 1
-accessory_color = Color(1, 1, 1, 1)
+accessory = 7
+accessory_color = Color(0.9098, 0.2902, 0.3725, 1)
 unlocked_by_default = false
-unlock_type = 2
-unlock_value = 500
+unlock_type = 1
+unlock_value = 10

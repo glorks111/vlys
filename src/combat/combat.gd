@@ -68,6 +68,9 @@ static func apply_hit(enemy: Enemy, info: HitInfo) -> bool:
 	if enemy == null or not enemy.is_alive:
 		return false
 	var killed := enemy.take_hit(info)
+	if not killed:
+		for fx: HitEffect in info.effects:
+			fx.try_apply(enemy)
 	if info.life_steal_chance > 0.0 and randf() < info.life_steal_chance:
 		var player := Game.get_player()
 		if player:
@@ -77,9 +80,10 @@ static func apply_hit(enemy: Enemy, info: HitInfo) -> bool:
 
 ## Alan hasarı (roket, balyoz). Her düşman için ayrı kritik zarı.
 static func explode(center: Vector2, radius: float, base_amount: float, crit_chance: float,
-		crit_multiplier: float, knockback: float, life_steal_chance: float = 0.0) -> void:
+		crit_multiplier: float, knockback: float, life_steal_chance: float = 0.0, effects: Array = []) -> void:
 	for e in enemies_in_circle(center, radius):
 		var info := roll(base_amount, crit_chance, crit_multiplier)
+		info.effects = effects
 		info.knockback = knockback
 		info.direction = (e.global_position - center).normalized()
 		info.life_steal_chance = life_steal_chance

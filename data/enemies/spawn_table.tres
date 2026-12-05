@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://src/data_types/spawn_table.gd" id="1_st"]
 [ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="2_ed"]
 [ext_resource type="Resource" path="res://data/enemies/runner.tres" id="e0"]
-[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="e1"]
-[ext_resource type="Resource" path="res://data/enemies/shooter.tres" id="e2"]
-[ext_resource type="Resource" path="res://data/enemies/tank.tres" id="e3"]
-[ext_resource type="Resource" path="res://data/enemies/kamikaze.tres" id="e4"]
-[ext_resource type="Resource" path="res://data/enemies/elite.tres" id="elite"]
+[ext_resource type="Resource" path="res://data/enemies/bloater.tres" id="e1"]
+[ext_resource type="Resource" path="res://data/enemies/spitter.tres" id="e2"]
+[ext_resource type="Resource" path="res://data/enemies/armored.tres" id="e3"]
+[ext_resource type="Resource" path="res://data/enemies/fatty.tres" id="e4"]
+[ext_resource type="Resource" path="res://data/enemies/brute.tres" id="elite"]
 
 [resource]
 script = ExtResource("1_st")
 enemies = Array[ExtResource("2_ed")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4")])
 elite = ExtResource("elite")
-elite_waves = PackedInt32Array(7, 14, 18, 24, 27)
+elite_waves = PackedInt32Array(7, 14, 18)
 elite_min_wave = 5
 phase_in_waves = 3

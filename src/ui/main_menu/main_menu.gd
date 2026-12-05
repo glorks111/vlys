@@ -15,6 +15,9 @@ func _ready() -> void:
 	gems_label.text = tr("MENU_GEMS").format({"n": int(SaveManager.meta.get("gems", 0))})
 
 	version_label.text = _version_text()
+	var mascot := get_node_or_null("Mascot") as AdventurerVisual
+	if mascot:
+		mascot.apply_character(CharacterDB.get_character(String(SaveManager.meta.get("last_character", CharacterDB.DEFAULT_ID))))
 
 	play_button.pressed.connect(_on_play)
 	continue_button.pressed.connect(_on_continue)

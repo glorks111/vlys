@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/dart_3.tres" id="2_next"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/slow_effect.gd" id="3_fx"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 1.0
+amount = 0.35
+duration = 1.0
+
+[resource]
+script = ExtResource("1_wd")
+id = &"dart_2"
+family = &"dart"
+name_key = "WEAPON_DART"
+tier = 2
+kind = 1
+style = 4
+base_damage = 9.6
+stat_scaling = 0.805
+cooldown = 0.552
+attack_range = 460.0
+crit_chance = 0.07
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1300.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 110.0
+price = 36
+effects = Array[ExtResource("4_he")]([SubResource("FX")])
+next_tier = ExtResource("2_next")

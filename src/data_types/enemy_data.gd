@@ -40,7 +40,7 @@ enum Behavior { CHASER, TANK, SHOOTER, SPLITTER, KAMIKAZE, ELITE, BOSS }
 @export var charge_speed_multiplier: float = 4.5  ## ELITE: hücum hızı çarpanı
 
 @export_group("Görsel")
-@export var species: CreatureVisual.Species = CreatureVisual.Species.BAT
+@export var species: ZombieVisual.Species = ZombieVisual.Species.RUNNER
 @export var color: Color = Color("ff7a6b")
 @export var radius: float = 22.0
 @export var outline_width: float = 3.0

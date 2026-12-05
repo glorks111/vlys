@@ -50,5 +50,5 @@ func _finish() -> void:
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS + 2.5, Color("2b1d2e"))
-	draw_circle(Vector2.ZERO, RADIUS - 1.5, Color("c46cff"))
+	draw_circle(Vector2.ZERO, RADIUS - 1.5, Color("8fe03a"))   # asit
 	draw_circle(Vector2(-2.5, -2.5), 2.5, Color(1, 1, 1, 0.8))

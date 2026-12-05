@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_ed")
-id = &"elite"
-name_key = "ENEMY_ELITE"
+id = &"brute"
+name_key = "ENEMY_BRUTE"
 behavior = 5
 scene = ExtResource("2_scene")
 max_hp = 600.0
@@ -17,8 +17,8 @@ first_wave = 99
 spawn_weight = 0.0
 group_size = 1
 material_drop = 30
-species = 5
-color = Color(0.8784, 0.4392, 0.2275, 1)
+species = 6
+color = Color(0.2275, 0.2275, 0.2902, 1)
 radius = 48.0
 projectile_damage = 2.0
 projectile_speed = 300.0

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/wave_shield_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+hp_regen = 5.0
+life_steal = 3.0
+damage_pct = -20.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+max_hp_ratio = 0.2
+
+[resource]
+script = ExtResource("1_cd")
+id = &"medic"
+name_key = "CHAR_MEDIC"
+desc_key = "CHAR_MEDIC_DESC"
+color = Color(0.9333, 0.949, 0.9608, 1)
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+range_multiplier = 1.0
+melee_damage_multiplier = 1.0
+ranged_damage_multiplier = 1.0
+can_use_melee = true
+can_use_ranged = true
+max_weapon_slots = 6
+ranged_attack_speed_bonus = 0.0
+ranged_crit_bonus = 0.0
+crit_chance_multiplier = 0.5
+heal_multiplier = 1.5
+material_gain_pct = 0.0
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+starting_weapon_options = PackedStringArray("dart", "pistol", "knife")
+hair_color = Color(0.7882, 0.6353, 0.4196, 1)
+jacket_color = Color(0.9333, 0.949, 0.9608, 1)
+shirt_color = Color(0.498, 0.7686, 0.8471, 1)
+pants_color = Color(0.3569, 0.4784, 0.5412, 1)
+skin_color = Color(1, 0.851, 0.6902, 1)
+accessory = 3
+accessory_color = Color(0.1686, 0.1137, 0.1804, 1)
+unlocked_by_default = false
+unlock_type = 1
+unlock_value = 15

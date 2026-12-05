@@ -103,6 +103,14 @@ static func weapon_desc(data: WeaponData) -> String:
 		lines.append(_t("SHOP_PIERCE").format({"n": data.pierce}))
 	if data.aoe_radius > 0.0:
 		lines.append(_t("SHOP_AOE"))
+	for fx in data.effects:
+		var pct := "" if fx.chance >= 1.0 else " %d%%" % int(round(fx.chance * 100.0))
+		if fx is BleedEffect:
+			lines.append(_t("SHOP_BLEED") + pct)
+		elif fx is BurnEffect:
+			lines.append(_t("SHOP_BURN") + pct)
+		elif fx is SlowEffect:
+			lines.append(_t("SHOP_SLOW") + pct)
 	return "\n".join(lines)
 
 

@@ -64,7 +64,10 @@ func effective_range() -> float:
 
 
 func effective_cooldown() -> float:
-	return maxf(data.cooldown / maxf(1.0 + player.stats.attack_speed_pct / 100.0, 0.2), 0.06)
+	var atk := player.stats.attack_speed_pct
+	if not data.is_melee() and player.character:
+		atk += player.character.ranged_attack_speed_bonus
+	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2), 0.06)
 
 
 ## Kritik öncesi hasar
@@ -76,7 +79,12 @@ func base_damage() -> float:
 
 
 func crit_chance() -> float:
-	return data.crit_chance + player.stats.get_capped(&"crit_chance") / 100.0
+	var c := data.crit_chance + player.stats.get_capped(&"crit_chance") / 100.0
+	if player.character:
+		if not data.is_melee():
+			c += player.character.ranged_crit_bonus / 100.0
+		c *= player.character.crit_chance_multiplier
+	return c
 
 
 func life_steal_chance() -> float:
@@ -88,7 +96,15 @@ func _make_hit(direction: Vector2, knockback: float) -> HitInfo:
 	info.direction = direction
 	info.knockback = knockback
 	info.life_steal_chance = life_steal_chance()
+	info.effects = _hit_effects()
 	return info
+
+
+## Silahın efektleri + (yakın dövüşse) karakterin yakın dövüş efektleri
+func _hit_effects() -> Array:
+	if data.is_melee() and player.character and not player.character.melee_hit_effects.is_empty():
+		return data.effects + player.character.melee_hit_effects
+	return data.effects
 
 
 # ---------------- Saldırı ----------------
@@ -229,6 +245,15 @@ func _muzzle_length() -> float:
 		"laser": return 34.0
 		"flamethrower": return 40.0
 		"wand": return 36.0
+		"bat": return 44.0
+		"machete": return 42.0
+		"wrench": return 34.0
+		"chainsaw": return 46.0
+		"katana": return 54.0
+		"revolver": return 28.0
+		"dart": return 26.0
+		"nailgun": return 26.0
+		"molotov": return 14.0
 	return 24.0
 
 
@@ -327,7 +352,63 @@ func _draw() -> void:
 			draw_circle(Vector2(34, 0), 8.0, OUTLINE)
 			draw_circle(Vector2(34, 0), 6.0, tier.lightened(0.3))
 			draw_circle(Vector2(32, -2), 2.0, Color.WHITE)
-	if _flash_timer > 0.0 and not data.is_melee() and data.style != WeaponData.Style.FLAME:
+		"bat":
+			_poly([Vector2(-8, -3), Vector2(10, -4), Vector2(44, -7), Vector2(46, 0), Vector2(44, 7), Vector2(10, 4), Vector2(-8, 3)], Color("c48a4a"))
+			_rect(Rect2(-10, -4, 8, 8), Color("2b2b2b"))
+			for x in [22.0, 30.0, 38.0]:
+				draw_line(Vector2(x, -8), Vector2(x + 3, 8), Color("8a8f99"), 1.5)   # çiviler
+			_rect(Rect2(4, -4, 4, 8), tier)
+		"machete":
+			_rect(Rect2(-10, -3, 14, 6), Color("3a2a22"))
+			_poly([Vector2(4, -5), Vector2(36, -6), Vector2(43, -2), Vector2(40, 5), Vector2(4, 4)], metal)
+			draw_line(Vector2(6, 3), Vector2(38, 3), Color("8c2a2a"), 2.0)   # pas/kan izi
+			_rect(Rect2(2, -6, 3, 12), tier)
+		"wrench":
+			_rect(Rect2(-8, -3, 32, 6), Color("9aa3b0"))
+			_poly([Vector2(22, -10), Vector2(34, -10), Vector2(34, -3), Vector2(28, -3), Vector2(28, 3), Vector2(34, 3), Vector2(34, 10), Vector2(22, 10)], Color("9aa3b0"))
+			_rect(Rect2(-6, -2, 6, 4), tier)
+		"chainsaw":
+			_rect(Rect2(-14, -9, 22, 16), Color("e0892b"))
+			_rect(Rect2(-10, -13, 12, 5), dark)
+			_poly([Vector2(8, -6), Vector2(44, -5), Vector2(47, 0), Vector2(44, 5), Vector2(8, 6)], metal)
+			var teeth := PackedVector2Array()
+			for i in 10:
+				teeth.append(Vector2(10 + i * 3.6, -7.5 if i % 2 == 0 else -5.0))
+			draw_polyline(teeth, OUTLINE, 1.5)
+			_rect(Rect2(-12, -6, 5, 10), tier)
+		"katana":
+			_rect(Rect2(-14, -2.5, 14, 5), Color("2b2b3a"))
+			_rect(Rect2(-1, -6, 3, 12), tier)
+			var blade := PackedVector2Array()
+			for i in 9:
+				var x := 2.0 + i * 6.5
+				blade.append(Vector2(x, -3.0 - pow(i / 8.0, 2.0) * 3.0))
+			for i in range(8, -1, -1):
+				var x := 2.0 + i * 6.5
+				blade.append(Vector2(x, 2.0 - pow(i / 8.0, 2.0) * 4.0))
+			_poly(blade, Color("e8edf2"))
+		"revolver":
+			_rect(Rect2(-6, -1, 9, 13), wood)
+			_rect(Rect2(-2, -8, 12, 10), dark)
+			_rect(Rect2(8, -7, 20, 5), Color("8a8f99"))
+			_rect(Rect2(-4, -7, 5, 4), tier)
+		"dart":
+			_rect(Rect2(-6, -1, 9, 12), Color("e8e8e8"))
+			_rect(Rect2(-6, -7, 30, 8), Color("4fa36b"))
+			_rect(Rect2(20, -5, 6, 4), dark)
+			_rect(Rect2(-4, -6, 5, 4), tier)
+		"nailgun":
+			_rect(Rect2(-8, -9, 30, 13), Color("e0c02b"))
+			_rect(Rect2(-2, 3, 8, 12), dark)
+			_rect(Rect2(20, -5, 8, 6), dark)
+			_rect(Rect2(-6, -8, 5, 5), tier)
+		"molotov":
+			_poly([Vector2(-8, -7), Vector2(4, -7), Vector2(8, -3), Vector2(8, 3), Vector2(4, 7), Vector2(-8, 7)], Color(0.45, 0.7, 0.35, 0.9))
+			_rect(Rect2(8, -2.5, 6, 5), Color("6f8a3c"))
+			_rect(Rect2(13, -2, 6, 4), Color("e8dcc0"))   # bez fitil
+			draw_circle(Vector2(20, 0), 3.5, Color(1.0, 0.6, 0.15, 0.9))
+			draw_rect(Rect2(-6, -2, 4, 4), tier)
+	if _flash_timer > 0.0 and not data.is_melee() and data.style != WeaponData.Style.FLAME and data.family != &"molotov":
 		var m := _muzzle_length()
 		_poly([Vector2(m, -7), Vector2(m + 18, 0), Vector2(m, 7)], Color("fff3a0"), false)
 

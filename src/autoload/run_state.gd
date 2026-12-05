@@ -28,6 +28,7 @@ var levelup_reroll_count: int = 0
 var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
+var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
 var rng := RandomNumberGenerator.new()
@@ -51,6 +52,7 @@ func start_new_run(p_character_id: StringName, p_difficulty: int) -> void:
 	items = {}
 	shop_offers = []
 	shop_wave = 0
+	win_recorded = false
 	resumed = false
 	reroll_count = 0
 	levelup_reroll_count = 0
@@ -91,6 +93,10 @@ func item_stats() -> StatBlock:
 ## Yerden toplanan malzeme. Önceki dalgadan kalan "banka" varsa her toplamada
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
+	var gain := get_character().material_gain_pct
+	if gain > 0.0:   # Kurye: +%10 (kesirli kısım ihtimalle)
+		var extra := value * gain / 100.0
+		value += int(extra) + (1 if rng.randf() < fmod(extra, 1.0) else 0)
 	var bonus := mini(banked_materials, value)
 	if bonus > 0:
 		banked_materials -= bonus
@@ -142,8 +148,12 @@ func xp_required() -> float:
 
 # ---------------- Silahlar ----------------
 
+func max_weapon_slots() -> int:
+	return mini(get_character().max_weapon_slots, GameConst.MAX_WEAPONS)
+
+
 func has_weapon_slot() -> bool:
-	return weapons.size() < GameConst.MAX_WEAPONS
+	return weapons.size() < max_weapon_slots()
 
 
 func add_weapon(family: String, tier: int = 1) -> bool:
@@ -221,13 +231,29 @@ func end_run(victory: bool = false) -> void:
 	SaveManager.clear_run()
 
 
+## 20. dalga zaferi: galibiyeti hemen kaydeder (oyuncu sonsuz moda devam edebilir)
+func record_win() -> void:
+	if win_recorded:
+		return
+	win_recorded = true
+	var stats: Dictionary = SaveManager.meta.get("stats", {})
+	stats["wins"] = int(stats.get("wins", 0)) + 1
+	SaveManager.meta["stats"] = stats
+	SaveManager.save_meta()
+
+
+## Sonsuz moda geç
+func start_endless() -> void:
+	endless = true
+
+
 ## Kalıcı istatistikler (karakter kilitleri bunlara bakar)
 func _record_meta(victory: bool) -> void:
 	var stats: Dictionary = SaveManager.meta.get("stats", {})
 	stats["runs"] = int(stats.get("runs", 0)) + 1
 	stats["kills"] = int(stats.get("kills", 0)) + kills
 	stats["best_wave"] = maxi(int(stats.get("best_wave", 0)), wave)
-	if victory:
+	if victory and not win_recorded:
 		stats["wins"] = int(stats.get("wins", 0)) + 1
 	SaveManager.meta["stats"] = stats
 	SaveManager.save_meta()
@@ -250,6 +276,7 @@ func to_dict() -> Dictionary:
 		"items": items,
 		"shop_offers": shop_offers,
 		"shop_wave": shop_wave,
+		"win_recorded": win_recorded,
 		"revive_used": revive_used,
 		"kills": kills,
 		"run_seed": run_seed,
@@ -286,6 +313,7 @@ func from_dict(d: Dictionary) -> void:
 			offer["tier"] = int(offer["tier"])
 		shop_offers.append(offer)
 	shop_wave = int(d.get("shop_wave", 0))
+	win_recorded = bool(d.get("win_recorded", false))
 	resumed = true
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))

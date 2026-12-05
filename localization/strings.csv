@@ -1,6 +1,6 @@
 keys,en,tr
 GAME_TITLE,Vlys,Vlys
-GAME_SUBTITLE,Arena Survival,Arena Hayatta Kalma
+GAME_SUBTITLE,Zombie Survival,Zombi Kıyameti
 MENU_PLAY,Play,Oyna
 MENU_CONTINUE,Continue,Devam Et
 MENU_SETTINGS,Settings,Ayarlar
@@ -8,7 +8,6 @@ MENU_QUIT,Quit,Çıkış
 PAUSE_TITLE,Paused,Duraklatıldı
 PAUSE_RESUME,Resume,Devam
 PAUSE_MAIN_MENU,Main Menu,Ana Menü
-HUD_WAVE,Wave {n},Dalga {n}
 HUD_LEVEL,Lv {n},Sv {n}
 WAVE_COMPLETE,Wave {n} cleared!,Dalga {n} geçildi!
 WAVE_NEXT,Next Wave,Sonraki Dalga
@@ -47,13 +46,6 @@ WEAPON_SHOTGUN,Shotgun,Pompalı
 WEAPON_SMG,SMG,SMG
 WEAPON_SNIPER,Sniper Rifle,Keskin Nişancı Tüfeği
 WEAPON_ROCKET,Rocket Launcher,Roketatar
-ENEMY_RUNNER,Bat,Yarasa
-ENEMY_SPLITTER,Slime,Balçık
-ENEMY_SPLITLING,Slimelet,Balçıkçık
-ENEMY_SHOOTER,Spider,Örümcek
-ENEMY_TANK,Shell Beetle,Zırhlı Böcek
-ENEMY_KAMIKAZE,Boom Shroom,Patlayan Mantar
-ENEMY_ELITE,Giant Scorpion,Dev Akrep
 LEVELUP_TITLE,Level {n}!,Seviye {n}!
 LEVELUP_SUBTITLE,Choose an upgrade,Bir yükseltme seç
 LEVELUP_REMAINING,{n} left,{n} kaldı
@@ -133,23 +125,37 @@ ITEM_DRAGON_HEART,Dragon Heart,Ejder Kalbi
 ITEM_PHOENIX_FEATHER,Phoenix Feather,Anka Tüyü
 ITEM_WAR_BANNER,War Banner,Savaş Sancağı
 ITEM_FORTUNE_CROWN,Fortune Crown,Talih Tacı
-CHAR_EXPLORER,Explorer,Kaşif
-CHAR_EXPLORER_DESC,"Balanced. No weaknesses.","Dengeli. Zayıf yanı yok."
-CHAR_SOLDIER,Soldier,Asker
-CHAR_SOLDIER_DESC,"Ranged dmg x1.25. Can't use melee.","Menzilli hasar x1,25. Yakın dövüş silahı kullanamaz."
-CHAR_BARBARIAN,Barbarian,Barbar
-CHAR_BARBARIAN_DESC,"Melee dmg x1.3, range x0.5.","Yakın hasar x1,3, menzil x0,5."
-CHAR_LUCKY,Lucky,Şanslı
-CHAR_LUCKY_DESC,"Luck +30, max HP x0.75.","Şans +30, maks can x0,75."
-CHAR_SPEEDSTER,Speedster,Hızlı
-CHAR_SPEEDSTER_DESC,"Speed +25%, attack speed +10%, max HP x0.8.","Hız +%25, saldırı hızı +%10, maks can x0,8."
-CHAR_KNIGHT,Knight,Şövalye
-CHAR_KNIGHT_DESC,"Armor +5, max HP x1.4, speed -15%, dodge -10%.","Zırh +5, maks can x1,4, hız -%15, kaçınma -%10."
-CHAR_VAMPIRE,Vampire,Vampir
-CHAR_VAMPIRE_DESC,"Life steal +12%, max HP x0.9.","Can çalma +%12, maks can x0,9."
+HUD_WAVE,Wave {n}/{m},Dalga {n}/{m}
+HUD_WAVE_ENDLESS,Endless · Wave {n},Sonsuz · Dalga {n}
+ENDLESS_OFFER,You survived 20 waves. Keep going?,20 dalga hayatta kaldın. Devam mı?
+ENDLESS_START,Endless Mode,Sonsuz Mod
+BTN_MAIN_MENU,Main Menu,Ana Menü
+ENEMY_RUNNER,Runner,Koşan Zombi
+ENEMY_CRAWLER,Crawler,Sürünen Zombi
+ENEMY_BLOATER,Bloater,Kokuşmuş Zombi
+ENEMY_SPITTER,Acid Spitter,Asit Tüküren
+ENEMY_ARMORED,Riot Zombie,Zırhlı Zombi
+ENEMY_FATTY,Bomb Belly,Patlayan Şişko
+ENEMY_BRUTE,Brute,Dev Zombi
+CHAR_BUTCHER,Butcher,Kasap
+CHAR_BUTCHER_DESC,"Melee only. Melee dmg x1.35, hits cause bleeding, bleeding kills heal you. Range x0.7.","Sadece yakın dövüş. Yakın hasar x1,35, vuruşlar kanatır, kanayan düşman ölünce can verir. Menzil x0,7."
 CHAR_ENGINEER,Engineer,Mühendis
-CHAR_ENGINEER_DESC,"Builds a turret every 10s (max 3).","10 sn'de bir taret kurar (en fazla 3)."
-CHAR_MAGE,Mage,Büyücü
-CHAR_MAGE_DESC,"Damage +10%, range +40, armor -2.","Hasar +%10, menzil +40, zırh -2."
-CHAR_HERO,Hero,Kahraman
-CHAR_HERO_DESC,"A little bit of everything.","Her şeyden biraz."
+CHAR_ENGINEER_DESC,"Builds a turret every 10s (max 3) and a barricade every 20s. Damage -15%, 4 weapon slots.","10 sn'de taret (en fazla 3), 20 sn'de barikat kurar. Hasar -%15, 4 silah yeri."
+CHAR_VETERAN,Veteran,Eski Asker
+CHAR_VETERAN_DESC,"Guns only. Ranged dmg x1.25, +10% gun attack speed and crit, range +40.","Sadece ateşli silah. Menzilli hasar x1,25, ateşlide +%10 saldırı hızı ve kritik, menzil +40."
+CHAR_COURIER,Courier,Kurye
+CHAR_COURIER_DESC,"Speed +35%, dodge +15%, +10% materials. Max HP x0.6, armor -3, 4 weapon slots.","Hız +%35, kaçınma +%15, +%10 malzeme. Maks can x0,6, zırh -3, 4 silah yeri."
+CHAR_MEDIC,Field Medic,Sahra Doktoru
+CHAR_MEDIC_DESC,"Regen +5, heals x1.5, shield each wave. Damage -20%, half crit chance.","Can yenileme +5, iyileşme x1,5, her dalga kalkan. Hasar -%20, kritik yarıya."
+WEAPON_BAT,Baseball Bat,Beyzbol Sopası
+WEAPON_MACHETE,Machete,Pala
+WEAPON_WRENCH,Wrench,İngiliz Anahtarı
+WEAPON_CHAINSAW,Chainsaw,Elektrikli Testere
+WEAPON_KATANA,Katana,Katana
+WEAPON_REVOLVER,Revolver,Revolver
+WEAPON_DART,Dart Pistol,Dart Tabancası
+WEAPON_NAILGUN,Nail Gun,Çivi Tabancası
+WEAPON_MOLOTOV,Molotov,Molotof
+SHOP_BLEED,Bleeding,Kanama
+SHOP_BURN,Burning,Yanma
+SHOP_SLOW,Slows,Yavaşlatır

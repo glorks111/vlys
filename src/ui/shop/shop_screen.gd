@@ -280,8 +280,8 @@ func _refresh_weapons() -> void:
 	for c in _weapons_box.get_children():
 		_weapons_box.remove_child(c)
 		c.queue_free()
-	_weapons_title.text = tr("SHOP_YOUR_WEAPONS").format({"n": RunState.weapons.size(), "m": GameConst.MAX_WEAPONS})
-	for i in GameConst.MAX_WEAPONS:
+	_weapons_title.text = tr("SHOP_YOUR_WEAPONS").format({"n": RunState.weapons.size(), "m": RunState.max_weapon_slots()})
+	for i in RunState.max_weapon_slots():
 		if i < RunState.weapons.size():
 			var w: Dictionary = RunState.weapons[i]
 			var data := WeaponDB.get_weapon(w["family"], int(w["tier"]))

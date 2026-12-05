@@ -2,10 +2,12 @@ class_name WeaponDB
 extends RefCounted
 ## Silah verisi kataloğu. Dosyalar: res://data/weapons/<aile>_<tier>.tres
 
-const MELEE_FAMILIES := ["knife", "sword", "hammer", "spear", "axe", "scythe", "whip"]
-const RANGED_FAMILIES := ["pistol", "shotgun", "smg", "sniper", "rocket", "bow", "crossbow", "laser", "flamethrower", "wand"]
-const FAMILIES := ["knife", "sword", "hammer", "spear", "axe", "scythe", "whip",
-	"pistol", "shotgun", "smg", "sniper", "rocket", "bow", "crossbow", "laser", "flamethrower", "wand"]
+const MELEE_FAMILIES := ["bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip"]
+const RANGED_FAMILIES := ["pistol", "revolver", "dart", "nailgun", "molotov", "shotgun", "smg", "sniper", "rocket",
+	"bow", "crossbow", "laser", "flamethrower", "wand"]
+const FAMILIES := ["bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip",
+	"pistol", "revolver", "dart", "nailgun", "molotov", "shotgun", "smg", "sniper", "rocket",
+	"bow", "crossbow", "laser", "flamethrower", "wand"]
 const PATH_FORMAT := "res://data/weapons/%s_%d.tres"
 
 static var _cache: Dictionary = {}

@@ -34,8 +34,8 @@ var _auto_t: float = 0.0
 var joystick: VirtualJoystick
 
 var character: CharacterData
-var turrets: Array[Turret] = []
-var _ability_timer: float = 0.0
+var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
+var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
 var _invuln_timer: float = 0.0
 var _regen_timer: float = 0.0
 
@@ -49,6 +49,7 @@ func _ready() -> void:
 	refresh_stats()
 	Events.weapons_changed.connect(rebuild_weapons)
 	Events.stats_changed.connect(refresh_stats)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	rebuild_weapons()
 
 
@@ -96,7 +97,9 @@ static func armor_multiplier(armor: float) -> float:
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
 	_tick_regen(delta)
-	_tick_ability(delta)
+	if controls_enabled and not is_dead and character:
+		for a in character.abilities:
+			a.tick(self, delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
 	var target_velocity := dir * max_speed
@@ -150,35 +153,35 @@ func _tick_regen(delta: float) -> void:
 		heal(1.0)
 
 
-## Mühendis: belirli aralıklarla taret kurar
-func _tick_ability(delta: float) -> void:
-	if character == null or character.ability != CharacterData.Ability.TURRET_BUILDER or not controls_enabled or is_dead:
-		return
-	_ability_timer += delta
-	if _ability_timer < character.ability_interval:
-		return
-	_ability_timer = 0.0
-	for i in range(turrets.size() - 1, -1, -1):
-		if not is_instance_valid(turrets[i]):
-			turrets.remove_at(i)
-	if turrets.size() >= Turret.MAX_COUNT:
-		var oldest: Turret = turrets.pop_front()
-		oldest.queue_free()
-	var t := Turret.new()
-	t.player = self
-	get_parent().add_child(t)
-	t.global_position = Game.get_arena().clamp_inside(global_position + Vector2(randf_range(-40, 40), 30), 30.0)
-	t.reset_physics_interpolation()
-	turrets.append(t)
-	print("[Vlys] Taret kuruldu (%d)" % turrets.size())
+## Yetenek olayları (Game çağırır)
+func on_wave_start() -> void:
+	if character:
+		for a in character.abilities:
+			a.on_wave_start(self)
 
 
-func clear_turrets() -> void:
-	for t in turrets:
-		if is_instance_valid(t):
-			t.queue_free()
-	turrets.clear()
-	_ability_timer = character.ability_interval * 0.6 if character else 0.0
+func on_wave_end() -> void:
+	set_shield(0.0)
+	if character:
+		for a in character.abilities:
+			a.on_wave_end(self)
+
+
+func _on_enemy_killed(enemy: Enemy, _pos: Vector2) -> void:
+	if character and not is_dead:
+		for a in character.abilities:
+			a.on_enemy_killed(self, enemy)
+
+
+func set_shield(value: float) -> void:
+	shield = maxf(value, 0.0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if shield > 0.0:
+		draw_arc(Vector2(0, 0), 46.0, 0.0, TAU, 40, Color(0.45, 0.8, 1.0, 0.75), 4.0, true)
+		draw_circle(Vector2(0, 0), 44.0, Color(0.45, 0.8, 1.0, 0.12))
 
 
 ## Dalga başında çağrılır: canı tazeler (ya da kayıttan gelen canı uygular).
@@ -198,6 +201,13 @@ func take_damage(amount: float) -> void:
 		Fx.text(global_position + Vector2(0, -60), tr("HUD_DODGE"), Color("9fd8ff"))
 		return
 	amount = maxf(1.0, roundf(amount * armor_multiplier(stats.armor)))
+	if shield > 0.0:
+		var absorbed := minf(shield, amount)
+		set_shield(shield - absorbed)
+		amount -= absorbed
+		if amount <= 0.0:
+			Fx.text(global_position + Vector2(0, -60), "-%d" % int(absorbed), Color("9fd8ff"))
+			return
 	hp = maxf(hp - amount, 0.0)
 	visual.hit_flash()
 	Fx.text(global_position + Vector2(0, -60), "-%d" % int(amount), Color("ff4f5e"), true)
@@ -213,6 +223,13 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> void:
 	if is_dead or hp >= max_hp:
 		return
+	if character:
+		amount *= character.heal_multiplier
+	var before := hp
 	hp = minf(hp + amount, max_hp)
-	Fx.text(global_position + Vector2(0, -60), "+%d" % int(amount), Color("6fe08a"))
+	Fx.text(global_position + Vector2(0, -60), "+%s" % _fmt_heal(hp - before), Color("6fe08a"))
 	Events.player_health_changed.emit(hp, max_hp)
+
+
+func _fmt_heal(v: float) -> String:
+	return str(int(v)) if is_equal_approx(v, roundf(v)) else "%.1f" % v

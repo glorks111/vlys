@@ -1,8 +1,7 @@
 @tool
 class_name AdventurerVisual
 extends EntityVisual
-## Oyuncu karakteri (yer tutucu çizim): sarı saçlı kaşif.
-## Dağınık sarı saç, deri ceket, haki gömlek, kemer, botlar.
+## Hayatta kalan (yer tutucu çizim). Renkler ve aksesuar CharacterData'dan gelir (apply_character).
 ## Tasarım birimleri: ayaklar y=+31, saç tepesi y=-44. size_scale ile büyütülür.
 ## İleride sprite'a geçince bu düğümü EntityVisual arayüzünü koruyan bir Sprite2D ile değiştirin.
 
@@ -145,64 +144,22 @@ func _draw_accessory() -> void:
 			for ex in [4.0, 12.0]:
 				_circle(Vector2(ex, -27), 4.6, col)
 				draw_circle(Vector2(ex - 1.2, -28.2), 1.4, Color(1, 1, 1, 0.8))
-		CharacterData.Accessory.HELMET:
+		CharacterData.Accessory.HELMET:   # asker kaskı
 			var dome := PackedVector2Array()
 			for i in 15:
 				var a := PI + PI * i / 14.0
-				dome.append(Vector2(1, -21) + Vector2(cos(a) * 18.5, sin(a) * 19.0))
-			dome.append(Vector2(19.5, -18))
-			dome.append(Vector2(-17.5, -18))
+				dome.append(Vector2(1, -22) + Vector2(cos(a) * 18.0, sin(a) * 17.0))
+			dome.append(Vector2(21, -20))
+			dome.append(Vector2(-19, -20))
 			_shape(dome, col)
-			_shape(PackedVector2Array([Vector2(-2, -40), Vector2(3, -40), Vector2(3, -19), Vector2(-2, -19)]), col.darkened(0.15))
-			_shape(PackedVector2Array([Vector2(-1, -40), Vector2(5, -48), Vector2(9, -44), Vector2(3, -38)]), Color("e04848"))
-
-
-# ---------------- Çizim yardımcıları ----------------
-
-func _shape(pts: PackedVector2Array, col: Color, outlined: bool = true) -> void:
-	draw_colored_polygon(pts, _c(col))
-	if outlined:
-		var closed := pts.duplicate()
-		closed.append(pts[0])
-		draw_polyline(closed, outline_color, outline_width, true)
-
-
-func _ellipse(center: Vector2, rx: float, ry: float, col: Color, outlined: bool = true) -> void:
-	var pts := PackedVector2Array()
-	for i in 20:
-		var a := TAU * i / 20.0
-		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
-	if outlined:
-		_shape(pts, col)
-	else:
-		draw_colored_polygon(pts, col)
-
-
-func _circle(center: Vector2, r: float, col: Color) -> void:
-	draw_circle(center, r + outline_width * 0.5, outline_color)
-	draw_circle(center, maxf(r - outline_width * 0.5, 0.5), _c(col))
-
-
-## Alt yarım elips noktaları (soldan sağa değil, sağdan sola)
-func _arc_points(center: Vector2, rx: float, ry: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in range(1, 8):
-		var a := PI * i / 8.0
-		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
-	return pts
-
-
-func _rounded_rect(r: Rect2, radius: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	var rad := minf(radius, minf(r.size.x, r.size.y) * 0.5)
-	var corners := [
-		[Vector2(r.end.x - rad, r.position.y + rad), -PI / 2.0],
-		[Vector2(r.end.x - rad, r.end.y - rad), 0.0],
-		[Vector2(r.position.x + rad, r.end.y - rad), PI / 2.0],
-		[Vector2(r.position.x + rad, r.position.y + rad), PI],
-	]
-	for c in corners:
-		for i in 4:
-			var a: float = c[1] + (PI / 2.0) * i / 3.0
-			pts.append(c[0] + Vector2(cos(a), sin(a)) * rad)
-	return pts
+			_shape(PackedVector2Array([Vector2(-19, -22), Vector2(21, -22), Vector2(22, -18), Vector2(-20, -18)]), col.darkened(0.2))
+			draw_line(Vector2(-14, -18), Vector2(-10, -4), outline_color, 1.6)   # çene kayışı
+		CharacterData.Accessory.APRON:   # kasap önlüğü (kanlı)
+			_shape(PackedVector2Array([Vector2(-9, 0), Vector2(9, 0), Vector2(11, 22), Vector2(-11, 22)]), col)
+			draw_circle(Vector2(3, 9), 2.6, _c(Color("8c2a2a")))
+			draw_circle(Vector2(-4, 15), 1.8, _c(Color("8c2a2a")))
+			draw_circle(Vector2(6, 17), 1.4, _c(Color("8c2a2a")))
+		CharacterData.Accessory.CAP:   # ters kasket
+			_shape(PackedVector2Array([Vector2(-16, -24), Vector2(-12, -34), Vector2(0, -38), Vector2(12, -35),
+					Vector2(17, -26), Vector2(14, -23), Vector2(-14, -22)]), col)
+			_shape(PackedVector2Array([Vector2(-15, -26), Vector2(-27, -24), Vector2(-26, -20), Vector2(-14, -22)]), col.darkened(0.2))

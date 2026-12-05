@@ -57,7 +57,7 @@ func _ready() -> void:
 	if RunState.weapons.is_empty():
 		var allowed := WeaponDB.families_for(RunState.get_character())
 		for w in GameConst.TEST_START_WEAPONS:
-			if w[0] in allowed:
+			if w[0] in allowed and RunState.has_weapon_slot():
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
@@ -77,6 +77,7 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	hud.pause_pressed.connect(_open_pause)
 	intermission.continue_pressed.connect(_on_intermission_continue)
+	intermission.secondary_pressed.connect(_start_endless)
 
 	_emit_initial_hud_state()
 	if RunState.resumed:
@@ -112,6 +113,7 @@ func _start_wave() -> void:
 	state = State.WAVE
 	player.reset_for_wave(RunState.current_hp)
 	player.set_controls_enabled(true)
+	player.on_wave_start()
 	wave_manager.start_wave(RunState.wave)
 
 
@@ -125,7 +127,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 	RunState.bank_leftovers(leftover)
 	_clear_battlefield()
 	if RunState.is_final_wave():
-		_end_run(true)
+		_on_victory()
 		return
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
@@ -170,7 +172,34 @@ func _auto_pick_level_ups() -> void:
 func _on_intermission_continue() -> void:
 	match state:
 		State.GAME_OVER, State.VICTORY:
+			if RunState.is_active:
+				RunState.end_run(state == State.VICTORY)
 			SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)
+
+
+## 20. dalga bitti: zafer. Ana menü ya da Sonsuz Mod seçilir.
+func _on_victory() -> void:
+	state = State.VICTORY
+	wave_manager.stop()
+	player.set_controls_enabled(false)
+	RunState.record_win()
+	Events.run_ended.emit(true)
+	print("[Vlys] Zafer! %d dalga tamamlandı" % RunState.wave)
+	if _auto_test:
+		_start_endless()
+		return
+	intermission.show_message(tr("RUN_VICTORY") + "\n" + tr("ENDLESS_OFFER"), tr("BTN_MAIN_MENU"), tr("ENDLESS_START"))
+
+
+func _start_endless() -> void:
+	if state != State.VICTORY:
+		return
+	RunState.start_endless()
+	print("[Vlys] Sonsuz mod başladı")
+	state = State.INTERMISSION
+	RunState.complete_wave()
+	RunState.save_to_disk()
+	_run_intermission()
 
 
 func _on_player_died() -> void:
@@ -216,7 +245,7 @@ func _test_character() -> String:
 
 
 func _clear_battlefield() -> void:
-	player.clear_turrets()
+	player.on_wave_end()
 	wave_manager.clear_pending()
 	MaterialPickup.clear_all()
 	for e in Enemy.active.duplicate():
