@@ -163,3 +163,54 @@ func _draw_accessory() -> void:
 			_shape(PackedVector2Array([Vector2(-16, -24), Vector2(-12, -34), Vector2(0, -38), Vector2(12, -35),
 					Vector2(17, -26), Vector2(14, -23), Vector2(-14, -22)]), col)
 			_shape(PackedVector2Array([Vector2(-15, -26), Vector2(-27, -24), Vector2(-26, -20), Vector2(-14, -22)]), col.darkened(0.2))
+
+
+# ---------------- Çizim yardımcıları ----------------
+
+func _shape(pts: PackedVector2Array, col: Color, outlined: bool = true) -> void:
+	draw_colored_polygon(pts, _c(col))
+	if outlined:
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, outline_color, outline_width, true)
+
+
+func _ellipse(center: Vector2, rx: float, ry: float, col: Color, outlined: bool = true) -> void:
+	var pts := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	if outlined:
+		_shape(pts, col)
+	else:
+		draw_colored_polygon(pts, col)
+
+
+func _circle(center: Vector2, r: float, col: Color) -> void:
+	draw_circle(center, r + outline_width * 0.5, outline_color)
+	draw_circle(center, maxf(r - outline_width * 0.5, 0.5), _c(col))
+
+
+## Alt yarım elips noktaları (soldan sağa değil, sağdan sola)
+func _arc_points(center: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(1, 8):
+		var a := PI * i / 8.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	return pts
+
+
+func _rounded_rect(r: Rect2, radius: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var rad := minf(radius, minf(r.size.x, r.size.y) * 0.5)
+	var corners := [
+		[Vector2(r.end.x - rad, r.position.y + rad), -PI / 2.0],
+		[Vector2(r.end.x - rad, r.end.y - rad), 0.0],
+		[Vector2(r.position.x + rad, r.end.y - rad), PI / 2.0],
+		[Vector2(r.position.x + rad, r.position.y + rad), PI],
+	]
+	for c in corners:
+		for i in 4:
+			var a: float = c[1] + (PI / 2.0) * i / 3.0
+			pts.append(c[0] + Vector2(cos(a), sin(a)) * rad)
+	return pts
