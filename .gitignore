@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/android/
+*.tmp
+# Gizli imza bilgileri (Aşama 10)
+*.keystore
+*.jks
+export_credentials.cfg
+# Derleme çıktıları
+/build/
+*.aab
+*.apk

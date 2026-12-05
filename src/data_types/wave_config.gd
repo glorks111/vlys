@@ -1,0 +1,79 @@
+class_name WaveConfig
+extends Resource
+## TEK yapılandırma dosyası: dalga süreleri, düşman sayısı, can/hasar artış formülleri,
+## zorluk seviyeleri ve XP eğrisi. Değerler data/difficulty/wave_config.tres içindedir;
+## dengeyi Godot Inspector'dan koda dokunmadan ayarlayabilirsiniz.
+
+@export_group("Dalga süresi")
+@export var total_waves: int = 20
+@export var first_wave_duration: float = 20.0
+@export var duration_step: float = 5.0
+@export var max_wave_duration: float = 60.0
+@export var mini_boss_wave: int = 10
+@export var final_boss_wave: int = 20
+
+@export_group("Düşman yoğunluğu")
+@export var base_spawn_rate: float = 1.2       ## 1. dalgada saniyedeki düşman
+@export var spawn_rate_per_wave: float = 0.35
+@export var max_spawn_rate: float = 9.0
+@export var max_alive_enemies: int = 180       ## performans tavanı
+@export var spawn_telegraph_time: float = 1.0  ## kırmızı X uyarı süresi
+
+@export_group("Güç artışı (dalga başına)")
+## Can çarpanı = 1 + doğrusal*(d-1) + karesel*(d-1)^2
+@export var hp_growth_linear: float = 0.12
+@export var hp_growth_quadratic: float = 0.012
+## Hasar çarpanı = 1 + doğrusal*(d-1)
+@export var damage_growth_linear: float = 0.07
+## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
+@export var endless_growth: float = 1.10
+
+@export_group("Zorluk seviyeleri")
+@export var difficulties: Array[DifficultyData] = []
+
+@export_group("Malzeme ve XP")
+@export_range(0.0, 1.0) var leftover_material_carry: float = 1.0  ## yerde kalanın sonraki dalgaya aktarılan oranı
+## Seviye atlamak için gereken XP = taban + doğrusal*seviye + karesel*seviye^2
+@export var xp_base: float = 20.0
+@export var xp_linear: float = 10.0
+@export var xp_quadratic: float = 1.5
+
+
+func wave_duration(wave: int) -> float:
+	return minf(first_wave_duration + duration_step * (wave - 1), max_wave_duration)
+
+
+func is_boss_wave(wave: int) -> bool:
+	return wave == mini_boss_wave or wave == final_boss_wave
+
+
+func get_difficulty(index: int) -> DifficultyData:
+	if difficulties.is_empty():
+		return DifficultyData.new()
+	return difficulties[clampi(index, 0, difficulties.size() - 1)]
+
+
+func hp_multiplier(wave: int, difficulty: int) -> float:
+	var w := float(wave - 1)
+	var m := 1.0 + hp_growth_linear * w + hp_growth_quadratic * w * w
+	return m * get_difficulty(difficulty).enemy_hp_multiplier * _endless_factor(wave)
+
+
+func damage_multiplier(wave: int, difficulty: int) -> float:
+	var m := 1.0 + damage_growth_linear * float(wave - 1)
+	return m * get_difficulty(difficulty).enemy_damage_multiplier * _endless_factor(wave)
+
+
+func spawn_rate(wave: int, difficulty: int) -> float:
+	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), max_spawn_rate)
+	return r * get_difficulty(difficulty).spawn_rate_multiplier
+
+
+func xp_required(level: int) -> float:
+	return xp_base + xp_linear * level + xp_quadratic * level * level
+
+
+func _endless_factor(wave: int) -> float:
+	if wave <= total_waves:
+		return 1.0
+	return pow(endless_growth, wave - total_waves)

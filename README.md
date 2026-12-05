@@ -1,1 +1,95 @@
-# Vlys
+# Vlys (çalışma adı)
+
+Godot 4.5+ (GDScript) ile Android için 2D arena hayatta kalma / roguelite oyunu.
+Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
+
+## Aşamalar
+- [x] 1. Proje klasör yapısı ve sahne mimarisi
+- [ ] 2. Oyuncu hareketi, joystick ve kamera
+- [ ] 3. Silah sistemi
+- [ ] 4. Düşmanlar ve dalga yöneticisi
+- [ ] 5. Malzeme, XP ve level-up ekranı
+- [ ] 6. Mağaza sistemi
+- [ ] 7. Boss'lar
+- [ ] 8. Menüler, kayıt ve meta ilerleme
+- [ ] 9. Reklam ve satın alma entegrasyonu
+- [ ] 10. Optimizasyon ve Android export
+
+## Klasör yapısı
+
+```
+project.godot              Proje ayarları (yatay ekran, 1280x720 taban, Compatibility renderer, autoload'lar)
+icon.svg
+addons/                    AdMob / Billing eklentileri (Aşama 9)
+assets/
+  sprites/ fonts/ audio/   Görsel ve sesler (şimdilik boş, yer tutucu şekiller kullanılıyor)
+  shaders/hit_flash.gdshader  Sprite'lara geçince beyaz yanıp sönme
+  ui/main_theme.tres       Genel UI teması (kalın çizgili butonlar, dış çizgili yazılar)
+data/                      TÜM denge verisi (.tres) — koda dokunmadan Inspector'dan düzenlenir
+  difficulty/wave_config.tres  Dalga süresi, düşman yoğunluğu, can/hasar artış formülü, 4 zorluk, XP eğrisi
+  weapons/ items/ characters/ enemies/
+localization/strings.csv   Türkçe + İngilizce çeviriler
+src/
+  autoload/                Global servisler (singleton)
+    events.gd              Sinyal otobüsü
+    settings.gd            Ses, titreşim, ekran sarsıntısı, dil
+    save_manager.gd        meta.json (kalıcı) + run.json (devam eden run)
+    run_state.gd           Devam eden run'ın verisi (dalga, malzeme, XP, silahlar, eşyalar)
+    pool_manager.gd        Object pooling
+    audio_manager.gd       SFX ses havuzu + müzik
+    scene_router.gd        Kararmalı sahne geçişleri
+  core/                    Yeniden kullanılabilir yardımcılar
+    game_const.gd          Sabitler: sahne yolları, fizik katmanları, renkler, stat anahtarları
+    placeholder_shape.gd   Kalın çizgili yer tutucu şekil (ileride Sprite2D ile değiştirilir)
+    safe_area_margin.gd    Çentik / güvenli alan uyumlu kapsayıcı
+  data_types/              Resource sınıfları
+    stat_block.gd  weapon_data.gd  item_data.gd  character_data.gd
+    enemy_data.gd  difficulty_data.gd  wave_config.gd
+  game/game.tscn|gd        Oyun sahnesi + run durum makinesi
+  game/arena/arena.gd      Kare arena, duvarlar, doğma noktası hesapları
+  player/                  Oyuncu
+  wave/wave_manager.gd     Dalga zamanlayıcısı (Aşama 4'te düşman doğurma)
+  ui/                      main_menu, hud, pause_menu, intermission
+```
+
+## Sahne ağacı (game.tscn)
+
+```
+Game (Node2D, game.gd)            run akışı: WAVE → INTERMISSION → (LEVEL_UP → SHOP) → WAVE
+├─ World
+│  ├─ Arena                       zemin + duvarlar
+│  ├─ Pickups                     malzemeler (havuzlu)
+│  ├─ Actors (y-sort)
+│  │  ├─ Enemies (y-sort)         düşmanlar (havuzlu)
+│  │  └─ Player
+│  ├─ Projectiles                 mermiler (havuzlu)
+│  └─ Effects                     parçacıklar, hasar sayıları (havuzlu)
+├─ Camera
+├─ WaveManager
+└─ UI (CanvasLayer)
+   ├─ HUD
+   ├─ IntermissionPanel           (Aşama 5-6'da level-up + mağaza ekranları)
+   └─ PauseMenu                   process_mode = Always
+```
+
+## Fizik katmanları
+| # | Ad | Kullanım |
+|---|----|----------|
+| 1 | world | Arena duvarları |
+| 2 | player | Oyuncu gövdesi |
+| 3 | enemy | Düşman gövdeleri |
+| 4 | player_hitbox | Oyuncu mermileri / yakın dövüş vuruşları |
+| 5 | enemy_hitbox | Düşman mermileri / temas hasarı |
+| 6 | pickup | Malzemeler |
+
+## Mimari kurallar
+1. **Veri koddan ayrı:** Denge değerleri `data/` altındaki `.tres` dosyalarında.
+2. **Gevşek bağlılık:** Sistemler `Events` sinyalleriyle haberleşir; HUD oyun mantığını bilmez.
+3. **Havuzlama:** Sık oluşan nesneler `Pools.spawn()` / `Pools.despawn()` ile yönetilir, `queue_free()` kullanılmaz.
+4. **Görsel değiştirilebilir:** Varlıkların görünümü `Visual` düğümünde; `set_flash()`, `hit_flash()`, `set_facing()` arayüzünü koruyan bir Sprite2D ile değiştirilebilir.
+5. **Kayıt:** Run her dalga sonunda `user://run.json`'a yazılır; uygulama kapanırsa ana menüdeki "Devam Et" ile sonraki dalgadan sürer.
+6. **Metinler:** Ekrandaki tüm yazılar çeviri anahtarıdır (`MENU_PLAY` gibi), `localization/strings.csv` içinde.
+
+## Çalıştırma
+Godot 4.5+ ile `project.godot` dosyasını açın, F5'e basın. İlk açılışta Godot `strings.csv` dosyasını içe aktarıp
+`.translation` dosyalarını üretir (bunu yapana kadar yazılar anahtar olarak görünür).

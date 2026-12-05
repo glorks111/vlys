@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://src/game/arena/arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://src/wave/wave_manager.gd" id="4_wave"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://src/ui/intermission/intermission_panel.tscn" id="7_inter"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Arena" type="Node2D" parent="World"]
+script = ExtResource("2_arena")
+
+[node name="Pickups" type="Node2D" parent="World"]
+
+[node name="Actors" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Enemies" type="Node2D" parent="World/Actors"]
+y_sort_enabled = true
+
+[node name="Player" parent="World/Actors" instance=ExtResource("3_player")]
+
+[node name="Projectiles" type="Node2D" parent="World"]
+
+[node name="Effects" type="Node2D" parent="World"]
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("4_wave")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" parent="UI" instance=ExtResource("5_hud")]
+
+[node name="IntermissionPanel" parent="UI" instance=ExtResource("7_inter")]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("6_pause")]

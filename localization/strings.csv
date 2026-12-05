@@ -1,0 +1,40 @@
+keys,en,tr
+GAME_TITLE,Vlys,Vlys
+GAME_SUBTITLE,Arena Survival,Arena Hayatta Kalma
+MENU_PLAY,Play,Oyna
+MENU_CONTINUE,Continue,Devam Et
+MENU_SETTINGS,Settings,Ayarlar
+MENU_QUIT,Quit,Çıkış
+PAUSE_TITLE,Paused,Duraklatıldı
+PAUSE_RESUME,Resume,Devam
+PAUSE_MAIN_MENU,Main Menu,Ana Menü
+HUD_WAVE,Wave {n},Dalga {n}
+HUD_LEVEL,Lv {n},Sv {n}
+WAVE_COMPLETE,Wave {n} cleared!,Dalga {n} geçildi!
+WAVE_NEXT,Next Wave,Sonraki Dalga
+RUN_VICTORY,Victory!,Zafer!
+RUN_DEFEAT,Defeated,Yenildin
+BTN_OK,OK,Tamam
+RARITY_COMMON,Common,Sıradan
+RARITY_RARE,Rare,Nadir
+RARITY_EPIC,Epic,Epik
+RARITY_LEGENDARY,Legendary,Efsanevi
+DIFFICULTY_0,Cozy,Rahat
+DIFFICULTY_1,Spicy,Acılı
+DIFFICULTY_2,Wild,Vahşi
+DIFFICULTY_3,Nightmare,Kâbus
+STAT_MAX_HP,Max HP,Maks Can
+STAT_HP_REGEN,HP Regeneration,Can Yenileme
+STAT_LIFE_STEAL,Life Steal,Can Çalma
+STAT_DAMAGE_PCT,Damage,Hasar
+STAT_MELEE_DAMAGE,Melee Damage,Yakın Hasar
+STAT_RANGED_DAMAGE,Ranged Damage,Menzilli Hasar
+STAT_ATTACK_SPEED,Attack Speed,Saldırı Hızı
+STAT_CRIT_CHANCE,Crit Chance,Kritik Şansı
+STAT_RANGE,Range,Menzil
+STAT_ARMOR,Armor,Zırh
+STAT_DODGE,Dodge,Kaçınma
+STAT_MOVE_SPEED,Move Speed,Hareket Hızı
+STAT_LUCK,Luck,Şans
+STAT_PICKUP_RANGE,Pickup Range,Toplama Menzili
+MENU_GEMS,Gems: {n},Elmas: {n}

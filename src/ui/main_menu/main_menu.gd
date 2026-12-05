@@ -1,0 +1,37 @@
+extends Control
+## Ana menü. Aşama 8'de karakter/zorluk seçimi, ayarlar, meta mağaza eklenecek.
+
+@onready var play_button: Button = %PlayButton
+@onready var continue_button: Button = %ContinueButton
+@onready var quit_button: Button = %QuitButton
+@onready var gems_label: Label = %GemsLabel
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	continue_button.visible = SaveManager.has_run_save()
+	quit_button.visible = not OS.has_feature("mobile")   # Android'de çıkış butonu gereksiz
+	gems_label.text = tr("MENU_GEMS").format({"n": int(SaveManager.meta.get("gems", 0))})
+
+	play_button.pressed.connect(_on_play)
+	continue_button.pressed.connect(_on_continue)
+	quit_button.pressed.connect(get_tree().quit)
+	(continue_button if continue_button.visible else play_button).grab_focus()
+
+
+func _on_play() -> void:
+	# TODO Aşama 8: karakter ve zorluk seçim ekranı
+	RunState.start_new_run(&"soldier", 0)
+	SceneRouter.go_to(GameConst.SCENE_GAME)
+
+
+func _on_continue() -> void:
+	if RunState.load_from_disk():
+		SceneRouter.go_to(GameConst.SCENE_GAME)
+	else:
+		continue_button.visible = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().quit()

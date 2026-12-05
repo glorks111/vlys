@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/core/safe_area_margin.gd" id="2_safe"]
+
+[sub_resource type="StyleBoxFlat" id="Xp_fill"]
+bg_color = Color(0.560784, 0.85098, 0.529412, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_safe")
+
+[node name="Root" type="Control" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopLeft" type="VBoxContainer" parent="SafeArea/Root"]
+layout_mode = 1
+offset_right = 340.0
+offset_bottom = 150.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HpBar" type="ProgressBar" parent="SafeArea/Root/TopLeft"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 44)
+layout_mode = 2
+mouse_filter = 2
+max_value = 10.0
+value = 10.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="SafeArea/Root/TopLeft/HpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "10 / 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="XpRow" type="HBoxContainer" parent="SafeArea/Root/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="XpBar" type="ProgressBar" parent="SafeArea/Root/TopLeft/XpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("Xp_fill")
+max_value = 20.0
+show_percentage = false
+
+[node name="LevelLabel" type="Label" parent="SafeArea/Root/TopLeft/XpRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Lv 0"
+
+[node name="MaterialsRow" type="HBoxContainer" parent="SafeArea/Root/TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MaterialIcon" type="ColorRect" parent="SafeArea/Root/TopLeft/MaterialsRow"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.560784, 0.85098, 0.529412, 1)
+
+[node name="MaterialsLabel" type="Label" parent="SafeArea/Root/TopLeft/MaterialsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "0"
+
+[node name="TopCenter" type="VBoxContainer" parent="SafeArea/Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_right = 160.0
+offset_bottom = 130.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="WaveLabel" type="Label" parent="SafeArea/Root/TopCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "HUD_WAVE"
+horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="SafeArea/Root/TopCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "20"
+horizontal_alignment = 1
+
+[node name="PauseButton" type="Button" parent="SafeArea/Root"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_bottom = 96.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 40
+text = "II"
