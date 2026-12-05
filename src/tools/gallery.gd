@@ -23,7 +23,7 @@ func _ready() -> void:
 	_label("Oyuncu (oyun boyutu)", Vector2(170, 680))
 
 	var x := 470.0
-	var y := 170.0
+	var y := 130.0
 	for id in ENEMIES:
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var holder := Node2D.new()   # görsel kendi y konumunu salınım için kullanır
@@ -32,14 +32,14 @@ func _ready() -> void:
 		var v := CreatureVisual.new()
 		v.species = data.species
 		v.main_color = data.color
-		v.radius = data.radius * 2.2
+		v.radius = minf(data.radius * 2.2, 52.0)
 		v.outline_width = 4.0
 		holder.add_child(v)
-		_label(tr(data.name_key), Vector2(x, y + data.radius * 2.2 + 40))
+		_label(tr(data.name_key), Vector2(x, y + minf(data.radius * 2.2, 52.0) + 40))
 		x += 260.0
 		if x > 1200.0:
 			x = 470.0
-			y += 280.0
+			y += 230.0
 
 
 func _label(text: String, pos: Vector2) -> void:
