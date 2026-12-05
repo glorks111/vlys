@@ -1,0 +1,187 @@
+# Vlys — Tekrar Oynanabilirlik Tasarımı (Taslak v1, onay bekliyor)
+
+Sayılar projenin mevcut ölçeğine göredir: temel can 10, 15 zırh = %50 hasar azaltma, tabanca 10 hasar / 0,8 sn,
+statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
+
+> Karar bekleyen: Ana run **20 dalga + isteğe bağlı sonsuz mod** (öneri) mi, yoksa 30 dalga mı?
+
+---
+
+## 1. Hayatta Kalanlar (5 sınıf)
+
+| # | İsim | Konsept | ➕ Artılar | ➖ Eksiler | Başlangıç silahı |
+|---|---|---|---|---|---|
+| 1 | **Kasap** (`butcher`) | Yakın dövüş, kanatarak iyileşen tank | Yakın hasar ×1,35 · Yakın vuruş **Kanama** (3 sn, 3 hasar/sn) · Kanayan düşman ölünce +1 can (0,5 sn bekleme) · Maks can +5 | Ateşli silah **kullanamaz** · Menzil ×0,7 · Hareket −%5 | Pala |
+| 2 | **Mühendis** (`engineer`) | Taret + barikatla alan kontrolü | 10 sn'de **taret** (en fazla 3, hasar 6 + 0,8×Menzilli) · 20 sn'de **barikat** (60 can, 8 sn) · Menzilli hasar +1 | Silah hasarı −%15 · En fazla **4 silah** | İngiliz Anahtarı |
+| 3 | **Eski Asker** (`veteran`) | Ateşli silah uzmanı | Menzilli hasar ×1,25 · Ateşlide +%10 saldırı hızı, +%10 kritik · Menzil +40 | Yakın dövüş **kullanamaz** · Hareket −%5 · Kaçınma −%5 | Tabanca veya Pompalı |
+| 4 | **Kurye** (`courier`) | Çok hızlı, kırılgan toplayıcı | Hareket +%35 · Kaçınma +%15 · Toplama menzili +%50 · Malzeme +%10 | Maks can ×0,6 · Zırh −3 · En fazla **4 silah** | Beyzbol Sopası |
+| 5 | **Sahra Doktoru** (`medic`) | İyileşme/kalkan, uzun soluk | Can yenileme +5 · İyileşme ×1,5 · Dalga başında maks canın %20'si **kalkan** · Can çalma +%3 | Hasar −%20 · Kritik şansı yarıya | Dart Tabancası (1 sn %30 yavaşlatma) |
+
+Yeni silah aileleri — Yakın: Pala, Beyzbol Sopası, İngiliz Anahtarı, Elektrikli Testere, Katana.
+Ateşli: Revolver, Dart Tabancası, Çivi Tabancası, Molotof. (Mevcut 17 ailenin üstüne, hepsi 4 tier.)
+
+| Silah | Tür | Hasar | Bekleme | Menzil | Ölçekleme | Özellik | Fiyat (T1) |
+|---|---|---|---|---|---|---|---|
+| Beyzbol Sopası | Yakın | 12 | 1,0 sn | 160 | %110 Yakın | Geri itme 120 | 20 |
+| Pala | Yakın | 9 | 0,7 sn | 170 | %90 Yakın | Kanama | 22 |
+| İngiliz Anahtarı | Yakın | 8 | 0,9 sn | 150 | %80 Yakın, %50 Menzilli | Taret hasarı +%10 | 18 |
+| Elektrikli Testere | Yakın | 3 | 0,15 sn | 130 | %40 Yakın | Sürekli hasar, Kanama | 40 |
+| Katana | Yakın | 14 | 0,9 sn | 200 | %120 Yakın | 160° yay, +%15 kritik | 45 |
+| Revolver | Ateşli | 18 | 1,0 sn | 480 | %130 Menzilli | %20 kritik, 1 delme | 32 |
+| Dart Tabancası | Ateşli | 6 | 0,6 sn | 450 | %70 Menzilli | Yavaşlatma | 18 |
+| Çivi Tabancası | Ateşli | 5 | 0,25 sn | 400 | %60 Menzilli | 2 delme | 34 |
+| Molotof | Ateşli | 8 | 1,8 sn | 380 | %80 Menzilli | 90 px yanma alanı, 3 sn | 38 |
+
+Tier çarpanları (mevcut sistem): hasar ×1 / 1,6 / 2,4 / 3,6 · bekleme ×1 / 0,92 / 0,85 / 0,78 · fiyat ×1 / 2 / 3,8 / 7.
+
+Efektler: **Kanama** 3 sn × 3 hasar/sn · **Yanma** 4 sn × 2 hasar/sn · **Yavaşlatma** 1 sn %30 · **Delme** N düşman.
+
+---
+
+## 2. Tehlike Kademeleri (0–5)
+
+- 20. dalga bitince bir sonraki kademe açılır (herhangi bir karakterle).
+- Karakter bazında en yüksek kademe rozet olarak kartta görünür.
+- Kademeler **birikimlidir**: her kademe öncekilerin mekaniklerini de içerir.
+
+| Kademe | İsim | Can / Hasar | Yoğunluk | Yeni mekanik |
+|---|---|---|---|---|
+| 0 | Sakin | %100 / %100 | ×1,0 | Temel oyun. 10. dalga ara boss, 20. dalga final boss. |
+| 1 | Koşucular | +%10 / +%5 | ×1,05 | Koşucu zombi hızı **+%20**. Her 4. dalgada fazladan **sürü** (8–12 koşucu, tek noktadan). |
+| 2 | Asit | +%20 / +%10 | ×1,1 | **Asit Tüküren** (menzilli, 4. dalgadan itibaren). Düştüğü yere asit gölü: 3 sn, 0,5 sn'de 2 hasar. |
+| 3 | Patlayan Elitler | +%30 / +%20 | ×1,15 | 6, 12 ve 16. dalgalarda ek elit. **Patlayan Elit** ölünce 0,8 sn sonra 120 px patlama (5 hasar). Normal zombilerin %5'i ölünce küçük patlama. |
+| 4 | Gece | +%40 / +%25 | ×1,2 | 11–19 arası tek dalgalar **gece**: görüş 420 px ışık halesi. Doğma uyarısı 1,0 → 0,6 sn. Mağaza +%10. |
+| 5 | Kıyamet | +%55 / +%35 | ×1,3 | 20. dalgada **çift boss** (ikisi de %75 can, farklı tip). Ölen zombilerin %8'i 1,5 sn sonra %50 canla **yeniden kalkar**. Altın rozet. |
+
+Malzeme düşme oranı kademe başına ×1,03 artar (ekonomi tıkanmasın).
+Dalga içi artış (can/hasar/hız/yoğunluk) `wave_config.tres` ile korunur.
+
+---
+
+## 3. Başarımlar ve Kilitler (10)
+
+| # | Başarım | Nasıl açılır? | Ödül |
+|---|---|---|---|
+| 1 | Kasaphane | Tek run'da yakın silahlarla 500 öldürme | Silah: **Elektrikli Testere** |
+| 2 | Tetikçi | Sadece ateşli silah taşıyarak 10. dalgayı bitir | Silah: **Revolver** |
+| 3 | Dokunulmaz | 5. dalgadan sonra bir dalgayı hasar almadan bitir | Eşya: **Tavşan Ayağı** (Kaçınma +8, Şans +10) |
+| 4 | Koleksiyoncu | Tek run'da 6 farklı silah ailesi taşı | Eşya: **Silah Kemeri** (Saldırı hızı +%8) |
+| 5 | Usta Demirci | Bir silahı Tier IV'e birleştir | Silah: **Katana** |
+| 6 | Hayatta Kalan | 10. dalgaya ulaş | Karakter: **Kurye** |
+| 7 | Mucize | Canın 3 veya altındayken bir dalgayı bitir | Karakter: **Sahra Doktoru** |
+| 8 | Mimar | Mühendis ile tek run'da taretlerle 300 öldürme | Silah: **Çivi Tabancası** + Eşya: **Takım Çantası** (taret hasarı +%25) |
+| 9 | Boss Avcısı | Kademe 0'da 20. dalga boss'unu yen | Silah: **Molotof** (+ Kademe 1 açılır) |
+| 10 | Kıyamet Gecesi | Kademe 5'i kazan | Efsanevi eşya: **Kıyamet Tacı** (Hasar +%15, Şans +25, Maks can +10) + altın kostüm |
+
+Başlangıçta açık: Kasap, Mühendis, Eski Asker. Kilitli silah/eşyalar açılana kadar mağazada ve başlangıç seçiminde çıkmaz.
+
+---
+
+## 4. Godot 4 Mimarisi
+
+Mevcut proje zaten Resource tabanlı (`WeaponData`, `CharacterData`, `ItemData`, `WaveConfig`); yeniden yazmak yerine genişletilir.
+
+```
+res://
+├─ src/
+│  ├─ autoload/        events, run_state, save_manager, pools, scene_router …
+│  │                   + unlock_manager.gd       (açık karakter/silah/eşya/kademe; meta.json)
+│  │                   + achievement_tracker.gd  (Events sinyallerini dinler, sayaçları tutar)
+│  ├─ data_types/
+│  │  ├─ weapons/      weapon_data.gd, melee_weapon_data.gd, ranged_weapon_data.gd
+│  │  ├─ effects/      hit_effect.gd, bleed_effect.gd, burn_effect.gd, slow_effect.gd
+│  │  ├─ abilities/    character_ability.gd, turret_ability.gd, barricade_ability.gd,
+│  │  │                bleed_heal_ability.gd, wave_shield_ability.gd
+│  │  ├─ danger/       danger_level_data.gd, danger_modifier.gd, enemy_speed_mod.gd, add_enemy_mod.gd,
+│  │  │                extra_elite_mod.gd, night_mod.gd, double_boss_mod.gd, revive_mod.gd
+│  │  ├─ meta/         achievement_data.gd, unlock_reward.gd, registry.gd
+│  │  └─ character_data.gd, item_data.gd, enemy_data.gd, stat_block.gd, wave_config.gd …
+│  ├─ player/ enemies/ weapons/ combat/ wave/ fx/ pickups/
+│  ├─ status/          status_effects.gd (düşman üzerindeki kanama/yanma/yavaşlatma listesi)
+│  ├─ hazards/         acid_pool.gd/.tscn, barricade.gd/.tscn, night_overlay.gd/.tscn
+│  └─ ui/              character_select/, danger_select/, shop/, level_up/, achievements/, hud/ …
+├─ data/
+│  ├─ characters/      butcher, engineer, veteran, courier, medic (.tres)
+│  ├─ weapons/melee/   machete_1..4, bat_1..4, wrench_1..4, chainsaw_1..4, katana_1..4 …
+│  ├─ weapons/ranged/  pistol_1..4, shotgun_1..4, revolver_1..4, nailgun_1..4, molotov_1..4 …
+│  ├─ items/  enemies/  danger/danger_0..5.tres  achievements/a01..a10.tres
+│  └─ registry.tres    tüm listelerin tek kataloğu
+└─ localization/strings.csv
+```
+
+### Resource modülerliği
+
+**Silah** — ortak taban + yakın/ateşli alt sınıf + takılabilir efektler:
+```gdscript
+class_name WeaponData extends Resource          # id, family, tier, base_damage, cooldown, attack_range,
+@export var effects: Array[HitEffect] = []      # crit, price, next_tier, stat_scaling …
+class_name MeleeWeaponData extends WeaponData   # style (STAB/SWING/SMASH/THRUST/SAW), arc_degrees, knockback
+class_name RangedWeaponData extends WeaponData  # projectile_scene, count, spread, pierce, speed, aoe_radius
+class_name HitEffect extends Resource
+func apply(enemy: Enemy, hit: HitInfo) -> void: pass   # BleedEffect, BurnEffect, SlowEffect
+```
+
+**Karakter** — stat/kurallar + takılabilir yetenekler:
+```gdscript
+class_name CharacterData extends Resource
+@export var stat_modifiers: StatBlock
+@export var max_hp_multiplier := 1.0
+@export var melee_damage_multiplier := 1.0
+@export var ranged_damage_multiplier := 1.0
+@export var can_use_melee := true
+@export var can_use_ranged := true
+@export var max_weapon_slots := 6
+@export var starting_weapon_options: PackedStringArray
+@export var abilities: Array[CharacterAbility] = []
+class_name CharacterAbility extends Resource
+func on_run_start(player) -> void: pass
+func tick(player, delta: float) -> void: pass
+func on_enemy_killed(player, enemy) -> void: pass
+func on_wave_start(player) -> void: pass
+```
+
+**Eşya** — `ItemData { rarity, price, stats: StatBlock, max_count, tags, unlock_id }`.
+Özel eşyalar (Takım Çantası) `tags` ile ("turret_damage") okunur.
+
+**Tehlike kademesi** — çarpanlar + birikimli modifier listesi:
+```gdscript
+class_name DangerLevelData extends Resource
+@export var level := 0
+@export var hp_mult := 1.0
+@export var dmg_mult := 1.0
+@export var budget_mult := 1.0
+@export var material_mult := 1.0
+@export var modifiers: Array[DangerModifier] = []
+class_name DangerModifier extends Resource
+func on_wave_start(wm: WaveManager, wave: int) -> void: pass
+func modify_enemy(enemy: Enemy, data: EnemyData) -> void: pass
+func on_enemy_died(enemy: Enemy) -> void: pass
+```
+
+**Başarım** — veri odaklı koşul + ödül listesi:
+```gdscript
+class_name AchievementData extends Resource
+enum Scope { RUN, LIFETIME }
+@export var id: StringName
+@export var stat_key: StringName      # melee_kills, turret_kills, max_tier, wave_reached, distinct_families …
+@export var threshold := 1
+@export var scope := Scope.RUN
+@export var character_filter: StringName = &""
+@export var rewards: Array[UnlockReward] = []
+class_name UnlockReward extends Resource
+enum Type { CHARACTER, WEAPON, ITEM, DANGER }
+@export var type := Type.WEAPON
+@export var id: StringName
+```
+
+- `AchievementTracker` sayaçları `Events` sinyallerinden besler, eşik aşılınca `UnlockManager.unlock(reward)` çağırır.
+- `ShopLogic` ve karakter seçimi yalnızca `UnlockManager.is_unlocked(id)` olanları gösterir.
+- Katalog `registry.tres` tek Resource'tur, çünkü dışa aktarılmış Android/Web sürümünde klasör tarama
+  `.remap` dosyaları yüzünden güvenilmez.
+
+### Kodlama sırası
+1. Silah alt sınıfları + efekt sistemi + yeni silahlar
+2. 5 hayatta kalan + yetenekler (barikat, kalkan, kanama-iyileşme)
+3. Tehlike kademeleri + Asit Tüküren, Patlayan Elit + gece katmanı + kademe seçim ekranı
+4. Başarım/kilit sistemi + başarım ekranı
+5. Boss'lar + Kademe 5 çift boss
