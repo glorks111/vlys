@@ -102,6 +102,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "0"
 
+[node name="BankLabel" type="Label" parent="SafeArea/Root/TopLeft/MaterialsRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.290196, 1)
+theme_override_font_sizes/font_size = 24
+text = "+0"
+
 [node name="TopCenter" type="VBoxContainer" parent="SafeArea/Root"]
 layout_mode = 1
 anchors_preset = 5

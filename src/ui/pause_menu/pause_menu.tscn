@@ -29,24 +29,36 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Box" type="VBoxContainer" parent="Center"]
+[node name="Row" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 60
+
+[node name="Box" type="VBoxContainer" parent="Center/Row"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Center/Box"]
+[node name="Title" type="Label" parent="Center/Row/Box"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/Box"]
+[node name="ResumeButton" type="Button" parent="Center/Row/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 100)
 layout_mode = 2
 text = "PAUSE_RESUME"
 
-[node name="MainMenuButton" type="Button" parent="Center/Box"]
+[node name="MainMenuButton" type="Button" parent="Center/Row/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 100)
 layout_mode = 2
 text = "PAUSE_MAIN_MENU"
+
+[node name="StatsLabel" type="Label" parent="Center/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+theme_override_constants/line_spacing = 2
+text = "Stats"

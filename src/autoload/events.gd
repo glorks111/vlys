@@ -21,6 +21,8 @@ signal materials_changed(amount: int)
 signal xp_changed(current: float, required: float, level: int)
 signal level_up(new_level: int)
 signal weapons_changed
+signal stats_changed
+signal bank_changed(amount: int)
 
 # --- Savaş ---
 signal enemy_killed(enemy: Node2D, at_position: Vector2)

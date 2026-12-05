@@ -4,6 +4,7 @@ extends Control
 
 @onready var resume_button: Button = %ResumeButton
 @onready var main_menu_button: Button = %MainMenuButton
+@onready var stats_label: Label = %StatsLabel
 
 
 func _ready() -> void:
@@ -16,6 +17,7 @@ func open() -> void:
 	if visible:
 		return
 	visible = true
+	_refresh_stats()
 	get_tree().paused = true
 	Events.game_paused.emit(true)
 	resume_button.grab_focus()
@@ -41,3 +43,17 @@ func _notification(what: int) -> void:
 func _on_main_menu() -> void:
 	# Run kaydı son tamamlanan dalgada; devam edilince o dalga baştan oynanır.
 	SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)
+
+
+func _refresh_stats() -> void:
+	var player := Game.get_player()
+	if player == null:
+		stats_label.text = ""
+		return
+	var lines: Array[String] = [tr("PAUSE_STATS") + "  (" + tr("HUD_LEVEL").format({"n": RunState.level}) + ")", ""]
+	lines.append("%s: %d" % [tr("STAT_MAX_HP"), int(player.max_hp)])
+	for key in GameConst.STAT_KEYS:
+		if key == &"max_hp":
+			continue
+		lines.append("%s: %s" % [tr(GameConst.STAT_NAME_KEYS[key]), LevelUpScreen.format_stat(key, player.stats.get_stat(key))])
+	stats_label.text = "\n".join(lines)

@@ -4,6 +4,8 @@ extends Node2D
 
 var _text: String = ""
 var _crit: bool = false
+var _color: Color = Color.WHITE
+var _size: int = 22
 var _tween: Tween
 
 
@@ -18,8 +20,15 @@ func on_despawn() -> void:
 
 
 func show_number(at: Vector2, amount: int, is_crit: bool) -> void:
-	_text = str(amount)
-	_crit = is_crit
+	show_text(at, str(amount), Color("ffd84a") if is_crit else Color.WHITE, is_crit)
+
+
+func show_text(at: Vector2, text: String, color: Color, big: bool = false) -> void:
+	_text = text
+	_crit = big
+	_color = color
+	_size = 26 if big else 22
+	var is_crit := big
 	global_position = at + Vector2(randf_range(-10, 10), -20)
 	z_index = 50
 	modulate.a = 1.0
@@ -34,9 +43,7 @@ func show_number(at: Vector2, amount: int, is_crit: bool) -> void:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	var size := 26 if _crit else 22
-	var color := Color("ffd84a") if _crit else Color.WHITE
-	var w := font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var w := font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _size).x
 	var pos := Vector2(-w * 0.5, 0)
-	draw_string_outline(font, pos, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color("2b1d2e"))
-	draw_string(font, pos, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	draw_string_outline(font, pos, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, _size, 7, Color("2b1d2e"))
+	draw_string(font, pos, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, _size, _color)

@@ -56,3 +56,10 @@ ENEMY_SHOOTER,Spider,Örümcek
 ENEMY_TANK,Shell Beetle,Zırhlı Böcek
 ENEMY_KAMIKAZE,Boom Shroom,Patlayan Mantar
 ENEMY_ELITE,Giant Scorpion,Dev Akrep
+LEVELUP_TITLE,Level {n}!,Seviye {n}!
+LEVELUP_SUBTITLE,Choose an upgrade,Bir yükseltme seç
+LEVELUP_REMAINING,{n} left,{n} kaldı
+LEVELUP_REROLL,Reroll ({c}),Yenile ({c})
+HUD_MATERIALS,Materials: {n},Malzeme: {n}
+HUD_DODGE,Dodged!,Kaçtın!
+PAUSE_STATS,Stats,Statlar

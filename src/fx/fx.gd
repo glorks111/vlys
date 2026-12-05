@@ -18,6 +18,14 @@ static func damage_number(at: Vector2, amount: int, is_crit: bool) -> void:
 	n.show_number(at, amount, is_crit)
 
 
+## Genel uçan yazı (iyileşme "+1", "Kaçtı!", oyuncu hasarı...). Hasar sayısı ayarından bağımsız.
+static func text(at: Vector2, msg: String, color: Color, big: bool = false) -> void:
+	if Game.current == null or _damage_number_count >= MAX_DAMAGE_NUMBERS + 20:
+		return
+	var n := Pools.spawn(DAMAGE_NUMBER, Game.current.effects_root) as DamageNumber
+	n.show_text(at, msg, color, big)
+
+
 static func explosion(at: Vector2, radius: float) -> void:
 	if Game.current == null:
 		return

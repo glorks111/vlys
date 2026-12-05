@@ -22,6 +22,7 @@ var weapons: Array = []         ## [{"family": "pistol", "tier": 1}, ...] en faz
 var items: Dictionary = {}      ## item_id -> adet
 var locked_shop: Array = []     ## kilitli mağaza ürünlerinin id'leri
 var reroll_count: int = 0
+var levelup_reroll_count: int = 0
 var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
@@ -46,6 +47,7 @@ func start_new_run(p_character_id: StringName, p_difficulty: int) -> void:
 	items = {}
 	locked_shop = []
 	reroll_count = 0
+	levelup_reroll_count = 0
 	revive_used = false
 	kills = 0
 	run_seed = randi()
@@ -58,6 +60,24 @@ func get_config() -> WaveConfig:
 
 
 # ---------------- Ekonomi / XP ----------------
+
+## Yerden toplanan malzeme. Önceki dalgadan kalan "banka" varsa her toplamada
+## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
+func collect_material(value: int) -> void:
+	var bonus := mini(banked_materials, value)
+	if bonus > 0:
+		banked_materials -= bonus
+		Events.bank_changed.emit(banked_materials)
+	add_materials(value + bonus)
+
+
+## Dalga sonunda yerde kalan malzemeyi bankaya aktarır.
+func bank_leftovers(amount: int) -> void:
+	var carried := int(round(amount * WAVE_CONFIG.leftover_material_carry))
+	if carried > 0:
+		banked_materials += carried
+		Events.bank_changed.emit(banked_materials)
+
 
 ## Toplanan malzeme hem para hem XP sayılır.
 func add_materials(amount: int) -> void:
@@ -80,6 +100,13 @@ func spend_materials(amount: int) -> bool:
 	materials -= amount
 	Events.materials_changed.emit(materials)
 	return true
+
+
+## Level-up seçimini uygular
+func apply_upgrade(stat: StringName, amount: float) -> void:
+	var key := String(stat)
+	stat_bonuses[key] = float(stat_bonuses.get(key, 0.0)) + amount
+	Events.stats_changed.emit()
 
 
 func xp_required() -> float:
@@ -140,6 +167,7 @@ func is_final_wave() -> bool:
 func complete_wave() -> void:
 	wave += 1
 	reroll_count = 0
+	levelup_reroll_count = 0
 	current_hp = -1.0
 
 

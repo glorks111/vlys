@@ -10,6 +10,7 @@ signal pause_pressed
 @onready var xp_bar: ProgressBar = %XpBar
 @onready var level_label: Label = %LevelLabel
 @onready var materials_label: Label = %MaterialsLabel
+@onready var bank_label: Label = %BankLabel
 @onready var wave_label: Label = %WaveLabel
 @onready var timer_label: Label = %TimerLabel
 @onready var pause_button: Button = %PauseButton
@@ -21,6 +22,8 @@ func _ready() -> void:
 	Events.player_health_changed.connect(_on_health_changed)
 	Events.xp_changed.connect(_on_xp_changed)
 	Events.materials_changed.connect(_on_materials_changed)
+	Events.bank_changed.connect(_on_bank_changed)
+	_on_bank_changed(RunState.banked_materials)
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_timer_changed.connect(_on_timer_changed)
 	Events.settings_changed.connect(_refresh_texts)
@@ -41,6 +44,12 @@ func _on_xp_changed(current: float, required: float, level: int) -> void:
 
 func _on_materials_changed(amount: int) -> void:
 	materials_label.text = str(amount)
+
+
+## Önceki dalgadan kalan malzeme: toplananlar bu miktar bitene kadar ikiye katlanır
+func _on_bank_changed(amount: int) -> void:
+	bank_label.visible = amount > 0
+	bank_label.text = "(+%d)" % amount
 
 
 func _on_wave_started(wave: int, duration: float) -> void:

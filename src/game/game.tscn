@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/intermission/intermission_panel.tscn" id="7_inter"]
 [ext_resource type="Script" path="res://src/game/camera/game_camera.gd" id="8_cam"]
 [ext_resource type="Script" path="res://src/ui/joystick/virtual_joystick.gd" id="9_joy"]
+[ext_resource type="PackedScene" path="res://src/ui/level_up/level_up_screen.tscn" id="10_lu"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
@@ -54,5 +55,7 @@ script = ExtResource("9_joy")
 [node name="HUD" parent="UI" instance=ExtResource("5_hud")]
 
 [node name="IntermissionPanel" parent="UI" instance=ExtResource("7_inter")]
+
+[node name="LevelUpScreen" parent="UI" instance=ExtResource("10_lu")]
 
 [node name="PauseMenu" parent="UI" instance=ExtResource("6_pause")]

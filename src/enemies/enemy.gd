@@ -14,6 +14,7 @@ extends Area2D
 enum AiState { MOVE, WINDUP, CHARGE, ARMED }
 
 const BULLET_SCENE := preload("res://src/enemies/enemy_bullet.tscn")
+const MATERIAL_SCENE := preload("res://src/pickups/material_pickup.tscn")
 
 ## Sahnedeki tüm canlı düşmanlar (hedef bulma, ayrışma için)
 static var active: Array[Enemy] = []
@@ -254,7 +255,8 @@ func die() -> void:
 		# Fizik geri çağrısı (mermi isabeti) içinde yeni Area2D eklenemez: ertele
 		_spawn_splits.call_deferred(data.split_into, data.split_count, global_position)
 	Events.enemy_killed.emit(self, global_position)
-	# TODO Aşama 5: malzeme düşür (data.material_drop)
+	if Game.current and randf() < data.drop_chance:
+		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)
 
 

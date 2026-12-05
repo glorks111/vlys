@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/level_up/level_up_screen.gd" id="1_lu"]
+[ext_resource type="Script" path="res://src/core/safe_area_margin.gd" id="2_safe"]
+
+[node name="LevelUpScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lu")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.105882, 0.0784314, 0.14902, 0.85)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Center" type="CenterContainer" parent="SafeArea"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="SafeArea/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="SafeArea/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.290196, 1)
+theme_override_font_sizes/font_size = 56
+text = "LEVELUP_TITLE"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="SafeArea/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "LEVELUP_SUBTITLE"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="SafeArea/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Bottom" type="HBoxContainer" parent="SafeArea/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="MaterialsLabel" type="Label" parent="SafeArea/Center/Box/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "HUD_MATERIALS"
+
+[node name="RerollButton" type="Button" parent="SafeArea/Center/Box/Bottom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 84)
+layout_mode = 2
+focus_mode = 0
+text = "LEVELUP_REROLL"

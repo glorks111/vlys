@@ -8,7 +8,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 - [x] 2. Oyuncu hareketi, joystick ve kamera
 - [x] 3. Silah sistemi
 - [x] 4. Düşmanlar ve dalga yöneticisi
-- [ ] 5. Malzeme, XP ve level-up ekranı
+- [x] 5. Malzeme, XP ve level-up ekranı
 - [ ] 6. Mağaza sistemi
 - [ ] 7. Boss'lar
 - [ ] 8. Menüler, kayıt ve meta ilerleme
@@ -101,14 +101,20 @@ Game (Node2D, game.gd)            run akışı: WAVE → INTERMISSION → (LEVEL
 ## Düşmanlar
 | Tür | İlk dalga | Davranış |
 |-----|-----------|----------|
-| Koşucu | 1 | Hızlı, zayıf, 3'lü gruplar halinde düz kovalar |
-| Bölünen | 3 | Ölünce 2 Yavru'ya ayrılır |
-| Atıcı | 4 | Mesafesini korur, parlayıp mor mermi atar |
-| Tank | 6 | Yavaş, çok canlı, geri itmeye dirençli |
-| İntiharcı | 8 | Yaklaşır, 0.7 sn yanıp söner ve patlar |
-| Elit | 7, 14, 18 (+ zorluğa bağlı) | Can barlı mini boss: 12'li halka mermi + uyarılı hücum |
+| Yarasa (Koşucu) | 1 | Hızlı, zayıf, 3'lü gruplar halinde düz kovalar |
+| Balçık (Bölünen) | 3 | Ölünce 2 Balçıkçık'a ayrılır |
+| Örümcek (Atıcı) | 4 | Mesafesini korur, parlayıp mor zehir atar |
+| Zırhlı Böcek (Tank) | 6 | Yavaş, çok canlı, geri itmeye dirençli |
+| Patlayan Mantar (İntiharcı) | 8 | Yaklaşır, 0.7 sn yanıp söner ve patlar |
+| Dev Akrep (Elit) | 7, 14, 18 (+ zorluğa bağlı) | Can barlı mini boss: 12'li halka mermi + uyarılı hücum |
 
 Her düşman doğmadan 1 sn önce yerinde kırmızı X belirir. Değerler `data/enemies/*.tres` içinde.
+
+## Malzeme, XP, statlar
+- Düşmanlar malzeme düşürür; toplama menziline girince oyuncuya uçar. Malzeme = para + XP.
+- Dalga sonunda yerde kalan malzeme "bankaya" gider: sonraki dalgada her toplanan malzeme, banka bitene kadar 2 sayılır.
+- Seviye başına +1 Maks Can; her seviye için dalga sonunda 4 seçenekli yükseltme ekranı (`data/upgrades/upgrade_table.tres`).
+- Zırh: 15 zırh = %50 hasar azaltma. Kaçınma en fazla %60. Can Yenileme: N puanda her 5/(1+(N-1)×0.45) sn'de 1 can.
 
 ## Silah dengesi
 `data/weapons/<aile>_<tier>.tres` (9 aile × 4 tier). Inspector'dan hasar, bekleme süresi, menzil, kritik,

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="UpgradeTable" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/upgrade_table.gd" id="1_ut"]
+[ext_resource type="Script" path="res://src/data_types/upgrade_data.gd" id="2_ud"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("2_ud")
+stat = &"max_hp"
+amounts = PackedFloat32Array(3.0, 6.0, 9.0, 12.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("2_ud")
+stat = &"hp_regen"
+amounts = PackedFloat32Array(2.0, 3.0, 4.0, 5.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("2_ud")
+stat = &"life_steal"
+amounts = PackedFloat32Array(1.0, 2.0, 3.0, 4.0)
+weight = 0.8
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("2_ud")
+stat = &"damage_pct"
+amounts = PackedFloat32Array(5.0, 8.0, 12.0, 16.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U4"]
+script = ExtResource("2_ud")
+stat = &"melee_damage"
+amounts = PackedFloat32Array(2.0, 4.0, 6.0, 8.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U5"]
+script = ExtResource("2_ud")
+stat = &"ranged_damage"
+amounts = PackedFloat32Array(1.0, 2.0, 3.0, 4.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U6"]
+script = ExtResource("2_ud")
+stat = &"attack_speed_pct"
+amounts = PackedFloat32Array(5.0, 10.0, 15.0, 20.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U7"]
+script = ExtResource("2_ud")
+stat = &"crit_chance"
+amounts = PackedFloat32Array(3.0, 5.0, 7.0, 9.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U8"]
+script = ExtResource("2_ud")
+stat = &"attack_range"
+amounts = PackedFloat32Array(15.0, 30.0, 45.0, 60.0)
+weight = 0.9
+
+[sub_resource type="Resource" id="U9"]
+script = ExtResource("2_ud")
+stat = &"armor"
+amounts = PackedFloat32Array(1.0, 2.0, 3.0, 4.0)
+weight = 1.0
+
+[sub_resource type="Resource" id="U10"]
+script = ExtResource("2_ud")
+stat = &"dodge"
+amounts = PackedFloat32Array(3.0, 6.0, 9.0, 12.0)
+weight = 0.9
+
+[sub_resource type="Resource" id="U11"]
+script = ExtResource("2_ud")
+stat = &"move_speed_pct"
+amounts = PackedFloat32Array(3.0, 6.0, 9.0, 12.0)
+weight = 0.9
+
+[sub_resource type="Resource" id="U12"]
+script = ExtResource("2_ud")
+stat = &"luck"
+amounts = PackedFloat32Array(5.0, 10.0, 15.0, 20.0)
+weight = 0.8
+
+[sub_resource type="Resource" id="U13"]
+script = ExtResource("2_ud")
+stat = &"pickup_range"
+amounts = PackedFloat32Array(10.0, 20.0, 30.0, 40.0)
+weight = 0.7
+
+[resource]
+script = ExtResource("1_ut")
+upgrades = Array[ExtResource("2_ud")]([SubResource("U0"), SubResource("U1"), SubResource("U2"), SubResource("U3"), SubResource("U4"), SubResource("U5"), SubResource("U6"), SubResource("U7"), SubResource("U8"), SubResource("U9"), SubResource("U10"), SubResource("U11"), SubResource("U12"), SubResource("U13")])

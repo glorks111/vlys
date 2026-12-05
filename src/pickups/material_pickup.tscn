@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/pickups/material_pickup.gd" id="1_mat"]
+
+[node name="MaterialPickup" type="Node2D"]
+script = ExtResource("1_mat")

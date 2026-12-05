@@ -98,7 +98,10 @@ func _draw() -> void:
 		draw_circle(Vector2(ex, -14.5), 2.8, outline_color)
 		draw_circle(Vector2(ex + 0.9, -15.6), 1.0, Color.WHITE)
 	draw_circle(Vector2(14, -9.5), 3.0, Color(1.0, 0.5, 0.5, 0.45))   # yanak
-	draw_arc(Vector2(8.5, -10.5), 3.4, 0.35, PI - 0.35, 10, outline_color, 1.8, true)   # gülümseme
+	# Gülümseme: küçük açık ağız + pembe dil
+	var mouth := PackedVector2Array([Vector2(11.5, -9.5)]) + _arc_points(Vector2(9.0, -9.5), 2.5, 2.6) + PackedVector2Array([Vector2(6.5, -9.5)])
+	draw_colored_polygon(mouth, _c(Color("7a2f3a")))
+	draw_circle(Vector2(9.0, -7.9), 1.1, _c(Color("ff8a9a")))
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -127,6 +130,15 @@ func _ellipse(center: Vector2, rx: float, ry: float, col: Color, outlined: bool 
 func _circle(center: Vector2, r: float, col: Color) -> void:
 	draw_circle(center, r + outline_width * 0.5, outline_color)
 	draw_circle(center, maxf(r - outline_width * 0.5, 0.5), _c(col))
+
+
+## Alt yarım elips noktaları (soldan sağa değil, sağdan sola)
+func _arc_points(center: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(1, 8):
+		var a := PI * i / 8.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	return pts
 
 
 func _rounded_rect(r: Rect2, radius: float) -> PackedVector2Array:

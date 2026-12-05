@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody2D
 ## Oyuncu: joystick (veya klavye) ile hareket, can, hasar alma.
-## Silah halkası Aşama 3'te, statların tamamı Aşama 5'te bağlanacak.
+## Statlar: Maks Can, Can Yenileme, Zırh, Kaçınma, Hareket Hızı, Toplama Menzili burada;
+## hasar/kritik/saldırı hızı/menzil/can çalma silahlarda uygulanır.
 
 @export_group("Hareket")
 @export var base_move_speed: float = 330.0   ## piksel/sn (Hareket Hızı % ile çarpılır)
@@ -14,6 +15,7 @@ extends CharacterBody2D
 @export_group("Can")
 @export var base_max_hp: float = 10.0
 @export var invulnerability_time: float = 0.35   ## hasar sonrası kısa dokunulmazlık
+@export var base_pickup_radius: float = 110.0
 
 var stats: StatBlock = StatBlock.new()   ## toplam statlar (Aşama 5'te karakter + eşya + level-up)
 var range_multiplier: float = 1.0        ## karakter kuralları (Aşama 8)
@@ -23,12 +25,14 @@ var move_speed_pct: float = 0.0
 var max_speed: float = 330.0       ## kamera ve animasyon bu değeri okur
 var max_hp: float = 10.0
 var hp: float = 10.0
+var pickup_radius: float = 110.0
 var is_dead: bool = false
 var controls_enabled: bool = true
 var god_mode: bool = false   ## yalnızca test (--god)
 var joystick: VirtualJoystick
 
 var _invuln_timer: float = 0.0
+var _regen_timer: float = 0.0
 
 @onready var visual: EntityVisual = $Visual
 @onready var weapon_ring: WeaponRing = $WeaponRing
@@ -38,6 +42,7 @@ func _ready() -> void:
 	add_to_group(&"player")
 	refresh_stats()
 	Events.weapons_changed.connect(rebuild_weapons)
+	Events.stats_changed.connect(refresh_stats)
 	rebuild_weapons()
 
 
@@ -46,15 +51,31 @@ func rebuild_weapons() -> void:
 	weapon_ring.rebuild(RunState.weapons, self)
 
 
-## Statları yeniden hesaplar. (Aşama 5'te karakter ve eşya statları da eklenecek.)
+## Statları yeniden hesaplar: level-up kazanımları (+ Aşama 6'da eşyalar, Aşama 8'de karakter).
+## Her seviye ayrıca +1 Maks Can verir.
 func refresh_stats() -> void:
 	stats = StatBlock.from_dict(RunState.stat_bonuses)
+	var old_max := max_hp
+	max_hp = maxf(1.0, base_max_hp + stats.max_hp + RunState.level)
+	if max_hp > old_max:
+		hp += max_hp - old_max   # maks can artınca mevcut can da artar
+	hp = minf(hp, max_hp)
 	move_speed_pct = stats.move_speed_pct
+	pickup_radius = base_pickup_radius * maxf(1.0 + stats.pickup_range / 100.0, 0.2)
 	_recalculate_speed()
+	Events.player_health_changed.emit(hp, max_hp)
+
+
+## Zırh hasar çarpanı: 15 zırh = %50 azalma. Negatif zırh hasarı artırır.
+static func armor_multiplier(armor: float) -> float:
+	if armor >= 0.0:
+		return 1.0 / (1.0 + armor / 15.0)
+	return 1.0 - armor / 15.0
 
 
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
+	_tick_regen(delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
 	var target_velocity := dir * max_speed
@@ -92,9 +113,22 @@ func _recalculate_speed() -> void:
 	max_speed = base_move_speed * maxf(1.0 + move_speed_pct / 100.0, 0.2)
 
 
+## Can Yenileme: N puanda her (5 / (1 + (N-1)*0.45)) saniyede 1 can
+func _tick_regen(delta: float) -> void:
+	var regen := stats.hp_regen
+	if regen <= 0.0 or is_dead or hp >= max_hp:
+		_regen_timer = 0.0
+		return
+	_regen_timer += delta
+	var interval := 5.0 / (1.0 + (regen - 1.0) * 0.45)
+	if _regen_timer >= interval:
+		_regen_timer -= interval
+		heal(1.0)
+
+
 ## Dalga başında çağrılır: canı tazeler (ya da kayıttan gelen canı uygular).
 func reset_for_wave(start_hp: float = -1.0) -> void:
-	max_hp = base_max_hp
+	refresh_stats()
 	hp = max_hp if start_hp < 0.0 else minf(start_hp, max_hp)
 	is_dead = false
 	_invuln_timer = 0.0
@@ -105,8 +139,13 @@ func take_damage(amount: float) -> void:
 	if is_dead or god_mode or amount <= 0.0 or _invuln_timer > 0.0:
 		return
 	_invuln_timer = invulnerability_time
+	if randf() * 100.0 < stats.get_capped(&"dodge"):
+		Fx.text(global_position + Vector2(0, -60), tr("HUD_DODGE"), Color("9fd8ff"))
+		return
+	amount = maxf(1.0, roundf(amount * armor_multiplier(stats.armor)))
 	hp = maxf(hp - amount, 0.0)
 	visual.hit_flash()
+	Fx.text(global_position + Vector2(0, -60), "-%d" % int(amount), Color("ff4f5e"), true)
 	Events.player_damaged.emit(amount)
 	Events.player_health_changed.emit(hp, max_hp)
 	Events.screen_shake_requested.emit(0.35, 0.25)
@@ -117,7 +156,8 @@ func take_damage(amount: float) -> void:
 
 
 func heal(amount: float) -> void:
-	if is_dead:
+	if is_dead or hp >= max_hp:
 		return
 	hp = minf(hp + amount, max_hp)
+	Fx.text(global_position + Vector2(0, -60), "+%d" % int(amount), Color("6fe08a"))
 	Events.player_health_changed.emit(hp, max_hp)

@@ -2,8 +2,8 @@ class_name Game
 extends Node2D
 ## Oyun sahnesinin yöneticisi: run akışını (durum makinesini) yürütür.
 ##
-##   WAVE ──(süre bitti)──> INTERMISSION ──> [LEVEL_UP] ──> [SHOP] ──> WAVE ...
-##     │                                                (Aşama 5)   (Aşama 6)
+##   WAVE ──(süre bitti)──> INTERMISSION: [Level-up ekranları] ──> [Mağaza (Aşama 6)] ──> WAVE ...
+##     │
 ##     └──(can 0)──> GAME_OVER          son dalga geçildi ──> VICTORY
 
 enum State { WAVE, INTERMISSION, GAME_OVER, VICTORY }
@@ -25,6 +25,9 @@ var state: State = State.WAVE
 @onready var hud: Hud = $UI/HUD
 @onready var pause_menu: PauseMenu = $UI/PauseMenu
 @onready var intermission: IntermissionPanel = $UI/IntermissionPanel
+@onready var level_up_screen: LevelUpScreen = $UI/LevelUpScreen
+
+var _auto_test: bool = false   ## --auto: level-up ve ara ekranları kendiliğinden geç (CI)
 
 
 static func get_player() -> Player:
@@ -68,7 +71,13 @@ func _ready() -> void:
 	intermission.continue_pressed.connect(_on_intermission_continue)
 
 	_emit_initial_hud_state()
-	_start_wave()
+	if RunState.pending_level_ups > 0:
+		# Kayıttan devam: önce bekleyen seviye seçimleri
+		state = State.INTERMISSION
+		player.set_controls_enabled(false)
+		_run_intermission("")
+	else:
+		_start_wave()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,21 +109,47 @@ func _start_wave() -> void:
 func _on_wave_finished(finished_wave: int) -> void:
 	if state != State.WAVE:
 		return
-	print("[Vlys] Dalga %d bitti | öldürülen: %d | can: %d/%d | silah: %d" % [
-		finished_wave, RunState.kills, player.hp, player.max_hp, RunState.weapons.size()])
+	var leftover := MaterialPickup.total_value()
+	print("[Vlys] Dalga %d bitti | öldürülen: %d | can: %d/%d | silah: %d | malzeme: %d (+%d yerde) | seviye: %d" % [
+		finished_wave, RunState.kills, player.hp, player.max_hp, RunState.weapons.size(),
+		RunState.materials, leftover, RunState.level])
+	RunState.bank_leftovers(leftover)
 	_clear_battlefield()
-	# TODO Aşama 5: yerdeki malzemeyi RunState.banked_materials'a aktar.
 	if RunState.is_final_wave():
 		_end_run(true)
 		return
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
 	RunState.complete_wave()
-	var message := tr("WAVE_COMPLETE").format({"n": finished_wave})
-	if GameConst.TEST_WAVE_REWARDS:
-		message += "\n" + _give_test_reward()
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
+	_run_intermission(tr("WAVE_COMPLETE").format({"n": finished_wave}))
+
+
+## Dalga arası: önce bekleyen level-up seçimleri, sonra (şimdilik) bilgi paneli.
+func _run_intermission(title: String) -> void:
+	if RunState.pending_level_ups > 0:
+		if _auto_test:
+			_auto_pick_level_ups()
+		else:
+			level_up_screen.open()
+			await level_up_screen.finished
+		RunState.save_to_disk()
+	var message := title
+	if GameConst.TEST_WAVE_REWARDS:
+		message += ("\n" if message != "" else "") + _give_test_reward()
+	if _auto_test:
+		_start_wave()
+		return
 	intermission.show_message(message, tr("WAVE_NEXT"))
+
+
+func _auto_pick_level_ups() -> void:
+	var table := load(LevelUpScreen.TABLE_PATH) as UpgradeTable
+	while RunState.pending_level_ups > 0:
+		var opt: Dictionary = table.roll_options(1, RunState.wave, player.stats.luck, RunState.rng)[0]
+		RunState.apply_upgrade(opt["stat"], opt["amount"])
+		RunState.pending_level_ups -= 1
+	print("[Vlys] Test: level-up'lar otomatik seçildi | statlar: %s" % str(RunState.stat_bonuses))
 
 
 func _on_intermission_continue() -> void:
@@ -150,6 +185,8 @@ func _apply_test_args() -> void:
 		if arg.begins_with("--test-wave="):
 			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
+		elif arg == "--auto":
+			_auto_test = true
 		elif arg == "--god":
 			player.god_mode = true
 			print("[Vlys] Test: ölümsüzlük açık")
@@ -157,6 +194,7 @@ func _apply_test_args() -> void:
 
 func _clear_battlefield() -> void:
 	wave_manager.clear_pending()
+	MaterialPickup.clear_all()
 	for e in Enemy.active.duplicate():
 		e.remove_silently()
 	for p in projectiles_root.get_children():
@@ -193,4 +231,5 @@ func _open_pause() -> void:
 
 func _emit_initial_hud_state() -> void:
 	Events.materials_changed.emit(RunState.materials)
+	Events.bank_changed.emit(RunState.banked_materials)
 	Events.xp_changed.emit(RunState.xp, RunState.xp_required(), RunState.level)

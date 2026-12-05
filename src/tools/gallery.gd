@@ -26,13 +26,15 @@ func _ready() -> void:
 	var y := 170.0
 	for id in ENEMIES:
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var holder := Node2D.new()   # görsel kendi y konumunu salınım için kullanır
+		holder.position = Vector2(x, y)
+		add_child(holder)
 		var v := CreatureVisual.new()
 		v.species = data.species
 		v.main_color = data.color
 		v.radius = data.radius * 2.2
 		v.outline_width = 4.0
-		v.position = Vector2(x, y)
-		add_child(v)
+		holder.add_child(v)
 		_label(tr(data.name_key), Vector2(x, y + data.radius * 2.2 + 40))
 		x += 260.0
 		if x > 1200.0:
