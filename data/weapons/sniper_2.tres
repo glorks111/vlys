@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/sniper_3.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"sniper_2"
+family = &"sniper"
+name_key = "WEAPON_SNIPER"
+tier = 2
+kind = 1
+style = 7
+base_damage = 48.0
+stat_scaling = 1.72
+cooldown = 1.84
+attack_range = 760.0
+crit_chance = 0.17
+crit_multiplier = 2.5
+knockback = 30.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 2600.0
+pierce = 4
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 70
+next_tier = ExtResource("2_next")

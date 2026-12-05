@@ -8,7 +8,7 @@ extends Camera2D
 @export var follow_speed: float = 9.0        ## büyüdükçe kamera daha sıkı takip eder
 @export var look_ahead_distance: float = 70.0
 @export var look_ahead_speed: float = 3.0
-@export var limit_margin: float = 140.0      ## arena dışında görünecek boşluk
+@export var limit_margin: float = 70.0      ## arena dışında görünecek boşluk
 @export var max_shake_offset: float = 16.0
 @export var max_shake_rotation: float = 0.02
 

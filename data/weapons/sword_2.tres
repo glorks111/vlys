@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/sword_3.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"sword_2"
+family = &"sword"
+name_key = "WEAPON_SWORD"
+tier = 2
+kind = 0
+style = 1
+base_damage = 16.0
+stat_scaling = 1.15
+cooldown = 0.828
+attack_range = 190.0
+crit_chance = 0.07
+crit_multiplier = 2.0
+knockback = 30.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 120.0
+price = 44
+next_tier = ExtResource("2_next")

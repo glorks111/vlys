@@ -1,16 +1,16 @@
 class_name VirtualJoystick
 extends Control
-## Dinamik sanal joystick: ekranın sol yarısında parmağın dokunduğu yerde belirir.
+## Dinamik sanal joystick: ekranın neresine dokunulursa orada belirir.
 ## Parmak halkanın dışına çıkarsa halka parmağı takip eder (yüzen joystick).
 ## Yalnızca hareket yönü verir; get_vector() -> uzunluğu 0..1 olan Vector2.
 ## Fareyle de çalışır (project.godot: emulate_touch_from_mouse = true).
 
-@export var active_area_ratio: float = 0.5   ## ekranın soldan ne kadarı joystick alanı
+@export var active_area_ratio: float = 1.0   ## ekranın soldan ne kadarı joystick alanı (1 = tüm ekran)
 @export var max_distance: float = 100.0      ## topuzun merkezden en fazla uzaklığı
 @export_range(0.0, 0.9) var dead_zone: float = 0.12
 @export var base_radius: float = 92.0
 @export var knob_radius: float = 42.0
-@export var show_idle_hint: bool = true      ## dokunulmuyorken sol altta soluk ipucu
+@export var show_idle_hint: bool = false     ## dokunulmuyorken sol altta soluk ipucu
 @export var idle_hint_alpha: float = 0.22
 
 var enabled: bool = true:
@@ -18,6 +18,9 @@ var enabled: bool = true:
 		enabled = v
 		if not v:
 			release()
+
+## Bu kontrollerin üstüne dokunmak joystick başlatmaz (ör. duraklatma butonu)
+var blocked_controls: Array[Control] = []
 
 var _touch_index: int = -1
 var _base_pos: Vector2 = Vector2.ZERO
@@ -88,6 +91,9 @@ func _update_output() -> void:
 
 
 func _in_active_area(screen_pos: Vector2) -> bool:
+	for c in blocked_controls:
+		if is_instance_valid(c) and c.is_visible_in_tree() and c.get_global_rect().has_point(screen_pos):
+			return false
 	var p := _to_local(screen_pos)
 	return p.x >= 0.0 and p.y >= 0.0 and p.x <= size.x * active_area_ratio and p.y <= size.y
 

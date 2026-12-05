@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"pistol_4"
+family = &"pistol"
+name_key = "WEAPON_PISTOL"
+tier = 4
+kind = 1
+style = 4
+base_damage = 36.0
+stat_scaling = 1.45
+cooldown = 0.624
+attack_range = 450.0
+crit_chance = 0.11
+crit_multiplier = 2.0
+knockback = 10.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1500.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 140

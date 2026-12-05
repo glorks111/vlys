@@ -18,7 +18,7 @@ var pending_level_ups: int = 0
 
 var current_hp: float = -1.0    ## -1 = dalga başında maks can.
 var stat_bonuses: Dictionary = {}   ## stat_key -> float (level-up'lardan gelen kalıcı artışlar)
-var weapons: Array = []         ## [{"id": "pistol", "tier": 1}, ...] en fazla GameConst.MAX_WEAPONS
+var weapons: Array = []         ## [{"family": "pistol", "tier": 1}, ...] en fazla GameConst.MAX_WEAPONS
 var items: Dictionary = {}      ## item_id -> adet
 var locked_shop: Array = []     ## kilitli mağaza ürünlerinin id'leri
 var reroll_count: int = 0
@@ -84,6 +84,51 @@ func spend_materials(amount: int) -> bool:
 
 func xp_required() -> float:
 	return WAVE_CONFIG.xp_required(level)
+
+
+# ---------------- Silahlar ----------------
+
+func has_weapon_slot() -> bool:
+	return weapons.size() < GameConst.MAX_WEAPONS
+
+
+func add_weapon(family: String, tier: int = 1) -> bool:
+	if not has_weapon_slot():
+		return false
+	weapons.append({"family": family, "tier": tier})
+	Events.weapons_changed.emit()
+	return true
+
+
+func remove_weapon(index: int) -> void:
+	if index >= 0 and index < weapons.size():
+		weapons.remove_at(index)
+		Events.weapons_changed.emit()
+
+
+## Aynı aile ve tier'daki başka bir silahın indeksi (yoksa -1)
+func find_merge_partner(index: int) -> int:
+	var w: Dictionary = weapons[index]
+	if int(w["tier"]) >= GameConst.MAX_TIER:
+		return -1
+	for i in weapons.size():
+		if i != index and weapons[i]["family"] == w["family"] and int(weapons[i]["tier"]) == int(w["tier"]):
+			return i
+	return -1
+
+
+## İki aynı silahı birleştirip bir üst tier yapar.
+func merge_weapons(a: int, b: int) -> bool:
+	if a == b or a < 0 or b < 0 or a >= weapons.size() or b >= weapons.size():
+		return false
+	var wa: Dictionary = weapons[a]
+	var wb: Dictionary = weapons[b]
+	if wa["family"] != wb["family"] or int(wa["tier"]) != int(wb["tier"]) or int(wa["tier"]) >= GameConst.MAX_TIER:
+		return false
+	wa["tier"] = int(wa["tier"]) + 1
+	weapons.remove_at(b)
+	Events.weapons_changed.emit()
+	return true
 
 
 # ---------------- Dalga ----------------
@@ -155,7 +200,7 @@ func from_dict(d: Dictionary) -> void:
 	stat_bonuses = d.get("stat_bonuses", {})
 	weapons = []
 	for w in d.get("weapons", []):   # JSON sayıları float döner, int'e çeviriyoruz
-		weapons.append({"id": str(w.get("id", "")), "tier": int(w.get("tier", 1))})
+		weapons.append({"family": str(w.get("family", "")), "tier": int(w.get("tier", 1))})
 	items = {}
 	var raw_items: Dictionary = d.get("items", {})
 	for k in raw_items:

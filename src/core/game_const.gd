@@ -15,6 +15,12 @@ const LAYER_PLAYER_HITBOX := 8  # 4: oyuncunun mermileri / yakın dövüş vuru�
 const LAYER_ENEMY_HITBOX := 16  # 5: düşman mermileri / temas hasarı
 const LAYER_PICKUP := 32        # 6: malzeme vb.
 
+# ---------------- Test ----------------
+## Karakter seçimi (Aşama 8) gelene kadar yeni run'ın başlangıç silahları
+const TEST_START_WEAPONS := [["pistol", 1], ["shotgun", 1], ["sword", 1], ["spear", 1], ["knife", 1], ["rocket", 1]]
+## Mağaza (Aşama 6) gelene kadar dalga sonunda rastgele silah ödülü
+const TEST_WAVE_REWARDS := true
+
 # ---------------- Kurallar ----------------
 const MAX_WEAPONS := 6
 const MAX_TIER := 4

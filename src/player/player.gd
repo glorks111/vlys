@@ -12,7 +12,11 @@ extends CharacterBody2D
 @export var base_max_hp: float = 10.0
 @export var invulnerability_time: float = 0.35   ## hasar sonrası kısa dokunulmazlık
 
-var move_speed_pct: float = 0.0    ## statlardan gelir (Aşama 5)
+var stats: StatBlock = StatBlock.new()   ## toplam statlar (Aşama 5'te karakter + eşya + level-up)
+var range_multiplier: float = 1.0        ## karakter kuralları (Aşama 8)
+var melee_multiplier: float = 1.0
+var ranged_multiplier: float = 1.0
+var move_speed_pct: float = 0.0
 var max_speed: float = 330.0       ## kamera ve animasyon bu değeri okur
 var max_hp: float = 10.0
 var hp: float = 10.0
@@ -23,10 +27,25 @@ var joystick: VirtualJoystick
 var _invuln_timer: float = 0.0
 
 @onready var visual: EntityVisual = $Visual
+@onready var weapon_ring: WeaponRing = $WeaponRing
 
 
 func _ready() -> void:
 	add_to_group(&"player")
+	refresh_stats()
+	Events.weapons_changed.connect(rebuild_weapons)
+	rebuild_weapons()
+
+
+## RunState'teki silah listesinden halkayı yeniden kurar.
+func rebuild_weapons() -> void:
+	weapon_ring.rebuild(RunState.weapons, self)
+
+
+## Statları yeniden hesaplar. (Aşama 5'te karakter ve eşya statları da eklenecek.)
+func refresh_stats() -> void:
+	stats = StatBlock.from_dict(RunState.stat_bonuses)
+	move_speed_pct = stats.move_speed_pct
 	_recalculate_speed()
 
 

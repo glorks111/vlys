@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"sniper_4"
+family = &"sniper"
+name_key = "WEAPON_SNIPER"
+tier = 4
+kind = 1
+style = 7
+base_damage = 108.0
+stat_scaling = 2.17
+cooldown = 1.56
+attack_range = 780.0
+crit_chance = 0.21
+crit_multiplier = 2.5
+knockback = 30.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 2600.0
+pierce = 6
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 245

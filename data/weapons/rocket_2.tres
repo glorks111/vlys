@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/rocket_3.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"rocket_2"
+family = &"rocket"
+name_key = "WEAPON_ROCKET"
+tier = 2
+kind = 1
+style = 8
+base_damage = 35.2
+stat_scaling = 1.38
+cooldown = 1.656
+attack_range = 530.0
+crit_chance = 0.05
+crit_multiplier = 2.0
+knockback = 120.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 800.0
+pierce = 0
+aoe_radius = 100.0
+swing_arc_degrees = 100.0
+price = 76
+next_tier = ExtResource("2_next")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"sword_4"
+family = &"sword"
+name_key = "WEAPON_SWORD"
+tier = 4
+kind = 0
+style = 1
+base_damage = 36.0
+stat_scaling = 1.45
+cooldown = 0.702
+attack_range = 210.0
+crit_chance = 0.11
+crit_multiplier = 2.0
+knockback = 30.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 140.0
+price = 154

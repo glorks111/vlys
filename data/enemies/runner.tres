@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"runner"
+name_key = "ENEMY_RUNNER"
+behavior = 0
+scene = ExtResource("2_scene")
+max_hp = 8.0
+speed = 150.0
+contact_damage = 1.0
+first_wave = 1
+spawn_weight = 1.0
+material_drop = 1
+color = Color(1, 0.478431, 0.419608, 1)
+radius = 18.0

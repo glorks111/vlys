@@ -6,7 +6,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 ## Aşamalar
 - [x] 1. Proje klasör yapısı ve sahne mimarisi
 - [x] 2. Oyuncu hareketi, joystick ve kamera
-- [ ] 3. Silah sistemi
+- [x] 3. Silah sistemi
 - [ ] 4. Düşmanlar ve dalga yöneticisi
 - [ ] 5. Malzeme, XP ve level-up ekranı
 - [ ] 6. Mağaza sistemi
@@ -51,8 +51,12 @@ src/
   player/                  Oyuncu + adventurer_visual.gd (sarı saçlı kaşif çizimi)
   game/camera/             Yumuşak takip kamerası + ekran sarsıntısı
   ui/joystick/             Dinamik sanal joystick
-  wave/wave_manager.gd     Dalga zamanlayıcısı (Aşama 4'te düşman doğurma)
-  ui/                      main_menu, hud, pause_menu, intermission
+  wave/wave_manager.gd     Dalga zamanlayıcısı + geçici test düşmanları
+  weapons/                 weapon.gd (nişan + saldırı), weapon_ring.gd, projectile.gd, weapon_db.gd
+  combat/                  combat.gd (hedef bulma, alan sorguları, hasar), hit_info.gd
+  enemies/                 enemy.gd (Area2D, Enemy.active listesi)
+  fx/                      hasar sayıları, patlama efekti (havuzlu)
+  ui/                      main_menu, hud, pause_menu, intermission, joystick
 ```
 
 ## Sahne ağacı (game.tscn)
@@ -92,6 +96,11 @@ Game (Node2D, game.gd)            run akışı: WAVE → INTERMISSION → (LEVEL
 4. **Görsel değiştirilebilir:** Varlıkların görünümü `Visual` düğümünde; `set_flash()`, `hit_flash()`, `set_facing()` arayüzünü koruyan bir Sprite2D ile değiştirilebilir.
 5. **Kayıt:** Run her dalga sonunda `user://run.json`'a yazılır; uygulama kapanırsa ana menüdeki "Devam Et" ile sonraki dalgadan sürer.
 6. **Metinler:** Ekrandaki tüm yazılar çeviri anahtarıdır (`MENU_PLAY` gibi), `localization/strings.csv` içinde.
+
+## Silah dengesi
+`data/weapons/<aile>_<tier>.tres` (9 aile × 4 tier). Inspector'dan hasar, bekleme süresi, menzil, kritik,
+geri itme, mermi sayısı/yayılımı, delme, patlama yarıçapı ve fiyat ayarlanır. `next_tier` bir üst tier'ı gösterir.
+Hasar = (taban + Yakın/Menzilli Hasar × stat_scaling) × (1 + Hasar%) × karakter çarpanı; kritikte × crit_multiplier.
 
 ## Çalıştırma
 Godot 4.5+ ile `project.godot` dosyasını açın, F5'e basın. İlk açılışta Godot `strings.csv` dosyasını içe aktarıp

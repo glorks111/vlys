@@ -8,6 +8,9 @@ extends Node2D
 
 enum State { WAVE, INTERMISSION, GAME_OVER, VICTORY }
 
+## Sahnedeki aktif oyun (silahlar, düşmanlar, efektler kök düğümlere buradan ulaşır)
+static var current: Game
+
 var state: State = State.WAVE
 
 @onready var arena: Arena = $World/Arena
@@ -24,15 +27,38 @@ var state: State = State.WAVE
 @onready var intermission: IntermissionPanel = $UI/IntermissionPanel
 
 
+static func get_player() -> Player:
+	return current.player if current else null
+
+
+static func get_arena() -> Arena:
+	return current.arena if current else null
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
 	if not RunState.is_active:
 		RunState.start_new_run(&"soldier", 0)
+	if RunState.weapons.is_empty():
+		for w in GameConst.TEST_START_WEAPONS:
+			RunState.weapons.append({"family": w[0], "tier": w[1]})
+		player.rebuild_weapons()
 
 	player.global_position = arena.get_center()
 	player.reset_physics_interpolation()
 	player.joystick = joystick
+	joystick.blocked_controls.append(hud.pause_button)
 	camera.setup(player, arena.get_rect())
+	wave_manager.enemies_root = enemies_root
 
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.player_died.connect(_on_player_died)
@@ -72,16 +98,19 @@ func _start_wave() -> void:
 func _on_wave_finished(finished_wave: int) -> void:
 	if state != State.WAVE:
 		return
-	# TODO Aşama 4-5: kalan düşmanları temizle, yerdeki malzemeyi RunState.banked_materials'a aktar.
+	_clear_battlefield()
+	# TODO Aşama 5: yerdeki malzemeyi RunState.banked_materials'a aktar.
 	if RunState.is_final_wave():
 		_end_run(true)
 		return
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
 	RunState.complete_wave()
+	var message := tr("WAVE_COMPLETE").format({"n": finished_wave})
+	if GameConst.TEST_WAVE_REWARDS:
+		message += "\n" + _give_test_reward()
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
-	intermission.show_message(
-		tr("WAVE_COMPLETE").format({"n": finished_wave}), tr("WAVE_NEXT"))
+	intermission.show_message(message, tr("WAVE_NEXT"))
 
 
 func _on_intermission_continue() -> void:
@@ -108,6 +137,36 @@ func _end_run(victory: bool) -> void:
 	RunState.end_run()
 	Events.run_ended.emit(victory)
 	intermission.show_message(tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT"), tr("BTN_OK"))
+
+
+func _clear_battlefield() -> void:
+	for e in Enemy.active.duplicate():
+		e.remove_silently()
+	for p in projectiles_root.get_children():
+		if p is CanvasItem and (p as CanvasItem).visible:
+			Pools.despawn(p)
+
+
+## GEÇİCİ (Aşama 6'da mağaza gelince kalkacak): rastgele silah verir.
+## Aynısı varsa birleştirir, yer yoksa en düşük tier'lı silahın yerine koyar.
+func _give_test_reward() -> String:
+	var family: String = WeaponDB.FAMILIES.pick_random()
+	var weapon_name := tr("WEAPON_" + family.to_upper())
+	RunState.weapons.append({"family": family, "tier": 1})
+	var idx := RunState.weapons.size() - 1
+	var partner := RunState.find_merge_partner(idx)
+	if partner != -1:
+		RunState.merge_weapons(partner, idx)   # weapons_changed sinyalini yayar
+		var tier := int(RunState.weapons[partner]["tier"])
+		return tr("TEST_REWARD_MERGED").format({"w": weapon_name, "t": GameConst.TIER_NUMERALS[tier - 1]})
+	if RunState.weapons.size() > GameConst.MAX_WEAPONS:
+		var lowest := 0
+		for i in idx:
+			if int(RunState.weapons[i]["tier"]) < int(RunState.weapons[lowest]["tier"]):
+				lowest = i
+		RunState.weapons.remove_at(lowest)
+	Events.weapons_changed.emit()
+	return tr("TEST_REWARD_ADDED").format({"w": weapon_name})
 
 
 func _open_pause() -> void:

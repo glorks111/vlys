@@ -1,0 +1,115 @@
+class_name Projectile
+extends Area2D
+## Havuzlanan oyuncu mermisi. Düşman Area2D'lerine örtüşmeyle çarpar.
+## Delip geçme (pierce), alan patlaması (roket) ve menzil sonunda yok olmayı yönetir.
+
+var velocity: Vector2 = Vector2.ZERO
+var max_distance: float = 500.0
+var traveled: float = 0.0
+var style: WeaponData.Style = WeaponData.Style.SHOT
+var color: Color = Color("ffe16b")
+
+var _base_damage: float = 1.0
+var _crit_chance: float = 0.0
+var _crit_multiplier: float = 2.0
+var _life_steal: float = 0.0
+var _knockback: float = 0.0
+var _pierce_left: int = 0
+var _aoe_radius: float = 0.0
+var _hit: Dictionary = {}   # aynı düşmana iki kez vurmasın
+var _active: bool = false
+
+
+func _ready() -> void:
+	area_entered.connect(_on_area_entered)
+
+
+func on_spawn() -> void:
+	_active = true
+	traveled = 0.0
+	_hit.clear()
+
+
+func on_despawn() -> void:
+	_active = false
+
+
+func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_chance: float,
+		life_steal: float, weapon_range: float) -> void:
+	global_position = from
+	velocity = dir * data.projectile_speed
+	rotation = dir.angle()
+	style = data.style
+	max_distance = weapon_range * 1.15
+	_base_damage = damage
+	_crit_chance = crit_chance
+	_crit_multiplier = data.crit_multiplier
+	_life_steal = life_steal
+	_knockback = data.knockback
+	_pierce_left = data.pierce
+	_aoe_radius = data.aoe_radius
+	z_index = 6
+	queue_redraw()
+
+
+func _physics_process(delta: float) -> void:
+	if not _active:
+		return
+	var step := velocity * delta
+	global_position += step
+	traveled += step.length()
+	if traveled >= max_distance:
+		_finish()
+		return
+	var arena := Game.get_arena()
+	if arena and not arena.get_rect().grow(20.0).has_point(global_position):
+		_finish()
+
+
+func _on_area_entered(area: Area2D) -> void:
+	if not _active:
+		return
+	var enemy := area as Enemy
+	if enemy == null or not enemy.is_alive or _hit.has(enemy.get_instance_id()):
+		return
+	_hit[enemy.get_instance_id()] = true
+	if _aoe_radius > 0.0:
+		_finish()
+		return
+	var info := Combat.roll(_base_damage, _crit_chance, _crit_multiplier)
+	info.direction = velocity.normalized()
+	info.knockback = _knockback
+	info.life_steal_chance = _life_steal
+	Combat.apply_hit(enemy, info)
+	_pierce_left -= 1
+	if _pierce_left < 0:
+		_finish()
+
+
+func _finish() -> void:
+	if not _active:
+		return
+	_active = false
+	if _aoe_radius > 0.0:
+		Combat.explode(global_position, _aoe_radius, _base_damage, _crit_chance, _crit_multiplier, _knockback, _life_steal)
+	Pools.despawn(self)
+
+
+func _draw() -> void:
+	var outline := Color("2b1d2e")
+	match style:
+		WeaponData.Style.PIERCE:
+			draw_line(Vector2(-26, 0), Vector2(8, 0), outline, 8.0, true)
+			draw_line(Vector2(-24, 0), Vector2(6, 0), Color("fff7c2"), 4.0, true)
+		WeaponData.Style.EXPLOSIVE:
+			draw_circle(Vector2(-12, 0), 6.0, Color(1.0, 0.6, 0.2, 0.7))
+			draw_rect(Rect2(-10, -6, 20, 12), outline)
+			draw_rect(Rect2(-8, -4, 16, 8), Color("c9d6a3"))
+			draw_circle(Vector2(10, 0), 6.0, outline)
+			draw_circle(Vector2(10, 0), 4.0, Color("ff5a4f"))
+		WeaponData.Style.SPREAD, WeaponData.Style.AUTO:
+			draw_circle(Vector2.ZERO, 6.0, outline)
+			draw_circle(Vector2.ZERO, 3.8, Color("ffe16b"))
+		_:
+			draw_line(Vector2(-8, 0), Vector2(4, 0), outline, 11.0, true)
+			draw_line(Vector2(-7, 0), Vector2(3, 0), Color("ffe16b"), 6.0, true)

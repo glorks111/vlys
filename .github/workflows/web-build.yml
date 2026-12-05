@@ -73,6 +73,15 @@ jobs:
             exit 1
           fi
 
+      - name: Duman testi (oyun sahnesini 30 sn çalıştır)
+        # Sabit 60 FPS ile 1800 kare = 30 sn oyun süresi: 1. dalga biter, düşmanlar doğar, silahlar ateş eder.
+        run: |
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 1800 res://src/game/game.tscn 2>&1 | tee smoke.log || true
+          if grep -hE "SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke.log; then
+            echo "::error::Oyun çalışırken hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+
       - name: GitHub Pages'e yayınla
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"smg_4"
+family = &"smg"
+name_key = "WEAPON_SMG"
+tier = 4
+kind = 1
+style = 6
+base_damage = 10.8
+stat_scaling = 0.72
+cooldown = 0.133
+attack_range = 410.0
+crit_chance = 0.09
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 12.0
+projectile_speed = 1500.0
+pierce = 1
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 182

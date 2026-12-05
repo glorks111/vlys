@@ -20,6 +20,7 @@ signal player_revived
 signal materials_changed(amount: int)
 signal xp_changed(current: float, required: float, level: int)
 signal level_up(new_level: int)
+signal weapons_changed
 
 # --- Savaş ---
 signal enemy_killed(enemy: Node2D, at_position: Vector2)

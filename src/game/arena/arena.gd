@@ -5,7 +5,7 @@ extends Node2D
 ## doğma noktası / sınır hesapları için yardımcı fonksiyonlar sunar.
 ## Arena (0,0) köşesinden size'a kadar uzanır.
 
-@export var size: Vector2 = Vector2(1800, 1800):
+@export var size: Vector2 = Vector2(2400, 2400):
 	set(v): size = v; queue_redraw()
 @export var tile_size: float = 120.0:
 	set(v): tile_size = maxf(v, 16.0); queue_redraw()
