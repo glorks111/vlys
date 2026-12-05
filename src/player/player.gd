@@ -25,6 +25,7 @@ var max_hp: float = 10.0
 var hp: float = 10.0
 var is_dead: bool = false
 var controls_enabled: bool = true
+var god_mode: bool = false   ## yalnızca test (--god)
 var joystick: VirtualJoystick
 
 var _invuln_timer: float = 0.0
@@ -101,7 +102,7 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 
 
 func take_damage(amount: float) -> void:
-	if is_dead or amount <= 0.0 or _invuln_timer > 0.0:
+	if is_dead or god_mode or amount <= 0.0 or _invuln_timer > 0.0:
 		return
 	_invuln_timer = invulnerability_time
 	hp = maxf(hp - amount, 0.0)

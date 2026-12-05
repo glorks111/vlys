@@ -150,6 +150,9 @@ func _apply_test_args() -> void:
 		if arg.begins_with("--test-wave="):
 			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
+		elif arg == "--god":
+			player.god_mode = true
+			print("[Vlys] Test: ölümsüzlük açık")
 
 
 func _clear_battlefield() -> void:
