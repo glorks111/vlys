@@ -98,6 +98,8 @@ func _start_wave() -> void:
 func _on_wave_finished(finished_wave: int) -> void:
 	if state != State.WAVE:
 		return
+	print("[Vlys] Dalga %d bitti | öldürülen: %d | can: %d/%d | silah: %d" % [
+		finished_wave, RunState.kills, player.hp, player.max_hp, RunState.weapons.size()])
 	_clear_battlefield()
 	# TODO Aşama 5: yerdeki malzemeyi RunState.banked_materials'a aktar.
 	if RunState.is_final_wave():
@@ -126,6 +128,7 @@ func _on_intermission_continue() -> void:
 func _on_player_died() -> void:
 	if state != State.WAVE:
 		return
+	print("[Vlys] Oyuncu öldü | dalga: %d | öldürülen: %d" % [RunState.wave, RunState.kills])
 	# TODO Aşama 9: "reklam izle, %50 canla devam et" teklifi
 	_end_run(false)
 

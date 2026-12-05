@@ -81,6 +81,7 @@ jobs:
             echo "::error::Oyun çalışırken hata oluştu (yukarıya bakın)"
             exit 1
           fi
+          grep -q "\[Vlys\] Dalga 1 bitti" smoke.log || { echo "::error::1. dalga tamamlanamadı"; exit 1; }
 
       - name: GitHub Pages'e yayınla
         uses: peaceiris/actions-gh-pages@v4
