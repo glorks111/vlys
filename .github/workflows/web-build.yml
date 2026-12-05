@@ -59,7 +59,8 @@ jobs:
 
       - name: Script hatası kontrolü
         run: |
-          if grep -hE "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" import.log export.log; then
+          # import.log atlanır: ilk içe aktarmada .translation dosyaları henüz üretilmediği için beklenen hatalar içerir
+          if grep -hE "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" export.log; then
             echo "::error::GDScript / kaynak hatası bulundu (yukarıdaki satırlara bakın)"
             exit 1
           fi
