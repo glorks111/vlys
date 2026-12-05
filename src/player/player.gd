@@ -29,6 +29,8 @@ var pickup_radius: float = 110.0
 var is_dead: bool = false
 var controls_enabled: bool = true
 var god_mode: bool = false   ## yalnızca test (--god)
+var auto_move: bool = false  ## yalnızca test (--auto): daire çizerek dolaşır
+var _auto_t: float = 0.0
 var joystick: VirtualJoystick
 
 var _invuln_timer: float = 0.0
@@ -90,6 +92,9 @@ func _physics_process(delta: float) -> void:
 
 ## Joystick > klavye (masaüstü/web testi için). Uzunluk 0..1 (analog).
 func get_input_direction() -> Vector2:
+	if auto_move:
+		_auto_t += get_physics_process_delta_time()
+		return Vector2.from_angle(_auto_t * 0.7)
 	var dir := Vector2.ZERO
 	if joystick != null:
 		dir = joystick.get_vector()

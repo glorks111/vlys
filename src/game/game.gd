@@ -187,6 +187,7 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
 		elif arg == "--auto":
 			_auto_test = true
+			player.auto_move = true
 		elif arg == "--god":
 			player.god_mode = true
 			print("[Vlys] Test: ölümsüzlük açık")
