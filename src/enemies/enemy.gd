@@ -251,14 +251,21 @@ func die() -> void:
 		return
 	is_alive = false
 	RunState.kills += 1
-	if data.split_into != null and Game.current:
-		for i in data.split_count:
-			var child := Game.current.wave_manager.spawn_enemy_now(data.split_into, global_position)
-			if child:
-				child.push(Vector2.from_angle(TAU * float(i) / float(data.split_count) + randf()) * 220.0)
+	if data.split_into != null:
+		# Fizik geri çağrısı (mermi isabeti) içinde yeni Area2D eklenemez: ertele
+		_spawn_splits.call_deferred(data.split_into, data.split_count, global_position)
 	Events.enemy_killed.emit(self, global_position)
 	# TODO Aşama 5: malzeme düşür (data.material_drop)
 	Pools.despawn(self)
+
+
+static func _spawn_splits(split_data: EnemyData, count: int, at: Vector2) -> void:
+	if Game.current == null:
+		return
+	for i in count:
+		var child := Game.current.wave_manager.spawn_enemy_now(split_data, at)
+		if child:
+			child.push(Vector2.from_angle(TAU * float(i) / float(count) + randf()) * 220.0)
 
 
 func push(impulse: Vector2) -> void:
