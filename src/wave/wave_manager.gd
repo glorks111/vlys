@@ -4,7 +4,8 @@ extends Node
 ## - Geri sayım (süre WaveConfig'ten)
 ## - Düşman doğurma: SpawnTable'dan ağırlıklı tür seçimi, gruplar, kenarlardan
 ## - Doğmadan önce spawn_telegraph_time (1 sn) boyunca kırmızı X uyarısı
-## - Elit dalgaları (SpawnTable.elite_waves + zorluğa bağlı ihtimal)
+## - Elit dalgaları (SpawnTable.elite_waves + tehlike kademesine bağlı ihtimal / ek elit dalgaları)
+## - Tehlike kademesi mekanikleri (DangerModifier): sürüler, çift boss, doğan düşmana etki
 ## - Düşman ayrışması (üst üste binmesin): ızgara tabanlı, her fizik karesinde
 ## Can/hasar/yoğunluk artış formülleri: data/difficulty/wave_config.tres
 
@@ -28,7 +29,10 @@ var _duration: float = 0.0
 var _last_whole_second: int = -1
 var _spawn_budget: float = 0.0
 var _next_pick: EnemyData
-var _pending: Array[Dictionary] = []   # {marker, data, count, timer}
+var _pending: Array[Dictionary] = []   # {marker, data, count, timer, hp}
+var _scheduled: Array[Dictionary] = []   # {data, count, at, label, hp}: dalganın belli anında gelecek gruplar
+var _danger: DangerLevelData
+var _rules: Dictionary = {}
 var _pending_count: int = 0
 var _elite_wave: bool = false
 var _elite_queued: bool = false
@@ -49,10 +53,14 @@ func start_wave(p_wave: int) -> void:
 	_spawn_budget = 2.0   # dalga başında küçük bir ilk grup
 	_next_pick = null
 	clear_pending()
+	_danger = RunState.get_danger()
+	_rules = RunState.danger_rules()
 	_elite_wave = not config.is_boss_wave(wave) and (spawn_table.is_elite_wave(
-		wave, config.get_difficulty(RunState.difficulty), RunState.rng) or (RunState.endless and wave % 3 == 0))
+		wave, _danger, RunState.rng) or (RunState.endless and wave % 3 == 0))
 	_elite_queued = false
 	running = true
+	for m in _danger.modifiers:
+		m.wave_start(self, wave)
 	Events.wave_started.emit(wave, time_left)
 
 
@@ -65,6 +73,23 @@ func clear_pending() -> void:
 		Pools.despawn(p["marker"])
 	_pending.clear()
 	_pending_count = 0
+	_scheduled.clear()
+
+
+## Dalga süresinin "at_time_ratio" oranı kaldığında gelecek bir grup planlar (sürü, çift boss...)
+func schedule_group(data: EnemyData, count: int, at_time_ratio: float, label: String = "", hp_ratio: float = 1.0) -> void:
+	if data == null or count <= 0:
+		return
+	_scheduled.append({"data": data, "count": count, "at": at_time_ratio, "label": label, "hp": hp_ratio})
+
+
+func find_enemy(id: StringName) -> EnemyData:
+	for e in spawn_table.enemies:
+		if e.id == id:
+			return e
+	if spawn_table.elite and spawn_table.elite.id == id:
+		return spawn_table.elite
+	return null
 
 
 func _process(delta: float) -> void:
@@ -88,6 +113,13 @@ func _process(delta: float) -> void:
 	if _elite_wave and not _elite_queued and time_left <= _duration * 0.6:
 		_elite_queued = true
 		_queue_group(spawn_table.elite, 1)
+	for i in range(_scheduled.size() - 1, -1, -1):
+		var s: Dictionary = _scheduled[i]
+		if time_left <= _duration * float(s["at"]):
+			_scheduled.remove_at(i)
+			_queue_group(s["data"], s["count"], s["hp"])
+			if s["label"] != "":
+				print("[Vlys] %s geldi | dalga: %d | %d düşman" % [s["label"], wave, s["count"]])
 
 
 # ---------------- Doğurma ----------------
@@ -98,9 +130,9 @@ func _spawn_tick(delta: float) -> void:
 	var alive := Enemy.active.size() + _pending_count
 	if alive >= config.max_alive_enemies:
 		return
-	_spawn_budget += delta * config.spawn_rate(wave, RunState.difficulty)
+	_spawn_budget += delta * config.spawn_rate(wave, RunState.danger)
 	if _next_pick == null:
-		_next_pick = spawn_table.pick(wave, RunState.rng)
+		_next_pick = spawn_table.pick(wave, RunState.rng, _rules)
 	if _next_pick == null:
 		return
 	var group := maxi(_next_pick.group_size, 1)
@@ -110,7 +142,7 @@ func _spawn_tick(delta: float) -> void:
 		_next_pick = null
 
 
-func _queue_group(data: EnemyData, count: int) -> void:
+func _queue_group(data: EnemyData, count: int, hp_ratio: float = 1.0) -> void:
 	var player := Game.get_player()
 	var arena := Game.get_arena()
 	if player == null or arena == null or data == null or count <= 0:
@@ -118,7 +150,7 @@ func _queue_group(data: EnemyData, count: int) -> void:
 	var pos := arena.random_edge_point(RunState.rng, player.global_position, 380.0, 80.0)
 	var marker := Pools.spawn(MARKER_SCENE, markers_root if markers_root else enemies_root) as SpawnMarker
 	marker.global_position = pos
-	_pending.append({"marker": marker, "data": data, "count": count, "timer": config.spawn_telegraph_time})
+	_pending.append({"marker": marker, "data": data, "count": count, "timer": telegraph_time(), "hp": hp_ratio})
 	_pending_count += count
 
 
@@ -131,10 +163,14 @@ func _tick_pending(delta: float) -> void:
 		var marker: SpawnMarker = p["marker"]
 		var data: EnemyData = p["data"]
 		var count: int = p["count"]
+		var hp_ratio: float = p["hp"]
 		var spread := 18.0 * sqrt(float(count))
 		for j in count:
 			var offset := Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf() * spread
 			var e := spawn_enemy_now(data, marker.global_position + offset)
+			if e and hp_ratio != 1.0:
+				e.max_hp *= hp_ratio
+				e.hp = e.max_hp
 			if e and data.behavior == EnemyData.Behavior.ELITE:
 				print("[Vlys] Elit doğdu | dalga: %d" % wave)
 		Pools.despawn(marker)
@@ -142,13 +178,21 @@ func _tick_pending(delta: float) -> void:
 		_pending.remove_at(i)
 
 
+func telegraph_time() -> float:
+	var d := _danger if _danger else RunState.get_danger()
+	return config.spawn_telegraph_time * d.telegraph_multiplier
+
+
 ## Hemen (uyarısız) düşman doğurur. Bölünen düşmanlar da bunu kullanır.
 func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 	if enemies_root == null or data == null or data.scene == null:
 		return null
 	var e := Pools.spawn(data.scene, enemies_root) as Enemy
-	e.setup(data, config.hp_multiplier(wave, RunState.difficulty), config.damage_multiplier(wave, RunState.difficulty),
+	e.setup(data, config.hp_multiplier(wave, RunState.danger), config.damage_multiplier(wave, RunState.danger),
 			config.speed_multiplier(wave))
+	if _danger:
+		for m in _danger.modifiers:
+			m.enemy_spawned(e)
 	var arena := Game.get_arena()
 	e.global_position = arena.clamp_inside(pos, data.radius) if arena else pos
 	return e

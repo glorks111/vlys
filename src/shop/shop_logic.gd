@@ -82,7 +82,7 @@ static func _roll_item() -> Dictionary:
 
 
 static func scaled_price(base: int) -> int:
-	return maxi(1, int(round(base * config().price_multiplier(RunState.wave))))
+	return maxi(1, int(round(base * config().price_multiplier(RunState.wave) * RunState.get_danger().shop_price_multiplier)))
 
 
 static func reroll_cost() -> int:

@@ -126,16 +126,6 @@ func _ranged_attack() -> void:
 	var muzzle := global_position + dir * _muzzle_length()
 	var count := maxi(1, data.projectile_count)
 	var dmg := base_damage()
-	if data.style == WeaponData.Style.BEAM:
-		var end := muzzle + dir * effective_range()
-		var arena := Game.get_arena()
-		if arena:
-			end = arena.clamp_inside(end, 0.0)
-		_hit_segment(muzzle, end, 16.0, dir)
-		BeamFx.spawn(muzzle, end, data.get_tier_color())
-		_flash_timer = 0.06
-		queue_redraw()
-		return
 	for i in count:
 		var angle := _aim_angle
 		if count > 1:
@@ -242,9 +232,8 @@ func _muzzle_length() -> float:
 		"rocket": return 36.0
 		"bow": return 16.0
 		"crossbow": return 30.0
-		"laser": return 34.0
 		"flamethrower": return 40.0
-		"wand": return 36.0
+		"spiked_bat": return 46.0
 		"bat": return 44.0
 		"machete": return 42.0
 		"wrench": return 34.0
@@ -337,26 +326,23 @@ func _draw() -> void:
 			draw_line(Vector2(19, -19), Vector2(4, 0), Color("f2ead8"), 1.5, true)
 			draw_line(Vector2(19, 19), Vector2(4, 0), Color("f2ead8"), 1.5, true)
 			_rect(Rect2(-12, -2, 6, 5), tier)
-		"laser":
-			_rect(Rect2(-10, -8, 36, 14), Color("e9eef5"))
-			_rect(Rect2(24, -4, 10, 6), dark)
-			_rect(Rect2(-4, 4, 7, 10), dark)
-			_rect(Rect2(2, -6, 14, 5), tier)
 		"flamethrower":
 			_rect(Rect2(-22, -10, 14, 20), Color("d0473d"))
 			_rect(Rect2(-8, -5, 44, 8), dark)
 			_rect(Rect2(4, 3, 6, 10), dark)
 			_rect(Rect2(-20, -4, 10, 6), tier)
-		"wand":
-			_rect(Rect2(-10, -2.5, 40, 5), Color("6b3fa0"))
-			draw_circle(Vector2(34, 0), 8.0, OUTLINE)
-			draw_circle(Vector2(34, 0), 6.0, tier.lightened(0.3))
-			draw_circle(Vector2(32, -2), 2.0, Color.WHITE)
-		"bat":
+		"bat":   # tahta beyzbol sopası
 			_poly([Vector2(-8, -3), Vector2(10, -4), Vector2(44, -7), Vector2(46, 0), Vector2(44, 7), Vector2(10, 4), Vector2(-8, 3)], Color("c48a4a"))
 			_rect(Rect2(-10, -4, 8, 8), Color("2b2b2b"))
-			for x in [22.0, 30.0, 38.0]:
-				draw_line(Vector2(x, -8), Vector2(x + 3, 8), Color("8a8f99"), 1.5)   # çiviler
+			_rect(Rect2(4, -4, 4, 8), tier)
+		"spiked_bat":   # çivili beyzbol sopası
+			for x in [20.0, 27.0, 34.0, 41.0]:
+				draw_line(Vector2(x, -12), Vector2(x + 2, 12), OUTLINE, 3.0)
+				draw_line(Vector2(x, -11), Vector2(x + 2, 11), Color("b8bec8"), 1.6)
+			_poly([Vector2(-8, -3), Vector2(10, -4), Vector2(46, -8), Vector2(48, 0), Vector2(46, 8), Vector2(10, 4), Vector2(-8, 3)], Color("9a6532"))
+			draw_circle(Vector2(30, 2), 2.2, Color("8c2a2a"))
+			draw_circle(Vector2(39, -2), 1.8, Color("8c2a2a"))
+			_rect(Rect2(-10, -4, 8, 8), Color("2b2b2b"))
 			_rect(Rect2(4, -4, 4, 8), tier)
 		"machete":
 			_rect(Rect2(-10, -3, 14, 6), Color("3a2a22"))

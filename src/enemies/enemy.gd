@@ -29,6 +29,7 @@ var radius: float = 18.0
 var mass: float = 1.0
 var is_alive: bool = false
 var separation: Vector2 = Vector2.ZERO   ## WaveManager her fizik karesinde yazar
+var revived: bool = false   ## Tehlike 5: bir kez yeniden kalktı
 
 var _damage_mult: float = 1.0
 var _knockback: Vector2 = Vector2.ZERO
@@ -53,6 +54,7 @@ var _dot_timer: float = 0.0
 
 func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, speed_multiplier: float = 1.0) -> void:
 	data = p_data
+	revived = false
 	max_hp = maxf(1.0, data.max_hp * hp_multiplier)
 	hp = max_hp
 	speed = data.speed * speed_multiplier * randf_range(0.92, 1.08)
@@ -295,6 +297,11 @@ func _spawn_bullet(dir: Vector2) -> void:
 		return
 	var b := Pools.spawn(BULLET_SCENE, Game.current.projectiles_root) as EnemyBullet
 	b.fire(global_position + dir * (radius + 6.0), dir, data.projectile_speed, data.projectile_damage * _damage_mult)
+	# Tehlike 2: tükürükler hedefe düşüp asit gölü bırakır (elit halka saldırısı hariç)
+	if data.behavior == EnemyData.Behavior.SHOOTER and RunState.danger_rules().has("acid_pool"):
+		var player := Game.get_player()
+		if player:
+			b.land_at(player.global_position.distance_to(global_position) + 30.0)
 
 
 func _explode(player: Player) -> void:

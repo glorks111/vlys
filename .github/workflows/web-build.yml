@@ -99,9 +99,9 @@ jobs:
           grep -q "\[Vlys\] Taret kuruldu" smoke2.log || { echo "::error::Mühendis taret kurmadı"; exit 1; }
           grep -q "\[Vlys\] Barikat kuruldu" smoke2.log || { echo "::error::Mühendis barikat kurmadı"; exit 1; }
 
-      - name: Duman testi 3 (20. dalga zaferi -> Sonsuz Mod, Kasap)
+      - name: Duman testi 3 (Tehlike 5, 20. dalga çift dev -> zafer -> Sonsuz Mod, Kasap)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 4100 res://src/game/game.tscn -- --test-wave=20 --auto --god --character=butcher 2>&1 | tee smoke3.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 4100 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --character=butcher 2>&1 | tee smoke3.log || true
           grep "\[Vlys\]" smoke3.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke3.log; then
             echo "::error::Sonsuz mod testinde hata oluştu (yukarıya bakın)"
@@ -109,6 +109,23 @@ jobs:
           fi
           grep -q "\[Vlys\] Dalga 20 bitti" smoke3.log || { echo "::error::20. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sonsuz mod başladı" smoke3.log || { echo "::error::Sonsuz mod başlamadı"; exit 1; }
+          grep -q "\[Vlys\] Çift boss geldi" smoke3.log || { echo "::error::Tehlike 5 çift dev gelmedi"; exit 1; }
+
+      - name: Duman testi 4 (Tehlike 5 mekanikleri, dalga 11 gece + 12 sürü)
+        run: |
+          timeout 400 ~/godot/godot --headless --fixed-fps 60 --quit-after 7600 res://src/game/game.tscn -- --test-wave=11 --danger=5 --auto --god 2>&1 | tee smoke4.log || true
+          grep "\[Vlys\]" smoke4.log | grep -v "Test: level-up" || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke4.log; then
+            echo "::error::Tehlike testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          grep -q "\[Vlys\] Tehlike kademesi: 5" smoke4.log || { echo "::error::Tehlike kademesi ayarlanmadı"; exit 1; }
+          grep -q "\[Vlys\] Gece dalgası" smoke4.log || { echo "::error::Gece dalgası başlamadı"; exit 1; }
+          grep -q "\[Vlys\] Asit gölü" smoke4.log || { echo "::error::Asit gölü oluşmadı"; exit 1; }
+          grep -q "\[Vlys\] Ölüm patlaması" smoke4.log || { echo "::error::Ölüm patlaması olmadı"; exit 1; }
+          grep -q "\[Vlys\] Zombi yeniden kalktı" smoke4.log || { echo "::error::Zombi yeniden kalkmadı"; exit 1; }
+          grep -q "\[Vlys\] Dalga 11 bitti" smoke4.log || { echo "::error::11. dalga tamamlanamadı"; exit 1; }
+          grep -q "\[Vlys\] Sürü geldi" smoke4.log || { echo "::error::Koşucu sürüsü gelmedi"; exit 1; }
 
       - name: Ekran görüntüleri (gerçek render, sanal ekran)
         # Görselleri kontrol etmek için: build/web/screens/*.png olarak yayınlanır
@@ -126,6 +143,10 @@ jobs:
             --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1340 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --danger-step --shot=$S/danger.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1000 res://src/game/game.tscn -- --test-wave=11 --danger=4 --god --shot=$S/night.png@900 2>&1 | grep "\[Vlys\]" || true
           # Telefon dik tutulmuş gibi (portre): uyarı görünmeli, karakter devleşmemeli
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/portrait.png@300 2>&1 | grep "\[Vlys\]" || true

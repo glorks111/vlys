@@ -1,8 +1,9 @@
 extends Control
-## Run başlangıcı: 1) karakter seç  2) başlangıç silahını seç  -> oyun.
+## Run başlangıcı: 1) karakter seç  2) tehlike kademesi seç  3) başlangıç silahını seç  -> oyun.
 ## Arayüz koddan kurulur (UiKit).
 
 const CARD_SIZE := Vector2(226, 236)
+const DANGER_CARD_SIZE := Vector2(388, 196)
 
 var _selected: CharacterData
 var _title: Label
@@ -11,6 +12,7 @@ var _info: Label
 var _back: Button
 var _next: Button
 var _step: int = 0
+var _danger: int = 0
 
 
 func _ready() -> void:
@@ -57,7 +59,14 @@ func _ready() -> void:
 	_selected = CharacterDB.get_character(last)
 	if not CharacterDB.is_unlocked(_selected):
 		_selected = CharacterDB.get_character(CharacterDB.DEFAULT_ID)
-	_show_characters()
+	_danger = clampi(int(SaveManager.meta.get("last_danger", 0)), 0, RunState.get_config().max_danger())
+	if not RunState.is_danger_unlocked(_danger):
+		_danger = 0
+	if "--danger-step" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+		_danger = 4
+		_show_dangers()
+	else:
+		_show_characters()
 
 
 func _clear() -> void:
@@ -114,6 +123,15 @@ func _character_card(c: CharacterData) -> Control:
 		lock.offset_bottom = 40
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(lock)
+	var best := int((SaveManager.meta.get("character_best_danger", {}) as Dictionary).get(String(c.id), -1))
+	if unlocked and best >= 0:   # bu karakterle kazanılan en yüksek tehlike kademesi
+		var badge := UiKit.label("★%d" % best, 22, RunState.get_config().get_danger(best).color)
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.offset_left = -60
+		badge.offset_right = -10
+		badge.offset_top = 8
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(badge)
 	b.pressed.connect(_on_character_pressed.bind(c))
 	return b
 
@@ -135,10 +153,102 @@ func _update_info() -> void:
 	_next.disabled = not unlocked
 
 
-# ---------------- 2) Başlangıç silahı ----------------
+# ---------------- 2) Tehlike kademesi ----------------
+
+func _show_dangers() -> void:
+	_step = 1
+	_clear()
+	_title.text = tr("SELECT_DANGER")
+	_next.visible = true
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	var center := CenterContainer.new()
+	center.add_child(grid)
+	_content.add_child(center)
+	var cfg := RunState.get_config()
+	for i in cfg.danger_levels.size():
+		grid.add_child(_danger_card(cfg.get_danger(i)))
+	_update_danger_info()
+
+
+func _danger_card(d: DangerLevelData) -> Control:
+	var unlocked := RunState.is_danger_unlocked(d.level)
+	var sel := d.level == _danger
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = DANGER_CARD_SIZE
+	var border := UiKit.GOLD if sel else d.color.darkened(0.25)
+	b.add_theme_stylebox_override("normal", UiKit.card_style(border, 0.12 if sel else 0.0, 7 if sel else 4))
+	b.add_theme_stylebox_override("hover", UiKit.card_style(border, 0.1, 7 if sel else 4))
+	b.add_theme_stylebox_override("pressed", UiKit.card_style(UiKit.GOLD, 0.18, 7))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 14
+	box.offset_right = -14
+	box.offset_top = 10
+	box.offset_bottom = -10
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(box)
+	box.add_child(_skulls(d))
+	box.add_child(UiKit.label(tr(d.name_key), 24, d.color if unlocked else Color("8a8090")))
+	var desc := UiKit.label(tr(d.desc_key) if unlocked else tr("DANGER_LOCKED").format({"n": d.level - 1}), 17,
+			Color("e8e0f0") if unlocked else Color("ff9a9a"))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(desc)
+	for c in box.get_children():
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not unlocked:
+		b.modulate = Color(0.7, 0.65, 0.75)
+	b.pressed.connect(_on_danger_pressed.bind(d.level))
+	return b
+
+
+## Kademe göstergesi: dolu/boş kafatası benzeri yuvarlaklar
+func _skulls(d: DangerLevelData) -> Control:
+	var row := Control.new()
+	row.custom_minimum_size = Vector2(0, 26)
+	row.draw.connect(func() -> void:
+		var max_level := RunState.get_config().max_danger()
+		for i in max_level:
+			var p := Vector2(13.0 + i * 30.0, 13.0)
+			var on := i < d.level
+			row.draw_circle(p, 11.0, Color("1a1418"))
+			row.draw_circle(p, 8.5, d.color if on else Color("3a3440"))
+			if on:
+				row.draw_circle(p + Vector2(-3, -1), 2.2, Color("1a1418"))
+				row.draw_circle(p + Vector2(3, -1), 2.2, Color("1a1418"))
+				row.draw_rect(Rect2(p + Vector2(-2.5, 3), Vector2(5, 2.5)), Color("1a1418")))
+	return row
+
+
+func _on_danger_pressed(level: int) -> void:
+	if _danger == level and RunState.is_danger_unlocked(level):
+		_on_next()
+		return
+	_danger = level
+	_show_dangers()
+
+
+func _update_danger_info() -> void:
+	var d := RunState.get_config().get_danger(_danger)
+	var pct := func(v: float) -> int: return roundi((v - 1.0) * 100.0)
+	var text := tr("DANGER_STATS").format({"hp": pct.call(d.enemy_hp_multiplier), "dmg": pct.call(d.enemy_damage_multiplier),
+			"sp": pct.call(d.spawn_rate_multiplier), "mat": pct.call(d.material_multiplier)})
+	if d.level > 1:
+		text += "\n" + tr("DANGER_CUMULATIVE")
+	_info.text = text
+	_next.disabled = not RunState.is_danger_unlocked(_danger)
+
+
+# ---------------- 3) Başlangıç silahı ----------------
 
 func _show_weapons() -> void:
-	_step = 1
+	_step = 2
 	_clear()
 	_title.text = tr("SELECT_WEAPON")
 	_next.visible = false
@@ -180,19 +290,24 @@ func _show_weapons() -> void:
 
 func _start_run(family: String) -> void:
 	SaveManager.meta["last_character"] = String(_selected.id)
+	SaveManager.meta["last_danger"] = _danger
 	SaveManager.save_meta()
-	RunState.start_new_run(_selected.id, 0)
+	RunState.start_new_run(_selected.id, _danger)
 	RunState.add_weapon(family, 1)
 	SceneRouter.go_to(GameConst.SCENE_GAME)
 
 
 func _on_next() -> void:
 	if _step == 0 and CharacterDB.is_unlocked(_selected):
+		_show_dangers()
+	elif _step == 1 and RunState.is_danger_unlocked(_danger):
 		_show_weapons()
 
 
 func _on_back() -> void:
-	if _step == 1:
+	if _step == 2:
+		_show_dangers()
+	elif _step == 1:
 		_show_characters()
 	else:
 		SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)

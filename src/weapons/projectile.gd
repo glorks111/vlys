@@ -17,8 +17,6 @@ var _knockback: float = 0.0
 var _pierce_left: int = 0
 var _aoe_radius: float = 0.0
 var _hit: Dictionary = {}   # aynı düşmana iki kez vurmasın
-var _homing_target: Enemy
-var _homing_timer: float = 0.0
 var _tint: Color = Color.WHITE
 var _effects: Array = []
 var _family: StringName = &""
@@ -53,8 +51,6 @@ func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_c
 	_knockback = data.knockback
 	_pierce_left = data.pierce
 	_aoe_radius = data.aoe_radius
-	_homing_target = null
-	_homing_timer = 0.0
 	_tint = data.get_tier_color()
 	_effects = data.effects
 	_family = data.family
@@ -65,9 +61,7 @@ func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_c
 func _physics_process(delta: float) -> void:
 	if not _active:
 		return
-	if style == WeaponData.Style.HOMING:
-		_steer(delta)
-	elif style == WeaponData.Style.FLAME:
+	if style == WeaponData.Style.FLAME:
 		queue_redraw()
 	var step := velocity * delta
 	global_position += step
@@ -99,19 +93,6 @@ func _on_area_entered(area: Area2D) -> void:
 	_pierce_left -= 1
 	if _pierce_left < 0:
 		_finish()
-
-
-## Sihirli asa küresi: en yakın düşmana doğru döner
-func _steer(delta: float) -> void:
-	_homing_timer -= delta
-	if _homing_timer <= 0.0 or _homing_target == null or not is_instance_valid(_homing_target) or not _homing_target.is_alive:
-		_homing_timer = 0.15
-		_homing_target = Combat.nearest_enemy(global_position, 420.0)
-	if _homing_target:
-		var desired := (_homing_target.global_position - global_position).angle()
-		var ang := rotate_toward(velocity.angle(), desired, 7.0 * delta)
-		velocity = Vector2.from_angle(ang) * velocity.length()
-		rotation = ang
 
 
 func _finish() -> void:
@@ -157,11 +138,6 @@ func _draw() -> void:
 			var a := 1.0 - t * 0.8
 			draw_circle(Vector2.ZERO, r, Color(1.0, 0.45, 0.15, 0.55 * a))
 			draw_circle(Vector2.ZERO, r * 0.6, Color(1.0, 0.8, 0.3, 0.8 * a))
-		WeaponData.Style.HOMING:
-			draw_circle(Vector2(-10, 0), 5.0, Color(_tint, 0.35))
-			draw_circle(Vector2.ZERO, 9.0, outline)
-			draw_circle(Vector2.ZERO, 7.0, _tint.lightened(0.35))
-			draw_circle(Vector2(-2, -2), 2.5, Color.WHITE)
 		WeaponData.Style.SPREAD, WeaponData.Style.AUTO:
 			draw_circle(Vector2.ZERO, 6.0, outline)
 			draw_circle(Vector2.ZERO, 3.8, Color("ffe16b"))

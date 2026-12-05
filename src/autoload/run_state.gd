@@ -6,7 +6,7 @@ const WAVE_CONFIG: WaveConfig = preload("res://data/difficulty/wave_config.tres"
 
 var is_active: bool = false
 var character_id: StringName = &""
-var difficulty: int = 0
+var danger: int = 0            ## Tehlike kademesi 0-5 (data/danger/danger_<n>.tres)
 var wave: int = 1
 var endless: bool = false
 
@@ -32,12 +32,16 @@ var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse d
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
 var rng := RandomNumberGenerator.new()
+var _rules_cache: Dictionary = {}
+var _rules_level: int = -1
 
 
-func start_new_run(p_character_id: StringName, p_difficulty: int) -> void:
+func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	is_active = true
 	character_id = p_character_id
-	difficulty = p_difficulty
+	danger = clampi(p_danger, 0, WAVE_CONFIG.max_danger())
+	_rules_cache = {}
+	_rules_level = -1
 	wave = 1
 	endless = false
 	materials = 0
@@ -67,6 +71,18 @@ func get_config() -> WaveConfig:
 	return WAVE_CONFIG
 
 
+func get_danger() -> DangerLevelData:
+	return WAVE_CONFIG.get_danger(danger)
+
+
+## Tehlike kademesinin kuralları (asit gölü, görüş yarıçapı, tür ağırlıkları...)
+func danger_rules() -> Dictionary:
+	if _rules_level != danger:
+		_rules_level = danger
+		_rules_cache = get_danger().collect_rules()
+	return _rules_cache
+
+
 func get_character() -> CharacterData:
 	return CharacterDB.get_character(String(character_id))
 
@@ -93,9 +109,10 @@ func item_stats() -> StatBlock:
 ## Yerden toplanan malzeme. Önceki dalgadan kalan "banka" varsa her toplamada
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
-	var gain := get_character().material_gain_pct
-	if gain > 0.0:   # Kurye: +%10 (kesirli kısım ihtimalle)
-		var extra := value * gain / 100.0
+	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
+	var mult := (1.0 + get_character().material_gain_pct / 100.0) * get_danger().material_multiplier
+	if mult > 1.0:
+		var extra := value * (mult - 1.0)
 		value += int(extra) + (1 if rng.randf() < fmod(extra, 1.0) else 0)
 	var bonus := mini(banked_materials, value)
 	if bonus > 0:
@@ -236,10 +253,27 @@ func record_win() -> void:
 	if win_recorded:
 		return
 	win_recorded = true
+	_unlock_next_danger()
 	var stats: Dictionary = SaveManager.meta.get("stats", {})
 	stats["wins"] = int(stats.get("wins", 0)) + 1
 	SaveManager.meta["stats"] = stats
 	SaveManager.save_meta()
+
+
+## 20. dalgayı bitirmek bir sonraki tehlike kademesini açar; karakterin en iyi kademesi saklanır
+func _unlock_next_danger() -> void:
+	var meta := SaveManager.meta
+	var next := mini(danger + 1, WAVE_CONFIG.max_danger())
+	if next > int(meta.get("max_danger_unlocked", 0)):
+		meta["max_danger_unlocked"] = next
+		print("[Vlys] Tehlike %d açıldı" % next)
+	var best: Dictionary = meta.get("character_best_danger", {})
+	best[String(character_id)] = maxi(int(best.get(String(character_id), -1)), danger)
+	meta["character_best_danger"] = best
+
+
+func is_danger_unlocked(level: int) -> bool:
+	return GameConst.TEST_UNLOCK_ALL or level <= int(SaveManager.meta.get("max_danger_unlocked", 0))
 
 
 ## Sonsuz moda geç
@@ -262,7 +296,7 @@ func _record_meta(victory: bool) -> void:
 func to_dict() -> Dictionary:
 	return {
 		"character_id": String(character_id),
-		"difficulty": difficulty,
+		"danger": danger,
 		"wave": wave,
 		"endless": endless,
 		"materials": materials,
@@ -287,7 +321,8 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	is_active = true
 	character_id = StringName(str(d.get("character_id", "")))
-	difficulty = int(d.get("difficulty", 0))
+	danger = int(d.get("danger", d.get("difficulty", 0)))
+	_rules_level = -1
 	wave = int(d.get("wave", 1))
 	endless = bool(d.get("endless", false))
 	materials = int(d.get("materials", 0))
@@ -300,6 +335,8 @@ func from_dict(d: Dictionary) -> void:
 	stat_bonuses = d.get("stat_bonuses", {})
 	weapons = []
 	for w in d.get("weapons", []):   # JSON sayıları float döner, int'e çeviriyoruz
+		if not WeaponDB.exists(str(w.get("family", ""))):
+			continue   # oyundan kaldırılmış silah (eski kayıt)
 		weapons.append({"family": str(w.get("family", "")), "tier": int(w.get("tier", 1))})
 	items = {}
 	var raw_items: Dictionary = d.get("items", {})
@@ -308,6 +345,8 @@ func from_dict(d: Dictionary) -> void:
 	shop_offers = []
 	for o in d.get("shop_offers", []):
 		var offer: Dictionary = o
+		if offer.get("type", "") == "weapon" and not WeaponDB.exists(str(offer.get("family", ""))):
+			continue
 		offer["price"] = int(offer.get("price", 1))
 		if offer.has("tier"):
 			offer["tier"] = int(offer["tier"])

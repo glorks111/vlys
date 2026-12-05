@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DangerLevelData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/danger/danger_level_data.gd" id="1_dl"]
+[ext_resource type="Script" path="res://src/data_types/danger/danger_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://src/data_types/danger/runner_rush_mod.gd" id="m0"]
+[ext_resource type="Script" path="res://src/data_types/danger/acid_pool_mod.gd" id="m1"]
+
+[sub_resource type="Resource" id="RunnerRush"]
+script = ExtResource("m0")
+
+[sub_resource type="Resource" id="AcidPool"]
+script = ExtResource("m1")
+
+[resource]
+script = ExtResource("1_dl")
+level = 2
+name_key = "DANGER_2"
+desc_key = "DANGER_2_DESC"
+color = Color(0.6, 0.9, 0.25, 1)
+enemy_hp_multiplier = 1.2
+enemy_damage_multiplier = 1.1
+spawn_rate_multiplier = 1.1
+material_multiplier = 1.0609
+shop_price_multiplier = 1
+telegraph_multiplier = 1
+elite_wave_chance = 0.1
+gem_reward_multiplier = 1.5
+modifiers = Array[ExtResource("2_mod")]([SubResource("RunnerRush"), SubResource("AcidPool")])

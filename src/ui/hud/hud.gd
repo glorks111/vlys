@@ -16,6 +16,8 @@ signal pause_pressed
 @onready var pause_button: Button = %PauseButton
 
 var _wave: int = 1
+var _danger_label: Label   ## "Tehlike 3" rozeti (+ gece dalgasında ay simgesi)
+var _night: bool = false
 
 
 func _ready() -> void:
@@ -28,6 +30,31 @@ func _ready() -> void:
 	Events.wave_timer_changed.connect(_on_timer_changed)
 	Events.settings_changed.connect(_refresh_texts)
 	pause_button.pressed.connect(pause_pressed.emit)
+	_danger_label = Label.new()
+	_danger_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_danger_label.add_theme_font_size_override("font_size", 22)
+	_danger_label.add_theme_color_override("font_outline_color", Color("1a1418"))
+	_danger_label.add_theme_constant_override("outline_size", 6)
+	_danger_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_label.add_sibling(_danger_label)
+	_refresh_danger()
+
+
+func set_night(on: bool) -> void:
+	_night = on
+	_refresh_danger()
+
+
+func _refresh_danger() -> void:
+	if _danger_label == null:
+		return
+	var d := RunState.get_danger()
+	_danger_label.visible = d.level > 0 or _night
+	var text := tr("HUD_DANGER").format({"n": d.level}) if d.level > 0 else ""
+	if _night:
+		text += ("  " if text != "" else "") + tr("HUD_NIGHT")
+	_danger_label.text = text
+	_danger_label.add_theme_color_override("font_color", d.color if not _night else Color("9fb4ff"))
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
@@ -67,3 +94,4 @@ func _on_timer_changed(time_left: float) -> void:
 func _refresh_texts() -> void:
 	wave_label.text = tr("HUD_WAVE_ENDLESS" if RunState.endless else "HUD_WAVE").format({"n": _wave, "m": RunState.get_config().total_waves})
 	level_label.text = tr("HUD_LEVEL").format({"n": RunState.level})
+	_refresh_danger()

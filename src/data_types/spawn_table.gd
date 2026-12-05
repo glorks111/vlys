@@ -8,17 +8,18 @@ extends Resource
 @export var elite: EnemyData
 ## Elit kesin çıkan dalgalar
 @export var elite_waves: PackedInt32Array = PackedInt32Array([7, 14, 18])
-## Bu dalgadan itibaren zorluğa bağlı ek elit ihtimali (DifficultyData.elite_wave_chance)
+## Bu dalgadan itibaren zorluğa bağlı ek elit ihtimali (DangerLevelData.elite_wave_chance)
 @export var elite_min_wave: int = 5
 ## Yeni çıkan tür, ilk dalgalarında bu kadar dalga boyunca kademeli artar
 @export var phase_in_waves: int = 3
 
 
-func pick(wave: int, rng: RandomNumberGenerator) -> EnemyData:
+## rules: tehlike kuralları; "weight_<id>" anahtarı o türün ağırlığını çarpar
+func pick(wave: int, rng: RandomNumberGenerator, rules: Dictionary = {}) -> EnemyData:
 	var total := 0.0
 	var weights: Array[float] = []
 	for e in enemies:
-		var w := _weight(e, wave)
+		var w := _weight(e, wave) * float(rules.get("weight_" + String(e.id), 1.0))
 		weights.append(w)
 		total += w
 	if total <= 0.0:
@@ -31,12 +32,12 @@ func pick(wave: int, rng: RandomNumberGenerator) -> EnemyData:
 	return enemies[enemies.size() - 1]
 
 
-func is_elite_wave(wave: int, difficulty: DifficultyData, rng: RandomNumberGenerator) -> bool:
+func is_elite_wave(wave: int, danger: DangerLevelData, rng: RandomNumberGenerator) -> bool:
 	if elite == null:
 		return false
-	if wave in elite_waves:
+	if wave in elite_waves or danger.is_extra_elite_wave(wave):
 		return true
-	return wave >= elite_min_wave and rng.randf() < difficulty.elite_wave_chance
+	return wave >= elite_min_wave and rng.randf() < danger.elite_wave_chance
 
 
 func _weight(e: EnemyData, wave: int) -> float:

@@ -1,7 +1,7 @@
 class_name WaveConfig
 extends Resource
 ## TEK yapılandırma dosyası: dalga süreleri, düşman sayısı, can/hasar artış formülleri,
-## zorluk seviyeleri ve XP eğrisi. Değerler data/difficulty/wave_config.tres içindedir;
+## tehlike kademeleri (data/danger/*.tres) ve XP eğrisi. Değerler data/difficulty/wave_config.tres içindedir;
 ## dengeyi Godot Inspector'dan koda dokunmadan ayarlayabilirsiniz.
 
 @export_group("Dalga süresi")
@@ -31,8 +31,8 @@ extends Resource
 ## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
 @export var endless_growth: float = 1.10
 
-@export_group("Zorluk seviyeleri")
-@export var difficulties: Array[DifficultyData] = []
+@export_group("Tehlike kademeleri (0-5)")
+@export var danger_levels: Array[DangerLevelData] = []
 
 @export_group("Malzeme ve XP")
 @export_range(0.0, 1.0) var leftover_material_carry: float = 1.0  ## yerde kalanın sonraki dalgaya aktarılan oranı
@@ -54,26 +54,30 @@ func speed_multiplier(wave: int) -> float:
 	return minf(1.0 + speed_growth_linear * float(wave - 1), max_speed_multiplier)
 
 
-func get_difficulty(index: int) -> DifficultyData:
-	if difficulties.is_empty():
-		return DifficultyData.new()
-	return difficulties[clampi(index, 0, difficulties.size() - 1)]
+func get_danger(index: int) -> DangerLevelData:
+	if danger_levels.is_empty():
+		return DangerLevelData.new()
+	return danger_levels[clampi(index, 0, danger_levels.size() - 1)]
 
 
-func hp_multiplier(wave: int, difficulty: int) -> float:
+func max_danger() -> int:
+	return maxi(danger_levels.size() - 1, 0)
+
+
+func hp_multiplier(wave: int, danger: int) -> float:
 	var w := float(wave - 1)
 	var m := 1.0 + hp_growth_linear * w + hp_growth_quadratic * w * w
-	return m * get_difficulty(difficulty).enemy_hp_multiplier * _endless_factor(wave)
+	return m * get_danger(danger).enemy_hp_multiplier * _endless_factor(wave)
 
 
-func damage_multiplier(wave: int, difficulty: int) -> float:
+func damage_multiplier(wave: int, danger: int) -> float:
 	var m := 1.0 + damage_growth_linear * float(wave - 1)
-	return m * get_difficulty(difficulty).enemy_damage_multiplier * _endless_factor(wave)
+	return m * get_danger(danger).enemy_damage_multiplier * _endless_factor(wave)
 
 
-func spawn_rate(wave: int, difficulty: int) -> float:
+func spawn_rate(wave: int, danger: int) -> float:
 	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), max_spawn_rate)
-	return r * get_difficulty(difficulty).spawn_rate_multiplier
+	return r * get_danger(danger).spawn_rate_multiplier
 
 
 func xp_required(level: int) -> float:

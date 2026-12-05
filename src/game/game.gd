@@ -30,6 +30,7 @@ var state: State = State.WAVE
 
 var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
 var _auto_stats: bool = false  ## --auto-stats: yalnızca stat seçimlerini otomatik yap (mağaza görüntüsü için)
+var night_overlay: NightOverlay
 
 
 static func get_player() -> Player:
@@ -52,7 +53,7 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
 	if not RunState.is_active:
-		RunState.start_new_run(StringName(_test_character()), 0)
+		RunState.start_new_run(StringName(_test_character()), _test_danger())
 		_apply_test_args()
 	if RunState.weapons.is_empty():
 		var allowed := WeaponDB.families_for(RunState.get_character())
@@ -73,7 +74,13 @@ func _ready() -> void:
 	wave_manager.enemies_root = enemies_root
 	wave_manager.markers_root = pickups_root   # X işaretleri zeminde, karakterlerin altında
 
+	night_overlay = NightOverlay.new()
+	night_overlay.vision_radius = float(RunState.danger_rules().get("vision_radius", 420.0))
+	add_child(night_overlay)
+	print("[Vlys] Tehlike kademesi: %d" % RunState.danger)
+
 	wave_manager.wave_finished.connect(_on_wave_finished)
+	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(_on_player_died)
 	hud.pause_pressed.connect(_open_pause)
 	intermission.continue_pressed.connect(_on_intermission_continue)
@@ -114,7 +121,20 @@ func _start_wave() -> void:
 	player.reset_for_wave(RunState.current_hp)
 	player.set_controls_enabled(true)
 	player.on_wave_start()
+	var night := RunState.get_danger().is_night(RunState.wave)
+	night_overlay.set_night(night)
+	hud.set_night(night)
+	if night:
+		print("[Vlys] Gece dalgası | dalga: %d" % RunState.wave)
 	wave_manager.start_wave(RunState.wave)
+
+
+## Tehlike mekanikleri: ölüm patlaması, yeniden kalkma...
+func _on_enemy_killed(enemy: Enemy, pos: Vector2) -> void:
+	if state != State.WAVE:
+		return
+	for m in RunState.get_danger().modifiers:
+		m.enemy_died(enemy, pos)
 
 
 func _on_wave_finished(finished_wave: int) -> void:
@@ -236,6 +256,14 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: ölümsüzlük açık")
 
 
+## --danger=<0-5>
+func _test_danger() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--danger="):
+			return arg.get_slice("=", 1).to_int()
+	return 0
+
+
 ## --character=<id> (yoksa kaşif)
 func _test_character() -> String:
 	for arg in OS.get_cmdline_user_args():
@@ -246,6 +274,9 @@ func _test_character() -> String:
 
 func _clear_battlefield() -> void:
 	player.on_wave_end()
+	Hazard.clear_all(get_tree())
+	night_overlay.set_night(false)
+	hud.set_night(false)
 	wave_manager.clear_pending()
 	MaterialPickup.clear_all()
 	for e in Enemy.active.duplicate():

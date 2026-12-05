@@ -1,7 +1,15 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/burn_effect.gd" id="3_fx"]
 [ext_resource type="Resource" path="res://data/weapons/flamethrower_3.tres" id="2_next"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 0.2
+dps = 2.4
+duration = 3.0
 
 [resource]
 script = ExtResource("1_wd")
@@ -27,3 +35,4 @@ aoe_radius = 0.0
 swing_arc_degrees = 110.0
 price = 68
 next_tier = ExtResource("2_next")
+effects = Array[ExtResource("4_he")]([SubResource("FX")])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DangerLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/danger/danger_level_data.gd" id="1_dl"]
+[ext_resource type="Script" path="res://src/data_types/danger/danger_modifier.gd" id="2_mod"]
+
+[resource]
+script = ExtResource("1_dl")
+level = 0
+name_key = "DANGER_0"
+desc_key = "DANGER_0_DESC"
+color = Color(0.560784, 0.85098, 0.529412, 1)
+enemy_hp_multiplier = 1
+enemy_damage_multiplier = 1
+spawn_rate_multiplier = 1
+material_multiplier = 1
+shop_price_multiplier = 1
+telegraph_multiplier = 1
+elite_wave_chance = 0
+gem_reward_multiplier = 1
+modifiers = Array[ExtResource("2_mod")]([])

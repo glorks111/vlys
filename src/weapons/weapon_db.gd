@@ -2,12 +2,12 @@ class_name WeaponDB
 extends RefCounted
 ## Silah verisi kataloğu. Dosyalar: res://data/weapons/<aile>_<tier>.tres
 
-const MELEE_FAMILIES := ["bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip"]
+const MELEE_FAMILIES := ["bat", "spiked_bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip"]
 const RANGED_FAMILIES := ["pistol", "revolver", "dart", "nailgun", "molotov", "shotgun", "smg", "sniper", "rocket",
-	"bow", "crossbow", "laser", "flamethrower", "wand"]
-const FAMILIES := ["bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip",
+	"bow", "crossbow", "flamethrower"]
+const FAMILIES := ["bat", "spiked_bat", "machete", "wrench", "chainsaw", "katana", "knife", "sword", "hammer", "spear", "axe", "scythe", "whip",
 	"pistol", "revolver", "dart", "nailgun", "molotov", "shotgun", "smg", "sniper", "rocket",
-	"bow", "crossbow", "laser", "flamethrower", "wand"]
+	"bow", "crossbow", "flamethrower"]
 const PATH_FORMAT := "res://data/weapons/%s_%d.tres"
 
 static var _cache: Dictionary = {}
@@ -41,3 +41,7 @@ static func families_for(character: CharacterData) -> Array:
 
 static func name_of(family: String) -> String:
 	return TranslationServer.translate("WEAPON_" + family.to_upper())
+
+
+static func exists(family: String) -> bool:
+	return family in FAMILIES
