@@ -16,4 +16,4 @@ name_key = "ITEM_TITAN_BELT"
 rarity = 2
 price = 60
 stats = SubResource("S")
-color = Color("8a6a3a")
+color = Color(0.5412, 0.4157, 0.2275, 1)

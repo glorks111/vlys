@@ -15,4 +15,4 @@ name_key = "ITEM_CHAINMAIL"
 rarity = 1
 price = 30
 stats = SubResource("S")
-color = Color("aeb6c2")
+color = Color(0.6824, 0.7137, 0.7608, 1)

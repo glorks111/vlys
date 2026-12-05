@@ -15,4 +15,4 @@ name_key = "ITEM_COFFEE"
 rarity = 1
 price = 30
 stats = SubResource("S")
-color = Color("6b4226")
+color = Color(0.4196, 0.2588, 0.149, 1)

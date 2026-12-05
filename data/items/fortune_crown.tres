@@ -15,4 +15,4 @@ name_key = "ITEM_FORTUNE_CROWN"
 rarity = 3
 price = 100
 stats = SubResource("S")
-color = Color("ffcf4a")
+color = Color(1, 0.8118, 0.2902, 1)

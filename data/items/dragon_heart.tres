@@ -16,4 +16,4 @@ name_key = "ITEM_DRAGON_HEART"
 rarity = 3
 price = 110
 stats = SubResource("S")
-color = Color("ff4f5e")
+color = Color(1, 0.3098, 0.3686, 1)

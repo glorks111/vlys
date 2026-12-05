@@ -15,4 +15,4 @@ name_key = "ITEM_LUCKY_COIN"
 rarity = 1
 price = 26
 stats = SubResource("S")
-color = Color("f0c95a")
+color = Color(0.9412, 0.7882, 0.3529, 1)

@@ -15,4 +15,4 @@ name_key = "ITEM_PROTEIN_BAR"
 rarity = 1
 price = 25
 stats = SubResource("S")
-color = Color("d9a35f")
+color = Color(0.851, 0.6392, 0.3725, 1)

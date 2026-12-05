@@ -15,4 +15,4 @@ name_key = "ITEM_VAMPIRE_CAPE"
 rarity = 2
 price = 60
 stats = SubResource("S")
-color = Color("5a1f3a")
+color = Color(0.3529, 0.1216, 0.2275, 1)

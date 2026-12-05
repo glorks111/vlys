@@ -15,4 +15,4 @@ name_key = "ITEM_EAGLE_EYE"
 rarity = 2
 price = 58
 stats = SubResource("S")
-color = Color("d9a032")
+color = Color(0.851, 0.6275, 0.1961, 1)

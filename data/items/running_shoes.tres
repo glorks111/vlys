@@ -14,4 +14,4 @@ name_key = "ITEM_RUNNING_SHOES"
 rarity = 0
 price = 12
 stats = SubResource("S")
-color = Color("ff7a4a")
+color = Color(1, 0.4784, 0.2902, 1)

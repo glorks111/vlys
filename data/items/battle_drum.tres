@@ -14,4 +14,4 @@ name_key = "ITEM_BATTLE_DRUM"
 rarity = 1
 price = 32
 stats = SubResource("S")
-color = Color("c0392b")
+color = Color(0.7529, 0.2235, 0.1686, 1)

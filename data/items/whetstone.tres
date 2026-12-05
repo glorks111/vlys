@@ -14,4 +14,4 @@ name_key = "ITEM_WHETSTONE"
 rarity = 0
 price = 14
 stats = SubResource("S")
-color = Color("9aa3b0")
+color = Color(0.6039, 0.6392, 0.6902, 1)

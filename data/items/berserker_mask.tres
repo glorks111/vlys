@@ -15,4 +15,4 @@ name_key = "ITEM_BERSERKER_MASK"
 rarity = 2
 price = 55
 stats = SubResource("S")
-color = Color("8e2b2b")
+color = Color(0.5569, 0.1686, 0.1686, 1)

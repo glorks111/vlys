@@ -14,4 +14,4 @@ name_key = "ITEM_FANG_NECKLACE"
 rarity = 1
 price = 32
 stats = SubResource("S")
-color = Color("f5f0e6")
+color = Color(0.9608, 0.9412, 0.902, 1)

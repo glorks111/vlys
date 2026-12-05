@@ -15,4 +15,4 @@ name_key = "ITEM_GOLDEN_MAGNET"
 rarity = 2
 price = 50
 stats = SubResource("S")
-color = Color("ffd84a")
+color = Color(1, 0.8471, 0.2902, 1)

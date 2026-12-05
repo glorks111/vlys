@@ -14,4 +14,4 @@ name_key = "ITEM_BANDAGE"
 rarity = 0
 price = 12
 stats = SubResource("S")
-color = Color("f2e6d0")
+color = Color(0.949, 0.902, 0.8157, 1)

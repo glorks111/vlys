@@ -14,4 +14,4 @@ name_key = "ITEM_GUNPOWDER"
 rarity = 0
 price = 14
 stats = SubResource("S")
-color = Color("4a4a55")
+color = Color(0.2902, 0.2902, 0.3333, 1)

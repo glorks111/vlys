@@ -15,4 +15,4 @@ name_key = "ITEM_WIND_BOOTS"
 rarity = 2
 price = 55
 stats = SubResource("S")
-color = Color("7fe0d0")
+color = Color(0.498, 0.8784, 0.8157, 1)

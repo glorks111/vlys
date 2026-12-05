@@ -17,4 +17,4 @@ name_key = "ITEM_WAR_BANNER"
 rarity = 3
 price = 120
 stats = SubResource("S")
-color = Color("d63a3a")
+color = Color(0.8392, 0.2275, 0.2275, 1)

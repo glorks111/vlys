@@ -14,4 +14,4 @@ name_key = "ITEM_ENERGY_DRINK"
 rarity = 0
 price = 14
 stats = SubResource("S")
-color = Color("58d36b")
+color = Color(0.3451, 0.8275, 0.4196, 1)

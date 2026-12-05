@@ -16,4 +16,4 @@ name_key = "ITEM_PHOENIX_FEATHER"
 rarity = 3
 price = 115
 stats = SubResource("S")
-color = Color("ff9a3d")
+color = Color(1, 0.6039, 0.2392, 1)

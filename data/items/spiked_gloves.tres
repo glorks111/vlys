@@ -15,4 +15,4 @@ name_key = "ITEM_SPIKED_GLOVES"
 rarity = 1
 price = 28
 stats = SubResource("S")
-color = Color("7a4a26")
+color = Color(0.4784, 0.2902, 0.149, 1)
