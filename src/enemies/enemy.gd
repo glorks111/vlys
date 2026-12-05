@@ -37,7 +37,7 @@ var _state_timer: float = 0.0
 var _charge_dir: Vector2 = Vector2.ZERO
 var _strafe_sign: float = 1.0
 
-@onready var visual: PlaceholderShape = $Visual
+@onready var visual: CreatureVisual = $Visual
 @onready var shape: CollisionShape2D = $CollisionShape2D
 
 
@@ -54,11 +54,10 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float) ->
 	_attack_timer = data.attack_cooldown * randf_range(0.5, 1.0)
 	_state = AiState.MOVE
 	_strafe_sign = 1.0 if randf() < 0.5 else -1.0
+	visual.species = data.species
 	visual.radius = radius
-	visual.fill_color = data.color
-	visual.shape = data.shape
+	visual.main_color = data.color
 	visual.outline_width = data.outline_width
-	visual.draw_face = true
 	visual.scale = Vector2.ONE
 	visual.flash = 0.0
 	(shape.shape as CircleShape2D).radius = radius
@@ -286,6 +285,6 @@ func _draw() -> void:
 	if _state == AiState.WINDUP:
 		draw_line(Vector2.ZERO, _charge_dir * 320.0, Color(1, 0.2, 0.25, 0.35), radius * 1.6, true)
 	var w := radius * 2.2
-	var y := -radius - 22.0
+	var y := -radius * 1.75 - 16.0
 	draw_rect(Rect2(-w * 0.5 - 3, y - 3, w + 6, 14), Color("2b1d2e"))
 	draw_rect(Rect2(-w * 0.5, y, w * clampf(hp / max_hp, 0.0, 1.0), 8), Color("ff4f5e"))

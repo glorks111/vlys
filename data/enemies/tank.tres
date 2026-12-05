@@ -17,7 +17,7 @@ first_wave = 6
 spawn_weight = 3.0
 group_size = 1
 material_drop = 3
-color = Color(0.6078, 0.4196, 0.8392, 1)
+species = 3
+color = Color(0.2471, 0.6824, 0.6039, 1)
 radius = 34.0
-shape = 1
 

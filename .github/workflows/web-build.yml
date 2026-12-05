@@ -94,6 +94,18 @@ jobs:
           grep -q "\[Vlys\] Dalga 7 bitti" smoke2.log || { echo "::error::7. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Elit doğdu" smoke2.log || { echo "::error::Elit doğmadı"; exit 1; }
 
+      - name: Ekran görüntüleri (gerçek render, sanal ekran)
+        # Görselleri kontrol etmek için: build/web/screens/*.png olarak yayınlanır
+        run: |
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          mkdir -p build/web/screens
+          S=$PWD/build/web/screens
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/tools/gallery.tscn -- --shot=$S/gallery.png@60 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
+          ls -la build/web/screens
+
       - name: GitHub Pages'e yayınla
         uses: peaceiris/actions-gh-pages@v4
         with:
