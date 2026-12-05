@@ -5,9 +5,11 @@ extends Camera2D
 ## - Arena sınırlarının çok dışını göstermez
 ## - Ekran sarsıntısı (Events.screen_shake_requested), Ayarlar'dan kapatılabilir
 
-## Ekranda dikeyde görünecek dünya yüksekliği (piksel). Zoom buna göre otomatik hesaplanır:
-## zoom = ekran yüksekliği / visible_world_height. Küçültürseniz her şey büyür.
+## Ekranda en az görünecek dünya alanı (piksel). Zoom her iki kenara göre hesaplanır,
+## küçük olanı seçilir: telefon dik tutulsa bile karakter devleşmez.
+## Küçültürseniz her şey büyür.
 @export var visible_world_height: float = 640.0
+@export var visible_world_width: float = 1138.0
 @export var follow_speed: float = 9.0        ## büyüdükçe kamera daha sıkı takip eder
 @export var look_ahead_distance: float = 70.0
 @export var look_ahead_speed: float = 3.0
@@ -31,7 +33,8 @@ func _ready() -> void:
 
 
 func _update_zoom() -> void:
-	var z := get_viewport_rect().size.y / maxf(visible_world_height, 100.0)
+	var vp := get_viewport_rect().size
+	var z := minf(vp.y / maxf(visible_world_height, 100.0), vp.x / maxf(visible_world_width, 100.0))
 	zoom = Vector2(z, z)
 
 

@@ -108,6 +108,9 @@ jobs:
             --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1340 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1320 2>&1 | grep "\[Vlys\]" || true
+          # Telefon dik tutulmuş gibi (portre): uyarı görünmeli, karakter devleşmemeli
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/portrait.png@300 2>&1 | grep "\[Vlys\]" || true
           ls -la build/web/screens
 
       - name: GitHub Pages'e yayınla

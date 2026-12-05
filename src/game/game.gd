@@ -225,6 +225,11 @@ func _give_test_reward() -> String:
 	return tr("TEST_REWARD_ADDED").format({"w": weapon_name})
 
 
+## Telefon dik çevrilince vb. dışarıdan duraklatma
+func pause_from_outside() -> void:
+	_open_pause()
+
+
 func _open_pause() -> void:
 	if state == State.WAVE:
 		pause_menu.open()
