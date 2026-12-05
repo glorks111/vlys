@@ -48,6 +48,7 @@ func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
 	if not RunState.is_active:
 		RunState.start_new_run(&"soldier", 0)
+		_apply_test_args()
 	if RunState.weapons.is_empty():
 		for w in GameConst.TEST_START_WEAPONS:
 			RunState.weapons.append({"family": w[0], "tier": w[1]})
@@ -59,6 +60,7 @@ func _ready() -> void:
 	joystick.blocked_controls.append(hud.pause_button)
 	camera.setup(player, arena.get_rect())
 	wave_manager.enemies_root = enemies_root
+	wave_manager.markers_root = pickups_root   # X işaretleri zeminde, karakterlerin altında
 
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.player_died.connect(_on_player_died)
@@ -142,7 +144,16 @@ func _end_run(victory: bool) -> void:
 	intermission.show_message(tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT"), tr("BTN_OK"))
 
 
+## Test / CI için: godot res://src/game/game.tscn -- --test-wave=7
+func _apply_test_args() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--test-wave="):
+			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
+			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
+
+
 func _clear_battlefield() -> void:
+	wave_manager.clear_pending()
 	for e in Enemy.active.duplicate():
 		e.remove_silently()
 	for p in projectiles_root.get_children():

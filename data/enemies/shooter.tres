@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"shooter"
+name_key = "ENEMY_SHOOTER"
+behavior = 2
+scene = ExtResource("2_scene")
+max_hp = 10.0
+speed = 120.0
+contact_damage = 1.0
+knockback_resistance = 0.0
+first_wave = 4
+spawn_weight = 4.0
+group_size = 1
+material_drop = 2
+color = Color(0.3529, 0.6627, 1, 1)
+radius = 20.0
+shape = 2
+projectile_damage = 1.0
+projectile_speed = 360.0
+attack_cooldown = 2.4
+preferred_distance = 330.0

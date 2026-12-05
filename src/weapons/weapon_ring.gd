@@ -3,8 +3,8 @@ extends Node2D
 ## Silahları oyuncunun etrafında halka şeklinde dizer (en fazla 6).
 ## RunState.weapons listesinden yeniden kurulur.
 
-@export var ring_radius: float = 58.0
-@export var center_offset: Vector2 = Vector2(0, 4)
+@export var ring_radius: float = 70.0
+@export var center_offset: Vector2 = Vector2(0, 6)
 
 var weapons: Array[Weapon] = []
 

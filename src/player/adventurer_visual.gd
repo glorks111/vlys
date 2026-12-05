@@ -6,7 +6,7 @@ extends EntityVisual
 ## Tasarım birimleri: ayaklar y=+31, şapka tepesi y=-47. size_scale ile büyütülür.
 ## İleride sprite'a geçince bu düğümü EntityVisual arayüzünü koruyan bir Sprite2D ile değiştirin.
 
-@export var size_scale: float = 1.1:
+@export var size_scale: float = 1.25:
 	set(v): size_scale = v; queue_redraw()
 @export var outline_width: float = 3.0:
 	set(v): outline_width = v; queue_redraw()

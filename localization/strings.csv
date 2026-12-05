@@ -50,3 +50,9 @@ WEAPON_ROCKET,Rocket Launcher,Roketatar
 ENEMY_RUNNER,Runner,Koşucu
 TEST_REWARD_ADDED,Test reward: {w} I,Test ödülü: {w} I
 TEST_REWARD_MERGED,Test reward: {w} merged → {t},Test ödülü: {w} birleşti → {t}
+ENEMY_SPLITTER,Splitter,Bölünen
+ENEMY_SPLITLING,Splitling,Yavru
+ENEMY_SHOOTER,Shooter,Atıcı
+ENEMY_TANK,Tank,Tank
+ENEMY_KAMIKAZE,Kamikaze,İntiharcı
+ENEMY_ELITE,Elite,Elit

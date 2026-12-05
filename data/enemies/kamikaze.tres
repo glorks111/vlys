@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"kamikaze"
+name_key = "ENEMY_KAMIKAZE"
+behavior = 4
+scene = ExtResource("2_scene")
+max_hp = 9.0
+speed = 210.0
+contact_damage = 0.0
+knockback_resistance = 0.0
+first_wave = 8
+spawn_weight = 3.0
+group_size = 2
+material_drop = 1
+color = Color(1, 0.6275, 0.251, 1)
+radius = 20.0
+shape = 3
+explode_radius = 110.0
+explode_damage = 3.0

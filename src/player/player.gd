@@ -8,6 +8,9 @@ extends CharacterBody2D
 @export var acceleration: float = 3200.0     ## yüksek = daha keskin kontrol
 @export var deceleration: float = 2600.0
 
+@export_group("Çarpışma")
+@export var hit_radius: float = 26.0         ## düşman teması / mermi isabeti için
+
 @export_group("Can")
 @export var base_max_hp: float = 10.0
 @export var invulnerability_time: float = 0.35   ## hasar sonrası kısa dokunulmazlık

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"tank"
+name_key = "ENEMY_TANK"
+behavior = 1
+scene = ExtResource("2_scene")
+max_hp = 40.0
+speed = 85.0
+contact_damage = 2.0
+knockback_resistance = 0.7
+first_wave = 6
+spawn_weight = 3.0
+group_size = 1
+material_drop = 3
+color = Color(0.6078, 0.4196, 0.8392, 1)
+radius = 34.0
+shape = 1
+

@@ -83,6 +83,16 @@ jobs:
           fi
           grep -q "\[Vlys\] Dalga 1 bitti" smoke.log || { echo "::error::1. dalga tamamlanamadı"; exit 1; }
 
+      - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit)
+        run: |
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 2>&1 | tee smoke2.log || true
+          grep "\[Vlys\]" smoke2.log || true
+          if grep -hE "SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke2.log; then
+            echo "::error::7. dalga testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          grep -qE "\[Vlys\] (Dalga 7 bitti|Oyuncu öldü)" smoke2.log || { echo "::error::7. dalga testi tamamlanmadı"; exit 1; }
+
       - name: GitHub Pages'e yayınla
         uses: peaceiris/actions-gh-pages@v4
         with:

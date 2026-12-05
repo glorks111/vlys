@@ -36,8 +36,11 @@ enum Behavior { CHASER, TANK, SHOOTER, SPLITTER, KAMIKAZE, ELITE, BOSS }
 @export var split_count: int = 2
 @export var explode_radius: float = 0.0        ## KAMIKAZE
 @export var explode_damage: float = 0.0
+@export var burst_count: int = 10              ## ELITE: halka saldırısındaki mermi sayısı
+@export var charge_speed_multiplier: float = 4.5  ## ELITE: hücum hızı çarpanı
 
 @export_group("Görsel")
 @export var color: Color = Color("ff7a6b")
 @export var radius: float = 22.0
 @export var shape: PlaceholderShape.Shape = PlaceholderShape.Shape.CIRCLE
+@export var outline_width: float = 5.0

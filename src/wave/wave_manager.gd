@@ -1,42 +1,70 @@
 class_name WaveManager
 extends Node
-## Dalga zamanlayıcısı ve (geçici) düşman doğurucu.
-## Aşama 3: silahları test etmek için basit "Koşucu" düşmanlar kenarlardan gelir.
-## Aşama 4'te: kırmızı X uyarısı, tür seçimi, gruplar, elit/boss dalgaları eklenecek.
+## Dalga yöneticisi:
+## - Geri sayım (süre WaveConfig'ten)
+## - Düşman doğurma: SpawnTable'dan ağırlıklı tür seçimi, gruplar, kenarlardan
+## - Doğmadan önce spawn_telegraph_time (1 sn) boyunca kırmızı X uyarısı
+## - Elit dalgaları (SpawnTable.elite_waves + zorluğa bağlı ihtimal)
+## - Düşman ayrışması (üst üste binmesin): ızgara tabanlı, her fizik karesinde
+## Can/hasar/yoğunluk artış formülleri: data/difficulty/wave_config.tres
 
 signal wave_finished(wave: int)
 
-const TEST_ENEMY_PATH := "res://data/enemies/runner.tres"
+const SPAWN_TABLE_PATH := "res://data/enemies/spawn_table.tres"
+const MARKER_SCENE := preload("res://src/enemies/spawn_marker.tscn")
+const SEPARATION_CELL := 96.0
+const SEPARATION_STRENGTH := 9.0
+const MAX_SEPARATION_SPEED := 320.0
 
 var config: WaveConfig
+var spawn_table: SpawnTable
 var wave: int = 0
 var time_left: float = 0.0
 var running: bool = false
 var enemies_root: Node2D
+var markers_root: Node2D
 
+var _duration: float = 0.0
 var _last_whole_second: int = -1
-var _spawn_accumulator: float = 0.0
-var _test_enemy: EnemyData
+var _spawn_budget: float = 0.0
+var _next_pick: EnemyData
+var _pending: Array[Dictionary] = []   # {marker, data, count, timer}
+var _pending_count: int = 0
+var _elite_wave: bool = false
+var _elite_queued: bool = false
 
 
 func _ready() -> void:
-	# preload yerine load: enemy.gd <-> wave_manager.gd döngüsel bağımlılığını önler
-	_test_enemy = load(TEST_ENEMY_PATH) as EnemyData
+	# preload yerine load: düşman sahneleri <-> bu script arasındaki döngüsel bağımlılığı önler
+	spawn_table = load(SPAWN_TABLE_PATH) as SpawnTable
 
 
 func start_wave(p_wave: int) -> void:
 	if config == null:
 		config = RunState.get_config()
 	wave = p_wave
-	time_left = config.wave_duration(wave)
+	_duration = config.wave_duration(wave)
+	time_left = _duration
 	_last_whole_second = -1
-	_spawn_accumulator = 0.0
+	_spawn_budget = 2.0   # dalga başında küçük bir ilk grup
+	_next_pick = null
+	clear_pending()
+	_elite_wave = not config.is_boss_wave(wave) and spawn_table.is_elite_wave(
+		wave, config.get_difficulty(RunState.difficulty), RunState.rng)
+	_elite_queued = false
 	running = true
 	Events.wave_started.emit(wave, time_left)
 
 
 func stop() -> void:
 	running = false
+
+
+func clear_pending() -> void:
+	for p in _pending:
+		Pools.despawn(p["marker"])
+	_pending.clear()
+	_pending_count = 0
 
 
 func _process(delta: float) -> void:
@@ -49,28 +77,114 @@ func _process(delta: float) -> void:
 		Events.wave_timer_changed.emit(time_left)
 	if time_left <= 0.0:
 		running = false
+		clear_pending()
 		Events.wave_finished.emit(wave)
 		wave_finished.emit(wave)
 		return
-	_spawn_tick(delta)
+	if time_left > 1.0:   # son saniyede yeni düşman doğmasın
+		_spawn_tick(delta)
+	_tick_pending(delta)
+	# TODO Aşama 7: boss dalgalarında (10 ve 20) boss doğur
+	if _elite_wave and not _elite_queued and time_left <= _duration * 0.6:
+		_elite_queued = true
+		_queue_group(spawn_table.elite, 1)
 
+
+# ---------------- Doğurma ----------------
 
 func _spawn_tick(delta: float) -> void:
-	if enemies_root == null:
+	if enemies_root == null or spawn_table == null:
 		return
-	_spawn_accumulator += delta * config.spawn_rate(wave, RunState.difficulty)
-	while _spawn_accumulator >= 1.0:
-		_spawn_accumulator -= 1.0
-		if Enemy.active.size() >= config.max_alive_enemies:
-			continue
-		_spawn_enemy(_test_enemy)
+	var alive := Enemy.active.size() + _pending_count
+	if alive >= config.max_alive_enemies:
+		return
+	_spawn_budget += delta * config.spawn_rate(wave, RunState.difficulty)
+	if _next_pick == null:
+		_next_pick = spawn_table.pick(wave, RunState.rng)
+	if _next_pick == null:
+		return
+	var group := maxi(_next_pick.group_size, 1)
+	if _spawn_budget >= group:
+		_spawn_budget -= group
+		_queue_group(_next_pick, mini(group, config.max_alive_enemies - alive))
+		_next_pick = null
 
 
-func _spawn_enemy(data: EnemyData) -> void:
+func _queue_group(data: EnemyData, count: int) -> void:
 	var player := Game.get_player()
 	var arena := Game.get_arena()
-	if player == null or arena == null:
+	if player == null or arena == null or data == null or count <= 0:
 		return
+	var pos := arena.random_edge_point(RunState.rng, player.global_position, 380.0, 80.0)
+	var marker := Pools.spawn(MARKER_SCENE, markers_root if markers_root else enemies_root) as SpawnMarker
+	marker.global_position = pos
+	_pending.append({"marker": marker, "data": data, "count": count, "timer": config.spawn_telegraph_time})
+	_pending_count += count
+
+
+func _tick_pending(delta: float) -> void:
+	for i in range(_pending.size() - 1, -1, -1):
+		var p := _pending[i]
+		p["timer"] = float(p["timer"]) - delta
+		if p["timer"] > 0.0:
+			continue
+		var marker: SpawnMarker = p["marker"]
+		var data: EnemyData = p["data"]
+		var count: int = p["count"]
+		var spread := 18.0 * sqrt(float(count))
+		for j in count:
+			var offset := Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf() * spread
+			var e := spawn_enemy_now(data, marker.global_position + offset)
+			if e and data.behavior == EnemyData.Behavior.ELITE:
+				print("[Vlys] Elit doğdu | dalga: %d" % wave)
+		Pools.despawn(marker)
+		_pending_count -= count
+		_pending.remove_at(i)
+
+
+## Hemen (uyarısız) düşman doğurur. Bölünen düşmanlar da bunu kullanır.
+func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
+	if enemies_root == null or data == null or data.scene == null:
+		return null
 	var e := Pools.spawn(data.scene, enemies_root) as Enemy
 	e.setup(data, config.hp_multiplier(wave, RunState.difficulty), config.damage_multiplier(wave, RunState.difficulty))
-	e.global_position = arena.random_edge_point(RunState.rng, player.global_position)
+	var arena := Game.get_arena()
+	e.global_position = arena.clamp_inside(pos, data.radius) if arena else pos
+	return e
+
+
+# ---------------- Ayrışma (üst üste binmeyi önler) ----------------
+
+func _physics_process(_delta: float) -> void:
+	var list := Enemy.active
+	if list.is_empty():
+		return
+	var grid := {}
+	for e in list:
+		var key := Vector2i(floori(e.global_position.x / SEPARATION_CELL), floori(e.global_position.y / SEPARATION_CELL))
+		if grid.has(key):
+			grid[key].append(e)
+		else:
+			grid[key] = [e]
+	for e in list:
+		var push := Vector2.ZERO
+		var c := Vector2i(floori(e.global_position.x / SEPARATION_CELL), floori(e.global_position.y / SEPARATION_CELL))
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				var cell: Variant = grid.get(c + Vector2i(dx, dy))
+				if cell == null:
+					continue
+				for o: Enemy in cell:
+					if o == e:
+						continue
+					var d := e.global_position - o.global_position
+					var min_d := (e.radius + o.radius) * 0.9
+					var dist2 := d.length_squared()
+					if dist2 >= min_d * min_d:
+						continue
+					if dist2 < 0.01:
+						push += Vector2.from_angle(randf() * TAU)
+						continue
+					var dist := sqrt(dist2)
+					push += d / dist * (min_d - dist) * (o.mass / (e.mass + o.mass)) * 2.0
+		e.separation = (push * SEPARATION_STRENGTH).limit_length(MAX_SEPARATION_SPEED)

@@ -7,7 +7,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 - [x] 1. Proje klasör yapısı ve sahne mimarisi
 - [x] 2. Oyuncu hareketi, joystick ve kamera
 - [x] 3. Silah sistemi
-- [ ] 4. Düşmanlar ve dalga yöneticisi
+- [x] 4. Düşmanlar ve dalga yöneticisi
 - [ ] 5. Malzeme, XP ve level-up ekranı
 - [ ] 6. Mağaza sistemi
 - [ ] 7. Boss'lar
@@ -26,6 +26,7 @@ assets/
   shaders/hit_flash.gdshader  Sprite'lara geçince beyaz yanıp sönme
   ui/main_theme.tres       Genel UI teması (kalın çizgili butonlar, dış çizgili yazılar)
 data/                      TÜM denge verisi (.tres) — koda dokunmadan Inspector'dan düzenlenir
+  enemies/spawn_table.tres     Hangi düşman hangi dalgadan itibaren, hangi ağırlıkla çıkar + elit dalgaları
   difficulty/wave_config.tres  Dalga süresi, düşman yoğunluğu, can/hasar artış formülü, 4 zorluk, XP eğrisi
   weapons/ items/ characters/ enemies/
 localization/strings.csv   Türkçe + İngilizce çeviriler
@@ -96,6 +97,18 @@ Game (Node2D, game.gd)            run akışı: WAVE → INTERMISSION → (LEVEL
 4. **Görsel değiştirilebilir:** Varlıkların görünümü `Visual` düğümünde; `set_flash()`, `hit_flash()`, `set_facing()` arayüzünü koruyan bir Sprite2D ile değiştirilebilir.
 5. **Kayıt:** Run her dalga sonunda `user://run.json`'a yazılır; uygulama kapanırsa ana menüdeki "Devam Et" ile sonraki dalgadan sürer.
 6. **Metinler:** Ekrandaki tüm yazılar çeviri anahtarıdır (`MENU_PLAY` gibi), `localization/strings.csv` içinde.
+
+## Düşmanlar
+| Tür | İlk dalga | Davranış |
+|-----|-----------|----------|
+| Koşucu | 1 | Hızlı, zayıf, 3'lü gruplar halinde düz kovalar |
+| Bölünen | 3 | Ölünce 2 Yavru'ya ayrılır |
+| Atıcı | 4 | Mesafesini korur, parlayıp mor mermi atar |
+| Tank | 6 | Yavaş, çok canlı, geri itmeye dirençli |
+| İntiharcı | 8 | Yaklaşır, 0.7 sn yanıp söner ve patlar |
+| Elit | 7, 14, 18 (+ zorluğa bağlı) | Can barlı mini boss: 12'li halka mermi + uyarılı hücum |
+
+Her düşman doğmadan 1 sn önce yerinde kırmızı X belirir. Değerler `data/enemies/*.tres` içinde.
 
 ## Silah dengesi
 `data/weapons/<aile>_<tier>.tres` (9 aile × 4 tier). Inspector'dan hasar, bekleme süresi, menzil, kritik,

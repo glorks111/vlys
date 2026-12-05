@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/splitling.tres" id="3_split"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"splitter"
+name_key = "ENEMY_SPLITTER"
+behavior = 3
+scene = ExtResource("2_scene")
+max_hp = 14.0
+speed = 120.0
+contact_damage = 1.0
+knockback_resistance = 0.1
+first_wave = 3
+spawn_weight = 4.0
+group_size = 1
+material_drop = 2
+color = Color(0.498, 0.8275, 0.4196, 1)
+radius = 26.0
+shape = 4
+split_into = ExtResource("3_split")
+split_count = 2
