@@ -10,7 +10,7 @@ extends Control
 func _ready() -> void:
 	get_tree().paused = false
 	continue_button.visible = SaveManager.has_run_save()
-	quit_button.visible = not OS.has_feature("mobile")   # Android'de çıkış butonu gereksiz
+X
 	gems_label.text = tr("MENU_GEMS").format({"n": int(SaveManager.meta.get("gems", 0))})
 
 	play_button.pressed.connect(_on_play)

@@ -1,0 +1,72 @@
+name: Web derlemesi (deneme linki)
+
+# Her push'ta oyunu Godot ile Web'e export eder ve gh-pages dalına yayınlar.
+# Deneme linki: https://buraktozar5.github.io/Vlys/
+on:
+  push:
+    branches: [main, ccr-397786e5-75z512]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-build
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.5.1
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot önbelleği
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Godot ve web şablonlarını indir
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p ~/godot "$TPL"
+          cd ~/godot
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          wget -q $BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+          rm Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          wget -q $BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q -j Godot_v${GODOT_VERSION}-stable_export_templates.tpz 'templates/web_nothreads_*' 'templates/version.txt' -d "$TPL"
+          rm Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          ls -la "$TPL"
+
+      - name: Projeyi içe aktar
+        run: ~/godot/godot --headless --import 2>&1 | tee import.log
+
+      - name: Web'e export et
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          test -f build/web/index.wasm
+
+      - name: Script hatası kontrolü
+        run: |
+          if grep -hE "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" import.log export.log; then
+            echo "::error::GDScript / kaynak hatası bulundu (yukarıdaki satırlara bakın)"
+            exit 1
+          fi
+
+      - name: GitHub Pages'e yayınla
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+          force_orphan: true
