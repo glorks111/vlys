@@ -6,7 +6,7 @@ extends Node
 
 signal wave_finished(wave: int)
 
-const TEST_ENEMY: EnemyData = preload("res://data/enemies/runner.tres")
+const TEST_ENEMY_PATH := "res://data/enemies/runner.tres"
 
 var config: WaveConfig
 var wave: int = 0
@@ -16,6 +16,12 @@ var enemies_root: Node2D
 
 var _last_whole_second: int = -1
 var _spawn_accumulator: float = 0.0
+var _test_enemy: EnemyData
+
+
+func _ready() -> void:
+	# preload yerine load: enemy.gd <-> wave_manager.gd döngüsel bağımlılığını önler
+	_test_enemy = load(TEST_ENEMY_PATH) as EnemyData
 
 
 func start_wave(p_wave: int) -> void:
@@ -57,7 +63,7 @@ func _spawn_tick(delta: float) -> void:
 		_spawn_accumulator -= 1.0
 		if Enemy.active.size() >= config.max_alive_enemies:
 			continue
-		_spawn_enemy(TEST_ENEMY)
+		_spawn_enemy(_test_enemy)
 
 
 func _spawn_enemy(data: EnemyData) -> void:
