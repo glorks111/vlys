@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+luck = 50.0
+crit_chance = 10.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"fortune_crown"
+name_key = "ITEM_FORTUNE_CROWN"
+rarity = 3
+price = 100
+stats = SubResource("S")
+color = Color("ffcf4a")

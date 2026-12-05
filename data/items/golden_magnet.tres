@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+pickup_range = 80.0
+luck = 15.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"golden_magnet"
+name_key = "ITEM_GOLDEN_MAGNET"
+rarity = 2
+price = 50
+stats = SubResource("S")
+color = Color("ffd84a")

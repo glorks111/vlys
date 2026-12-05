@@ -110,6 +110,16 @@ func _ranged_attack() -> void:
 	var muzzle := global_position + dir * _muzzle_length()
 	var count := maxi(1, data.projectile_count)
 	var dmg := base_damage()
+	if data.style == WeaponData.Style.BEAM:
+		var end := muzzle + dir * effective_range()
+		var arena := Game.get_arena()
+		if arena:
+			end = arena.clamp_inside(end, 0.0)
+		_hit_segment(muzzle, end, 16.0, dir)
+		BeamFx.spawn(muzzle, end, data.get_tier_color())
+		_flash_timer = 0.06
+		queue_redraw()
+		return
 	for i in count:
 		var angle := _aim_angle
 		if count > 1:
@@ -201,16 +211,24 @@ func _apply_rotation(angle: float) -> void:
 # ---------------- Görünüm (yer tutucu çizim, +x yönüne bakar) ----------------
 
 func _muzzle_length() -> float:
-	match data.style:
-		WeaponData.Style.STAB: return 28.0
-		WeaponData.Style.SWING: return 48.0
-		WeaponData.Style.SMASH: return 44.0
-		WeaponData.Style.THRUST: return 66.0
-		WeaponData.Style.SHOT: return 22.0
-		WeaponData.Style.SPREAD: return 38.0
-		WeaponData.Style.AUTO: return 30.0
-		WeaponData.Style.PIERCE: return 56.0
-		WeaponData.Style.EXPLOSIVE: return 36.0
+	match String(data.family):
+		"knife": return 28.0
+		"sword": return 48.0
+		"hammer": return 44.0
+		"spear": return 66.0
+		"axe": return 40.0
+		"scythe": return 52.0
+		"whip": return 60.0
+		"pistol": return 22.0
+		"shotgun": return 38.0
+		"smg": return 30.0
+		"sniper": return 56.0
+		"rocket": return 36.0
+		"bow": return 16.0
+		"crossbow": return 30.0
+		"laser": return 34.0
+		"flamethrower": return 40.0
+		"wand": return 36.0
 	return 24.0
 
 
@@ -221,50 +239,101 @@ func _draw() -> void:
 	var metal := Color("d7dde6")
 	var dark := Color("5b6170")
 	var wood := Color("9a6532")
-	match data.style:
-		WeaponData.Style.STAB:   # bıçak
+	match String(data.family):
+		"knife":
 			_rect(Rect2(-8, -3, 12, 6), wood)
 			_poly([Vector2(4, -4.5), Vector2(28, 0), Vector2(4, 4.5)], metal)
 			_rect(Rect2(2, -5, 3, 10), tier)
-		WeaponData.Style.SWING:   # kılıç
+		"sword":
 			_rect(Rect2(-10, -3, 12, 6), wood)
 			_rect(Rect2(1, -9, 5, 18), tier)
 			_poly([Vector2(6, -4), Vector2(40, -3.5), Vector2(48, 0), Vector2(40, 3.5), Vector2(6, 4)], metal)
-		WeaponData.Style.SMASH:   # balyoz
+		"hammer":
 			_rect(Rect2(-8, -3, 40, 6), wood)
 			_rect(Rect2(28, -15, 18, 30), dark)
 			_rect(Rect2(28, -4, 18, 8), tier)
-		WeaponData.Style.THRUST:   # mızrak
+		"spear":
 			_rect(Rect2(-18, -2.5, 70, 5), wood)
 			_rect(Rect2(46, -4, 5, 8), tier)
 			_poly([Vector2(50, -7), Vector2(68, 0), Vector2(50, 7)], metal)
-		WeaponData.Style.SHOT:   # tabanca
+		"axe":
+			_rect(Rect2(-10, -3, 46, 6), wood)
+			_poly([Vector2(26, -4), Vector2(34, -18), Vector2(44, -14), Vector2(42, 0), Vector2(44, 14), Vector2(34, 18), Vector2(26, 4)], metal)
+			_rect(Rect2(24, -5, 5, 10), tier)
+		"scythe":
+			_rect(Rect2(-14, -2.5, 60, 5), wood)
+			_poly([Vector2(44, -4), Vector2(54, -6), Vector2(50, 12), Vector2(36, 28), Vector2(42, 10)], metal)
+			_rect(Rect2(40, -5, 5, 10), tier)
+		"whip":
+			_rect(Rect2(-8, -3, 14, 6), wood)
+			var pts := PackedVector2Array()
+			for i in 9:
+				var x := 6.0 + i * 6.5
+				pts.append(Vector2(x, sin(i * 0.9 + _flash_phase()) * 4.0))
+			draw_polyline(pts, OUTLINE, 6.0, true)
+			draw_polyline(pts, Color("b07a45"), 3.0, true)
+			draw_circle(pts[pts.size() - 1], 3.5, tier)
+		"pistol":
 			_rect(Rect2(-6, -1, 9, 13), wood)
 			_rect(Rect2(-6, -7, 28, 9), dark)
 			_rect(Rect2(-4, -6, 6, 4), tier)
-		WeaponData.Style.SPREAD:   # pompalı
+		"shotgun":
 			_rect(Rect2(-24, -4, 16, 10), wood)
 			_rect(Rect2(-10, -6, 48, 7), dark)
 			_rect(Rect2(4, 1, 18, 5), wood)
 			_rect(Rect2(-8, -5, 6, 5), tier)
-		WeaponData.Style.AUTO:   # SMG
+		"smg":
 			_rect(Rect2(-6, -7, 28, 11), dark)
 			_rect(Rect2(6, 3, 6, 12), dark)
 			_rect(Rect2(22, -4, 9, 4), metal)
 			_rect(Rect2(-4, -6, 6, 5), tier)
-		WeaponData.Style.PIERCE:   # keskin nişancı
+		"sniper":
 			_rect(Rect2(-26, -4, 16, 9), wood)
 			_rect(Rect2(-12, -4, 70, 6), dark)
 			_rect(Rect2(2, -12, 20, 6), Color("2f3440"))
 			_rect(Rect2(-10, -3, 6, 4), tier)
-		WeaponData.Style.EXPLOSIVE:   # roketatar
+		"rocket":
 			_rect(Rect2(-20, -9, 56, 16), Color("6f8a3c"))
 			_rect(Rect2(30, -11, 7, 20), dark)
 			_rect(Rect2(-2, 6, 7, 10), dark)
 			_rect(Rect2(-14, -8, 6, 14), tier)
-	if _flash_timer > 0.0 and not data.is_melee():
+		"bow":
+			var arc := PackedVector2Array()
+			for i in 11:
+				var a := lerpf(-1.25, 1.25, i / 10.0)
+				arc.append(Vector2(cos(a) * 16.0 - 6.0, sin(a) * 26.0))
+			draw_polyline(arc, OUTLINE, 7.0, true)
+			draw_polyline(arc, wood, 3.5, true)
+			draw_line(arc[0], arc[10], Color("f2ead8"), 1.5, true)
+			_rect(Rect2(6, -4, 6, 8), tier)
+		"crossbow":
+			_rect(Rect2(-14, -3, 44, 7), wood)
+			_poly([Vector2(18, -20), Vector2(24, -20), Vector2(24, 20), Vector2(18, 20)], dark)
+			draw_line(Vector2(19, -19), Vector2(4, 0), Color("f2ead8"), 1.5, true)
+			draw_line(Vector2(19, 19), Vector2(4, 0), Color("f2ead8"), 1.5, true)
+			_rect(Rect2(-12, -2, 6, 5), tier)
+		"laser":
+			_rect(Rect2(-10, -8, 36, 14), Color("e9eef5"))
+			_rect(Rect2(24, -4, 10, 6), dark)
+			_rect(Rect2(-4, 4, 7, 10), dark)
+			_rect(Rect2(2, -6, 14, 5), tier)
+		"flamethrower":
+			_rect(Rect2(-22, -10, 14, 20), Color("d0473d"))
+			_rect(Rect2(-8, -5, 44, 8), dark)
+			_rect(Rect2(4, 3, 6, 10), dark)
+			_rect(Rect2(-20, -4, 10, 6), tier)
+		"wand":
+			_rect(Rect2(-10, -2.5, 40, 5), Color("6b3fa0"))
+			draw_circle(Vector2(34, 0), 8.0, OUTLINE)
+			draw_circle(Vector2(34, 0), 6.0, tier.lightened(0.3))
+			draw_circle(Vector2(32, -2), 2.0, Color.WHITE)
+	if _flash_timer > 0.0 and not data.is_melee() and data.style != WeaponData.Style.FLAME:
 		var m := _muzzle_length()
 		_poly([Vector2(m, -7), Vector2(m + 18, 0), Vector2(m, 7)], Color("fff3a0"), false)
+
+
+func _flash_phase() -> float:
+	return 2.0 if _attacking else 0.0
 
 
 func _rect(r: Rect2, col: Color) -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"flamethrower_4"
+family = &"flamethrower"
+name_key = "WEAPON_FLAMETHROWER"
+tier = 4
+kind = 1
+style = 10
+base_damage = 9.0
+stat_scaling = 0.507
+cooldown = 0.094
+attack_range = 260.0
+crit_chance = 0.08
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 10.0
+projectile_speed = 520.0
+pierce = 99
+aoe_radius = 0.0
+swing_arc_degrees = 130.0
+price = 238

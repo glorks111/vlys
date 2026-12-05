@@ -5,6 +5,7 @@ extends RefCounted
 # ---------------- Sahneler ----------------
 const SCENE_MAIN_MENU := "res://src/ui/main_menu/main_menu.tscn"
 const SCENE_GAME := "res://src/game/game.tscn"
+const SCENE_CHARACTER_SELECT := "res://src/ui/character_select/character_select.tscn"
 
 # ---------------- Fizik katmanları (bit maskeleri) ----------------
 # project.godot > layer_names ile aynı sırada.
@@ -16,10 +17,10 @@ const LAYER_ENEMY_HITBOX := 16  # 5: düşman mermileri / temas hasarı
 const LAYER_PICKUP := 32        # 6: malzeme vb.
 
 # ---------------- Test ----------------
-## Karakter seçimi (Aşama 8) gelene kadar yeni run'ın başlangıç silahları
-const TEST_START_WEAPONS := [["pistol", 1], ["shotgun", 1], ["sword", 1], ["spear", 1], ["knife", 1], ["rocket", 1]]
-## Mağaza (Aşama 6) gelene kadar dalga sonunda rastgele silah ödülü
-const TEST_WAVE_REWARDS := true
+## game.tscn doğrudan çalıştırılınca (CI / F6) başlangıç silahları
+const TEST_START_WEAPONS := [["pistol", 1], ["shotgun", 1], ["sword", 1], ["laser", 1], ["wand", 1], ["flamethrower", 1]]
+## Test sürecinde tüm karakterler açık (Aşama 8'de meta ilerleme ile false yapılacak)
+const TEST_UNLOCK_ALL := true
 
 # ---------------- Kurallar ----------------
 const MAX_WEAPONS := 6

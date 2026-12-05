@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+damage_pct = 20.0
+melee_damage = 6.0
+ranged_damage = 6.0
+armor = -3.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"war_banner"
+name_key = "ITEM_WAR_BANNER"
+rarity = 3
+price = 120
+stats = SubResource("S")
+color = Color("d63a3a")

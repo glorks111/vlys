@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"crossbow_4"
+family = &"crossbow"
+name_key = "WEAPON_CROSSBOW"
+tier = 4
+kind = 1
+style = 7
+base_damage = 79.2
+stat_scaling = 1.885
+cooldown = 1.092
+attack_range = 630.0
+crit_chance = 0.26
+crit_multiplier = 2.0
+knockback = 25.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 2000.0
+pierce = 5
+aoe_radius = 0.0
+swing_arc_degrees = 130.0
+price = 224

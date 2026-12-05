@@ -13,6 +13,6 @@
 script = ExtResource("1_st")
 enemies = Array[ExtResource("2_ed")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4")])
 elite = ExtResource("elite")
-elite_waves = PackedInt32Array(7, 14, 18)
+elite_waves = PackedInt32Array(7, 14, 18, 24, 27)
 elite_min_wave = 5
 phase_in_waves = 3

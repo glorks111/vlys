@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+ranged_damage = 1.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"engineer"
+name_key = "CHAR_ENGINEER"
+desc_key = "CHAR_ENGINEER_DESC"
+color = Color("e0892b")
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+range_multiplier = 1.0
+melee_damage_multiplier = 1.0
+ranged_damage_multiplier = 1.0
+can_use_melee = true
+can_use_ranged = true
+ability = 1
+ability_interval = 10.0
+starting_weapon_options = PackedStringArray("pistol", "laser", "smg")
+hair_color = Color("8b5a2b")
+jacket_color = Color("e0892b")
+shirt_color = Color("f1e3c4")
+pants_color = Color("3e5a7a")
+skin_color = Color("f2c18f")
+accessory = 4
+accessory_color = Color("ffa53d")
+unlocked_by_default = false
+unlock_type = 1
+unlock_value = 20

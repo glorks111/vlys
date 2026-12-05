@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/bow_2.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"bow_1"
+family = &"bow"
+name_key = "WEAPON_BOW"
+tier = 1
+kind = 1
+style = 7
+base_damage = 14
+stat_scaling = 1.0
+cooldown = 1.0
+attack_range = 560.0
+crit_chance = 0.1
+crit_multiplier = 2.0
+knockback = 15.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1600.0
+pierce = 1
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 24
+next_tier = ExtResource("2_next")

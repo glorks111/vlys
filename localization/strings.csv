@@ -48,8 +48,6 @@ WEAPON_SMG,SMG,SMG
 WEAPON_SNIPER,Sniper Rifle,Keskin Nişancı Tüfeği
 WEAPON_ROCKET,Rocket Launcher,Roketatar
 ENEMY_RUNNER,Bat,Yarasa
-TEST_REWARD_ADDED,Test reward: {w} I,Test ödülü: {w} I
-TEST_REWARD_MERGED,Test reward: {w} merged → {t},Test ödülü: {w} birleşti → {t}
 ENEMY_SPLITTER,Slime,Balçık
 ENEMY_SPLITLING,Slimelet,Balçıkçık
 ENEMY_SHOOTER,Spider,Örümcek
@@ -64,3 +62,94 @@ HUD_MATERIALS,Materials: {n},Malzeme: {n}
 HUD_DODGE,Dodged!,Kaçtın!
 PAUSE_STATS,Stats,Statlar
 ROTATE_DEVICE,Please turn your phone sideways,Lütfen telefonu yan çevirin
+BTN_BACK,Back,Geri
+BTN_NEXT,Next,İleri
+SELECT_CHARACTER,Choose your hero,Karakterini seç
+SELECT_WEAPON,Choose a starting weapon,Başlangıç silahını seç
+LOCKED,Locked,Kilitli
+UNLOCK_BEST_WAVE,Reach wave {n},{n}. dalgaya ulaş
+UNLOCK_KILLS,Defeat {n} enemies in total,Toplam {n} düşman yen
+UNLOCK_WINS,Win a run,Bir run kazan
+WAVE_REWARD_TITLE,Wave {n} reward,{n}. dalga ödülü
+WAVE_REWARD_SUBTITLE,Pick a free upgrade,Ücretsiz bir özellik seç
+SHOP_TITLE,Shop,Mağaza
+SHOP_REROLL,Reroll ({c}),Yenile ({c})
+SHOP_GO,Start wave {n},{n}. dalgayı başlat
+SHOP_EMPTY,Sold out!,Hepsi satıldı!
+SHOP_WEAPON,Weapon,Silah
+SHOP_ITEM,Item,Eşya
+SHOP_TIER,Tier,Seviye
+SHOP_NO_SLOT,No free slot,Boş yer yok
+SHOP_OWNED,Owned: {n},Sende: {n}
+SHOP_BUY,Buy {c},Al {c}
+SHOP_LOCK,Lock,Kilitle
+SHOP_LOCKED,Locked,Kilitli
+SHOP_YOUR_WEAPONS,Your weapons {n}/{m},Silahların {n}/{m}
+SHOP_SELL,Sell +{c},Sat +{c}
+SHOP_MERGE,Merge,Birleştir
+SHOP_HINT,Tap a weapon to sell it or merge two identical ones.,Satmak ya da iki aynısını birleştirmek için bir silaha dokun.
+SHOP_ITEMS,Items: {list},Eşyalar: {list}
+SHOP_DAMAGE,Damage,Hasar
+SHOP_COOLDOWN,Cooldown,Bekleme
+SHOP_SECONDS,s,sn
+SHOP_RANGE,Range,Menzil
+SHOP_PIERCE,Pierces {n},{n} düşmanı deler
+SHOP_AOE,Area damage,Alan hasarı
+WEAPON_AXE,Axe,Balta
+WEAPON_SCYTHE,Scythe,Tırpan
+WEAPON_WHIP,Whip,Kırbaç
+WEAPON_BOW,Bow,Yay
+WEAPON_CROSSBOW,Crossbow,Arbalet
+WEAPON_LASER,Laser,Lazer
+WEAPON_FLAMETHROWER,Flamethrower,Alev Makinesi
+WEAPON_WAND,Magic Wand,Sihirli Asa
+ITEM_BANDAGE,Bandage,Sargı Bezi
+ITEM_ENERGY_DRINK,Energy Drink,Enerji İçeceği
+ITEM_WHETSTONE,Whetstone,Bileği Taşı
+ITEM_GUNPOWDER,Gunpowder,Barut
+ITEM_RUNNING_SHOES,Running Shoes,Koşu Ayakkabısı
+ITEM_MAGNET,Magnet,Mıknatıs
+ITEM_CLOVER,Clover,Yonca
+ITEM_HERBAL_TEA,Herbal Tea,Bitki Çayı
+ITEM_LEATHER_VEST,Leather Vest,Deri Yelek
+ITEM_BINOCULARS,Binoculars,Dürbün
+ITEM_PROTEIN_BAR,Protein Bar,Protein Bar
+ITEM_SHARP_GLASSES,Sharp Glasses,Keskin Gözlük
+ITEM_SPIKED_GLOVES,Spiked Gloves,Dikenli Eldiven
+ITEM_SCOPE,Scope,Dürbünlü Nişangah
+ITEM_FANG_NECKLACE,Fang Necklace,Diş Kolye
+ITEM_FEATHER,Feather,Tüy
+ITEM_CHAINMAIL,Chainmail,Zincir Zırh
+ITEM_COFFEE,Coffee,Kahve
+ITEM_LUCKY_COIN,Lucky Coin,Şanslı Para
+ITEM_BATTLE_DRUM,Battle Drum,Savaş Davulu
+ITEM_BERSERKER_MASK,Berserker Mask,Öfke Maskesi
+ITEM_TITAN_BELT,Titan Belt,Titan Kemeri
+ITEM_VAMPIRE_CAPE,Vampire Cape,Vampir Pelerini
+ITEM_EAGLE_EYE,Eagle Eye,Kartal Gözü
+ITEM_WIND_BOOTS,Wind Boots,Rüzgâr Botları
+ITEM_GOLDEN_MAGNET,Golden Magnet,Altın Mıknatıs
+ITEM_DRAGON_HEART,Dragon Heart,Ejder Kalbi
+ITEM_PHOENIX_FEATHER,Phoenix Feather,Anka Tüyü
+ITEM_WAR_BANNER,War Banner,Savaş Sancağı
+ITEM_FORTUNE_CROWN,Fortune Crown,Talih Tacı
+CHAR_EXPLORER,Explorer,Kaşif
+CHAR_EXPLORER_DESC,"Balanced. No weaknesses.","Dengeli. Zayıf yanı yok."
+CHAR_SOLDIER,Soldier,Asker
+CHAR_SOLDIER_DESC,"Ranged dmg x1.25. Can't use melee.","Menzilli hasar x1,25. Yakın dövüş silahı kullanamaz."
+CHAR_BARBARIAN,Barbarian,Barbar
+CHAR_BARBARIAN_DESC,"Melee dmg x1.3, range x0.5.","Yakın hasar x1,3, menzil x0,5."
+CHAR_LUCKY,Lucky,Şanslı
+CHAR_LUCKY_DESC,"Luck +30, max HP x0.75.","Şans +30, maks can x0,75."
+CHAR_SPEEDSTER,Speedster,Hızlı
+CHAR_SPEEDSTER_DESC,"Speed +25%, attack speed +10%, max HP x0.8.","Hız +%25, saldırı hızı +%10, maks can x0,8."
+CHAR_KNIGHT,Knight,Şövalye
+CHAR_KNIGHT_DESC,"Armor +5, max HP x1.4, speed -15%, dodge -10%.","Zırh +5, maks can x1,4, hız -%15, kaçınma -%10."
+CHAR_VAMPIRE,Vampire,Vampir
+CHAR_VAMPIRE_DESC,"Life steal +12%, max HP x0.9.","Can çalma +%12, maks can x0,9."
+CHAR_ENGINEER,Engineer,Mühendis
+CHAR_ENGINEER_DESC,"Builds a turret every 10s (max 3).","10 sn'de bir taret kurar (en fazla 3)."
+CHAR_MAGE,Mage,Büyücü
+CHAR_MAGE_DESC,"Damage +10%, range +40, armor -2.","Hasar +%10, menzil +40, zırh -2."
+CHAR_HERO,Hero,Kahraman
+CHAR_HERO_DESC,"A little bit of everything.","Her şeyden biraz."

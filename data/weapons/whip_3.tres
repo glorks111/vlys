@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/whip_4.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"whip_3"
+family = &"whip"
+name_key = "WEAPON_WHIP"
+tier = 3
+kind = 0
+style = 3
+base_damage = 16.8
+stat_scaling = 1.04
+cooldown = 0.595
+attack_range = 310.0
+crit_chance = 0.1
+crit_multiplier = 2.0
+knockback = 10.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 120.0
+price = 91
+next_tier = ExtResource("2_next")

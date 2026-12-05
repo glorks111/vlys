@@ -9,7 +9,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 - [x] 3. Silah sistemi
 - [x] 4. Düşmanlar ve dalga yöneticisi
 - [x] 5. Malzeme, XP ve level-up ekranı
-- [ ] 6. Mağaza sistemi
+- [x] 6. Mağaza sistemi (+17 silah ailesi, 30 eşya, 10 karakter, 30 dalga, dalga ödülü)
 - [ ] 7. Boss'lar
 - [ ] 8. Menüler, kayıt ve meta ilerleme
 - [ ] 9. Reklam ve satın alma entegrasyonu
@@ -76,7 +76,8 @@ Game (Node2D, game.gd)            run akışı: WAVE → INTERMISSION → (LEVEL
 ├─ WaveManager
 └─ UI (CanvasLayer)
    ├─ HUD
-   ├─ IntermissionPanel           (Aşama 5-6'da level-up + mağaza ekranları)
+   ├─ IntermissionPanel           (oyun sonu mesajı)
+   ├─ LevelUpScreen / ShopScreen  (dalga arası: stat seçimleri -> mağaza)
    └─ PauseMenu                   process_mode = Always
 ```
 
@@ -124,3 +125,18 @@ Hasar = (taban + Yakın/Menzilli Hasar × stat_scaling) × (1 + Hasar%) × karak
 ## Çalıştırma
 Godot 4.5+ ile `project.godot` dosyasını açın, F5'e basın. İlk açılışta Godot `strings.csv` dosyasını içe aktarıp
 `.translation` dosyalarını üretir (bunu yapana kadar yazılar anahtar olarak görünür).
+
+
+## Aşama 6 özeti
+- **Dalga sonu akışı:** seviye atlamaları + her dalga 1 ücretsiz "Dalga Ödülü" stat seçimi -> Mağaza -> sonraki dalga.
+- **Mağaza** (`src/ui/shop/shop_screen.gd`, kurallar `src/shop/shop_logic.gd`, ayarlar `data/shop/shop_config.tres`):
+  4 teklif (en az 2 silah), satın al, kilitle (sonraki dalgaya taşınır), artan ücretli yenileme,
+  silah sat (%40), aynı iki silahı birleştir; yer yoksa aynı silah alınınca otomatik birleşir. Fiyatlar dalga başına %8 artar.
+  Teklif tier/nadirliği dalga ve Şans ile yükselir.
+- **Silahlar:** 17 aile × 4 tier (`data/weapons/`). Yakın: bıçak, kılıç, balyoz, mızrak, balta, tırpan, kırbaç.
+  Menzilli: tabanca, pompalı, SMG, keskin nişancı, roketatar, yay, arbalet, lazer (ışın), alev makinesi, sihirli asa (güdümlü).
+- **Eşyalar:** 30 pasif eşya (`data/items/`, artı/eksi statlar, 4 nadirlik).
+- **Karakterler:** 10 karakter (`data/characters/`): Kaşif, Asker, Barbar, Şanslı, Hızlı, Şövalye, Vampir, Mühendis (taret), Büyücü, Kahraman.
+  Kilitler meta istatistiklere bağlı; test sürecinde `GameConst.TEST_UNLOCK_ALL = true`.
+- **Zorluk:** 30 dalga (`data/difficulty/wave_config.tres`): can, hasar, düşman bütçesi ve artık **hız** da her dalga artar.
+- Test argümanları: `--auto` (seçim + mağaza otomatik), `--auto-stats`, `--character=<id>`, `--test-wave=N`, `--god`.

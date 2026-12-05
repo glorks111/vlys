@@ -147,7 +147,8 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 	if enemies_root == null or data == null or data.scene == null:
 		return null
 	var e := Pools.spawn(data.scene, enemies_root) as Enemy
-	e.setup(data, config.hp_multiplier(wave, RunState.difficulty), config.damage_multiplier(wave, RunState.difficulty))
+	e.setup(data, config.hp_multiplier(wave, RunState.difficulty), config.damage_multiplier(wave, RunState.difficulty),
+			config.speed_multiplier(wave))
 	var arena := Game.get_arena()
 	e.global_position = arena.clamp_inside(pos, data.radius) if arena else pos
 	return e

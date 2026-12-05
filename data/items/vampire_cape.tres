@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+life_steal = 6.0
+max_hp = -5.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"vampire_cape"
+name_key = "ITEM_VAMPIRE_CAPE"
+rarity = 2
+price = 60
+stats = SubResource("S")
+color = Color("5a1f3a")

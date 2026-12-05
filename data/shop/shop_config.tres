@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ShopConfig" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/shop_config.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+slot_count = 4
+weapon_chance = 0.45
+min_weapon_offers = 2
+price_growth_per_wave = 0.08
+sell_ratio = 0.4

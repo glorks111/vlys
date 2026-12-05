@@ -42,11 +42,11 @@ var _strafe_sign: float = 1.0
 @onready var shape: CollisionShape2D = $CollisionShape2D
 
 
-func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float) -> void:
+func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, speed_multiplier: float = 1.0) -> void:
 	data = p_data
 	max_hp = maxf(1.0, data.max_hp * hp_multiplier)
 	hp = max_hp
-	speed = data.speed * randf_range(0.92, 1.08)
+	speed = data.speed * speed_multiplier * randf_range(0.92, 1.08)
 	_damage_mult = damage_multiplier
 	contact_damage = data.contact_damage * damage_multiplier
 	radius = data.radius

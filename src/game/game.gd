@@ -2,7 +2,7 @@ class_name Game
 extends Node2D
 ## Oyun sahnesinin yöneticisi: run akışını (durum makinesini) yürütür.
 ##
-##   WAVE ──(süre bitti)──> INTERMISSION: [Level-up ekranları] ──> [Mağaza (Aşama 6)] ──> WAVE ...
+##   WAVE ──(süre bitti)──> INTERMISSION: [Level-up + dalga ödülü seçimleri] ──> [Mağaza] ──> WAVE ...
 ##     │
 ##     └──(can 0)──> GAME_OVER          son dalga geçildi ──> VICTORY
 
@@ -26,8 +26,10 @@ var state: State = State.WAVE
 @onready var pause_menu: PauseMenu = $UI/PauseMenu
 @onready var intermission: IntermissionPanel = $UI/IntermissionPanel
 @onready var level_up_screen: LevelUpScreen = $UI/LevelUpScreen
+@onready var shop: ShopScreen = $UI/ShopScreen
 
-var _auto_test: bool = false   ## --auto: level-up ve ara ekranları kendiliğinden geç (CI)
+var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
+var _auto_stats: bool = false  ## --auto-stats: yalnızca stat seçimlerini otomatik yap (mağaza görüntüsü için)
 
 
 static func get_player() -> Player:
@@ -50,12 +52,18 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
 	if not RunState.is_active:
-		RunState.start_new_run(&"soldier", 0)
+		RunState.start_new_run(StringName(_test_character()), 0)
 		_apply_test_args()
 	if RunState.weapons.is_empty():
+		var allowed := WeaponDB.families_for(RunState.get_character())
 		for w in GameConst.TEST_START_WEAPONS:
-			RunState.weapons.append({"family": w[0], "tier": w[1]})
-		player.rebuild_weapons()
+			if w[0] in allowed:
+				RunState.weapons.append({"family": w[0], "tier": w[1]})
+		if RunState.weapons.is_empty():
+			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
+	player.apply_character()
+	player.refresh_stats()
+	player.rebuild_weapons()
 
 	player.global_position = arena.get_center()
 	player.reset_physics_interpolation()
@@ -71,11 +79,12 @@ func _ready() -> void:
 	intermission.continue_pressed.connect(_on_intermission_continue)
 
 	_emit_initial_hud_state()
-	if RunState.pending_level_ups > 0:
-		# Kayıttan devam: önce bekleyen seviye seçimleri
+	if RunState.resumed:
+		# Kayıttan devam: kayıt dalga arasında alınır -> bekleyen seçimler + mağaza
+		RunState.resumed = false
 		state = State.INTERMISSION
 		player.set_controls_enabled(false)
-		_run_intermission("")
+		_run_intermission()
 	else:
 		_start_wave()
 
@@ -120,44 +129,46 @@ func _on_wave_finished(finished_wave: int) -> void:
 		return
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
-	RunState.complete_wave()
+	RunState.complete_wave()   # +1 dalga ödülü (ücretsiz stat seçimi)
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
-	_run_intermission(tr("WAVE_COMPLETE").format({"n": finished_wave}))
+	_run_intermission()
 
 
-## Dalga arası: önce bekleyen level-up seçimleri, sonra (şimdilik) bilgi paneli.
-func _run_intermission(title: String) -> void:
-	if RunState.pending_level_ups > 0:
-		if _auto_test:
+## Dalga arası: önce bekleyen level-up + dalga ödülü seçimleri, sonra mağaza.
+func _run_intermission() -> void:
+	if RunState.pending_level_ups > 0 or RunState.pending_wave_rewards > 0:
+		if _auto_test or _auto_stats:
 			_auto_pick_level_ups()
 		else:
 			level_up_screen.open()
 			await level_up_screen.finished
 		RunState.save_to_disk()
-	var message := title
-	if GameConst.TEST_WAVE_REWARDS:
-		message += ("\n" if message != "" else "") + _give_test_reward()
 	if _auto_test:
+		RunState.shop_offers = ShopLogic.auto_shop(ShopLogic.refill(RunState.shop_offers))
+		RunState.shop_wave = RunState.wave
 		_start_wave()
 		return
-	intermission.show_message(message, tr("WAVE_NEXT"))
+	shop.open()
+	await shop.closed
+	if state == State.INTERMISSION:
+		_start_wave()
 
 
 func _auto_pick_level_ups() -> void:
 	var table := load(LevelUpScreen.TABLE_PATH) as UpgradeTable
-	while RunState.pending_level_ups > 0:
+	var picks := RunState.pending_level_ups + RunState.pending_wave_rewards
+	while RunState.pending_level_ups + RunState.pending_wave_rewards > 0:
 		var opt: Dictionary = table.roll_options(1, RunState.wave, player.stats.luck, RunState.rng)[0]
 		RunState.apply_upgrade(opt["stat"], opt["amount"])
-		RunState.pending_level_ups -= 1
-	print("[Vlys] Test: level-up'lar otomatik seçildi | statlar: %s" % str(RunState.stat_bonuses))
+		if RunState.pending_level_ups > 0:
+			RunState.pending_level_ups -= 1
+		else:
+			RunState.pending_wave_rewards -= 1
+	print("[Vlys] Test: level-up'lar otomatik seçildi (%d) | statlar: %s" % [picks, str(RunState.stat_bonuses)])
 
 
 func _on_intermission_continue() -> void:
 	match state:
-		State.INTERMISSION:
-			# TODO Aşama 5: bekleyen level-up varsa seçim ekranı
-			# TODO Aşama 6: mağaza
-			_start_wave()
 		State.GAME_OVER, State.VICTORY:
 			SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)
 
@@ -174,13 +185,14 @@ func _end_run(victory: bool) -> void:
 	state = State.VICTORY if victory else State.GAME_OVER
 	wave_manager.stop()
 	player.set_controls_enabled(false)
-	RunState.end_run()
+	RunState.end_run(victory)
 	Events.run_ended.emit(victory)
 	intermission.show_message(tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT"), tr("BTN_OK"))
 
 
 ## Test / CI için: godot res://src/game/game.tscn -- --test-wave=7
 func _apply_test_args() -> void:
+	print("[Vlys] Test: karakter %s" % RunState.character_id)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--test-wave="):
 			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
@@ -188,12 +200,23 @@ func _apply_test_args() -> void:
 		elif arg == "--auto":
 			_auto_test = true
 			player.auto_move = true
+		elif arg == "--auto-stats":
+			_auto_stats = true
 		elif arg == "--god":
 			player.god_mode = true
 			print("[Vlys] Test: ölümsüzlük açık")
 
 
+## --character=<id> (yoksa kaşif)
+func _test_character() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--character="):
+			return arg.get_slice("=", 1)
+	return CharacterDB.DEFAULT_ID
+
+
 func _clear_battlefield() -> void:
+	player.clear_turrets()
 	wave_manager.clear_pending()
 	MaterialPickup.clear_all()
 	for e in Enemy.active.duplicate():
@@ -201,28 +224,6 @@ func _clear_battlefield() -> void:
 	for p in projectiles_root.get_children():
 		if p is CanvasItem and (p as CanvasItem).visible:
 			Pools.despawn(p)
-
-
-## GEÇİCİ (Aşama 6'da mağaza gelince kalkacak): rastgele silah verir.
-## Aynısı varsa birleştirir, yer yoksa en düşük tier'lı silahın yerine koyar.
-func _give_test_reward() -> String:
-	var family: String = WeaponDB.FAMILIES.pick_random()
-	var weapon_name := tr("WEAPON_" + family.to_upper())
-	RunState.weapons.append({"family": family, "tier": 1})
-	var idx := RunState.weapons.size() - 1
-	var partner := RunState.find_merge_partner(idx)
-	if partner != -1:
-		RunState.merge_weapons(partner, idx)   # weapons_changed sinyalini yayar
-		var tier := int(RunState.weapons[partner]["tier"])
-		return tr("TEST_REWARD_MERGED").format({"w": weapon_name, "t": GameConst.TIER_NUMERALS[tier - 1]})
-	if RunState.weapons.size() > GameConst.MAX_WEAPONS:
-		var lowest := 0
-		for i in idx:
-			if int(RunState.weapons[i]["tier"]) < int(RunState.weapons[lowest]["tier"]):
-				lowest = i
-		RunState.weapons.remove_at(lowest)
-	Events.weapons_changed.emit()
-	return tr("TEST_REWARD_ADDED").format({"w": weapon_name})
 
 
 ## Telefon dik çevrilince vb. dışarıdan duraklatma

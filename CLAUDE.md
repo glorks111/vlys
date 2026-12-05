@@ -13,3 +13,12 @@
 - Kullanıcı Türkçe konuşuyor; yanıtlar Türkçe.
 - Aşama aşama ilerlenir; her aşamanın sonunda kullanıcının onayı beklenir.
 - Geliştirme dalı: `ccr-397786e5-75z512`.
+
+## Kullanıcının kalıcı istekleri (UNUTMA)
+- Karakter: sarı saçlı, şapkasız, çantasız kaşif. Ekran boyutuna göre büyüklük (dik ekranda devleşmemeli).
+- Düşmanlar basit şekil değil yaratık olmalı (yarasa, örümcek, balçık, böcek, mantar, akrep...).
+- Joystick ekranın her yerinde, dokunulan yerde belirir.
+- Silah sayısı fazla olmalı (şu an 17 aile × 4 tier), dalga sayısı fazla (30), karakter sayısı fazla (10).
+- Her dalga sonunda seçenek: özellik (stat) seçimi + silah/eşya seçimi (mağaza). Run başında silah seçimi.
+- Her dalgada oyun bir tık daha zorlaşmalı (can, hasar, hız, yoğunluk artışı — wave_config.tres).
+- Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

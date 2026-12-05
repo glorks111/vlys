@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"wand_4"
+family = &"wand"
+name_key = "WEAPON_WAND"
+tier = 4
+kind = 1
+style = 11
+base_damage = 32.4
+stat_scaling = 1.305
+cooldown = 0.702
+attack_range = 530.0
+crit_chance = 0.11
+crit_multiplier = 2.0
+knockback = 10.0
+projectile_count = 3
+spread_degrees = 14.0
+inaccuracy_degrees = 0.0
+projectile_speed = 650.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 130.0
+price = 196

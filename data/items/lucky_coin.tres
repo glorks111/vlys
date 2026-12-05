@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+luck = 20.0
+damage_pct = -3.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"lucky_coin"
+name_key = "ITEM_LUCKY_COIN"
+rarity = 1
+price = 26
+stats = SubResource("S")
+color = Color("f0c95a")

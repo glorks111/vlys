@@ -22,9 +22,27 @@ extends EntityVisual
 @export var belt_color: Color = Color("3b2416")
 @export var buckle_color: Color = Color("f0c95a")
 @export var outline_color: Color = Color("2b1d2e")
+@export var accessory: CharacterData.Accessory = CharacterData.Accessory.NONE:
+	set(v): accessory = v; queue_redraw()
+@export var accessory_color: Color = Color("e04848")
 
 var _walk_phase: float = 0.0
 var _motion: float = 0.0
+
+
+## Karakter verisinden renkleri ve aksesuarı alır
+func apply_character(c: CharacterData) -> void:
+	if c == null:
+		return
+	skin_color = c.skin_color
+	hair_color = c.hair_color
+	hair_shade = c.hair_color.darkened(0.15)
+	jacket_color = c.jacket_color
+	shirt_color = c.shirt_color
+	pants_color = c.pants_color
+	accessory_color = c.accessory_color
+	accessory = c.accessory
+	queue_redraw()
 
 
 func set_motion(velocity_ratio: Vector2) -> void:
@@ -103,7 +121,40 @@ func _draw() -> void:
 	draw_colored_polygon(mouth, _c(Color("7a2f3a")))
 	draw_circle(Vector2(9.0, -7.9), 1.1, _c(Color("ff8a9a")))
 
+	_draw_accessory()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_accessory() -> void:
+	var col := accessory_color
+	match accessory:
+		CharacterData.Accessory.HEADBAND:
+			_shape(PackedVector2Array([Vector2(-15, -27), Vector2(16, -25), Vector2(16, -20), Vector2(-15, -22)]), col)
+			_shape(PackedVector2Array([Vector2(-14, -25), Vector2(-24, -27), Vector2(-22, -20), Vector2(-14, -22)]), col)
+		CharacterData.Accessory.BEARD:
+			_shape(PackedVector2Array([Vector2(-2, -12), Vector2(3, -6), Vector2(9, -4), Vector2(15, -7),
+					Vector2(17, -13), Vector2(15, -2), Vector2(9, 3), Vector2(2, 1), Vector2(-3, -5)]), col)
+			draw_colored_polygon(PackedVector2Array([Vector2(6.5, -9.5), Vector2(11.5, -9.5), Vector2(9, -7.5)]), _c(Color("7a2f3a")))
+		CharacterData.Accessory.GLASSES:
+			for ex in [5.0, 12.5]:
+				draw_arc(Vector2(ex, -14.5), 4.6, 0.0, TAU, 18, outline_color, 1.8, true)
+			draw_line(Vector2(9.6, -14.8), Vector2(7.9, -14.8), outline_color, 1.6)
+			draw_line(Vector2(0.4, -15), Vector2(-8, -17), outline_color, 1.6)
+		CharacterData.Accessory.GOGGLES:
+			_shape(PackedVector2Array([Vector2(-15, -28), Vector2(16, -27), Vector2(16, -23), Vector2(-15, -24)]), Color("3b2416"))
+			for ex in [4.0, 12.0]:
+				_circle(Vector2(ex, -27), 4.6, col)
+				draw_circle(Vector2(ex - 1.2, -28.2), 1.4, Color(1, 1, 1, 0.8))
+		CharacterData.Accessory.HELMET:
+			var dome := PackedVector2Array()
+			for i in 15:
+				var a := PI + PI * i / 14.0
+				dome.append(Vector2(1, -21) + Vector2(cos(a) * 18.5, sin(a) * 19.0))
+			dome.append(Vector2(19.5, -18))
+			dome.append(Vector2(-17.5, -18))
+			_shape(dome, col)
+			_shape(PackedVector2Array([Vector2(-2, -40), Vector2(3, -40), Vector2(3, -19), Vector2(-2, -19)]), col.darkened(0.15))
+			_shape(PackedVector2Array([Vector2(-1, -40), Vector2(5, -48), Vector2(9, -44), Vector2(3, -38)]), Color("e04848"))
 
 
 # ---------------- Çizim yardımcıları ----------------

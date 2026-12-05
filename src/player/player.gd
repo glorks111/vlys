@@ -33,6 +33,9 @@ var auto_move: bool = false  ## yalnızca test (--auto): daire çizerek dolaşı
 var _auto_t: float = 0.0
 var joystick: VirtualJoystick
 
+var character: CharacterData
+var turrets: Array[Turret] = []
+var _ability_timer: float = 0.0
 var _invuln_timer: float = 0.0
 var _regen_timer: float = 0.0
 
@@ -42,6 +45,7 @@ var _regen_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"player")
+	apply_character()
 	refresh_stats()
 	Events.weapons_changed.connect(rebuild_weapons)
 	Events.stats_changed.connect(refresh_stats)
@@ -53,12 +57,26 @@ func rebuild_weapons() -> void:
 	weapon_ring.rebuild(RunState.weapons, self)
 
 
-## Statları yeniden hesaplar: level-up kazanımları (+ Aşama 6'da eşyalar, Aşama 8'de karakter).
+## Seçili karakterin kurallarını ve görünümünü uygular.
+func apply_character() -> void:
+	character = RunState.get_character()
+	range_multiplier = character.range_multiplier
+	melee_multiplier = character.melee_damage_multiplier
+	ranged_multiplier = character.ranged_damage_multiplier
+	if visual is AdventurerVisual:
+		(visual as AdventurerVisual).apply_character(character)
+
+
+## Statları yeniden hesaplar: karakter + level-up kazanımları + eşyalar.
 ## Her seviye ayrıca +1 Maks Can verir.
 func refresh_stats() -> void:
 	stats = StatBlock.from_dict(RunState.stat_bonuses)
+	if character:
+		stats.add_block(character.stat_modifiers)
+	stats.add_block(RunState.item_stats())
 	var old_max := max_hp
-	max_hp = maxf(1.0, base_max_hp + stats.max_hp + RunState.level)
+	var hp_mult := character.max_hp_multiplier if character else 1.0
+	max_hp = maxf(1.0, roundf((base_max_hp + stats.max_hp + RunState.level) * hp_mult))
 	if max_hp > old_max:
 		hp += max_hp - old_max   # maks can artınca mevcut can da artar
 	hp = minf(hp, max_hp)
@@ -78,6 +96,7 @@ static func armor_multiplier(armor: float) -> float:
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
 	_tick_regen(delta)
+	_tick_ability(delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
 	var target_velocity := dir * max_speed
@@ -129,6 +148,37 @@ func _tick_regen(delta: float) -> void:
 	if _regen_timer >= interval:
 		_regen_timer -= interval
 		heal(1.0)
+
+
+## Mühendis: belirli aralıklarla taret kurar
+func _tick_ability(delta: float) -> void:
+	if character == null or character.ability != CharacterData.Ability.TURRET_BUILDER or not controls_enabled or is_dead:
+		return
+	_ability_timer += delta
+	if _ability_timer < character.ability_interval:
+		return
+	_ability_timer = 0.0
+	for i in range(turrets.size() - 1, -1, -1):
+		if not is_instance_valid(turrets[i]):
+			turrets.remove_at(i)
+	if turrets.size() >= Turret.MAX_COUNT:
+		var oldest: Turret = turrets.pop_front()
+		oldest.queue_free()
+	var t := Turret.new()
+	t.player = self
+	get_parent().add_child(t)
+	t.global_position = Game.get_arena().clamp_inside(global_position + Vector2(randf_range(-40, 40), 30), 30.0)
+	t.reset_physics_interpolation()
+	turrets.append(t)
+	print("[Vlys] Taret kuruldu (%d)" % turrets.size())
+
+
+func clear_turrets() -> void:
+	for t in turrets:
+		if is_instance_valid(t):
+			t.queue_free()
+	turrets.clear()
+	_ability_timer = character.ability_interval * 0.6 if character else 0.0
 
 
 ## Dalga başında çağrılır: canı tazeler (ya da kayıttan gelen canı uygular).

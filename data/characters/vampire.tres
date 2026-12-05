@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+life_steal = 12.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"vampire"
+name_key = "CHAR_VAMPIRE"
+desc_key = "CHAR_VAMPIRE_DESC"
+color = Color("5a1f3a")
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 0.9
+range_multiplier = 1.0
+melee_damage_multiplier = 1.0
+ranged_damage_multiplier = 1.0
+can_use_melee = true
+can_use_ranged = true
+ability = 0
+ability_interval = 10.0
+starting_weapon_options = PackedStringArray("scythe", "knife", "crossbow")
+hair_color = Color("2a2233")
+jacket_color = Color("5a1f3a")
+shirt_color = Color("e8e0e8")
+pants_color = Color("2a2233")
+skin_color = Color("f0e6f5")
+accessory = 0
+accessory_color = Color("e04848")
+unlocked_by_default = false
+unlock_type = 1
+unlock_value = 15

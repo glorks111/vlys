@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+move_speed_pct = 5.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"running_shoes"
+name_key = "ITEM_RUNNING_SHOES"
+rarity = 0
+price = 12
+stats = SubResource("S")
+color = Color("ff7a4a")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"laser_4"
+family = &"laser"
+name_key = "WEAPON_LASER"
+tier = 4
+kind = 1
+style = 9
+base_damage = 43.2
+stat_scaling = 1.45
+cooldown = 0.858
+attack_range = 550.0
+crit_chance = 0.11
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 99
+aoe_radius = 0.0
+swing_arc_degrees = 130.0
+price = 280

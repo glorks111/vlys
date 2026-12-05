@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+
+
+[resource]
+script = ExtResource("1_cd")
+id = &"soldier"
+name_key = "CHAR_SOLDIER"
+desc_key = "CHAR_SOLDIER_DESC"
+color = Color("5d6b35")
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+range_multiplier = 1.0
+melee_damage_multiplier = 1.0
+ranged_damage_multiplier = 1.25
+can_use_melee = false
+can_use_ranged = true
+ability = 0
+ability_interval = 10.0
+starting_weapon_options = PackedStringArray("pistol", "smg", "shotgun", "sniper")
+hair_color = Color("6b4a2b")
+jacket_color = Color("5d6b35")
+shirt_color = Color("a7b07a")
+pants_color = Color("4f5a30")
+skin_color = Color("f0c9a0")
+accessory = 1
+accessory_color = Color("3d4a24")
+unlocked_by_default = true
+unlock_type = 0
+unlock_value = 0

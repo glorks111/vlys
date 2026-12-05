@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/axe_4.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"axe_3"
+family = &"axe"
+name_key = "WEAPON_AXE"
+tier = 3
+kind = 0
+style = 1
+base_damage = 38.4
+stat_scaling = 1.56
+cooldown = 1.02
+attack_range = 190.0
+crit_chance = 0.09
+crit_multiplier = 2.0
+knockback = 80.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 150.0
+price = 99
+next_tier = ExtResource("2_next")

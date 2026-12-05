@@ -2,7 +2,10 @@ class_name WeaponDB
 extends RefCounted
 ## Silah verisi kataloğu. Dosyalar: res://data/weapons/<aile>_<tier>.tres
 
-const FAMILIES := ["knife", "sword", "hammer", "spear", "pistol", "shotgun", "smg", "sniper", "rocket"]
+const MELEE_FAMILIES := ["knife", "sword", "hammer", "spear", "axe", "scythe", "whip"]
+const RANGED_FAMILIES := ["pistol", "shotgun", "smg", "sniper", "rocket", "bow", "crossbow", "laser", "flamethrower", "wand"]
+const FAMILIES := ["knife", "sword", "hammer", "spear", "axe", "scythe", "whip",
+	"pistol", "shotgun", "smg", "sniper", "rocket", "bow", "crossbow", "laser", "flamethrower", "wand"]
 const PATH_FORMAT := "res://data/weapons/%s_%d.tres"
 
 static var _cache: Dictionary = {}
@@ -19,3 +22,20 @@ static func get_weapon(family: String, tier: int) -> WeaponData:
 	var data := load(path) as WeaponData
 	_cache[key] = data
 	return data
+
+
+static func is_melee_family(family: String) -> bool:
+	return family in MELEE_FAMILIES
+
+
+## Karakterin kullanabileceği aileler
+static func families_for(character: CharacterData) -> Array:
+	var out := []
+	for f in FAMILIES:
+		if character == null or (is_melee_family(f) and character.can_use_melee) or (not is_melee_family(f) and character.can_use_ranged):
+			out.append(f)
+	return out
+
+
+static func name_of(family: String) -> String:
+	return TranslationServer.translate("WEAPON_" + family.to_upper())

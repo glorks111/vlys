@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/scythe_2.tres" id="2_next"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"scythe_1"
+family = &"scythe"
+name_key = "WEAPON_SCYTHE"
+tier = 1
+kind = 0
+style = 1
+base_damage = 9
+stat_scaling = 0.9
+cooldown = 1.0
+attack_range = 230.0
+crit_chance = 0.08
+crit_multiplier = 2.0
+knockback = 20.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 200.0
+price = 32
+next_tier = ExtResource("2_next")

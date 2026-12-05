@@ -3,6 +3,8 @@ extends Resource
 ## Oynanabilir karakter. data/characters/<id>.tres
 
 enum Ability { NONE, TURRET_BUILDER }
+enum Accessory { NONE, HEADBAND, BEARD, GLASSES, GOGGLES, HELMET }
+enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
 
 @export var id: StringName = &""
 @export var name_key: String = ""
@@ -22,9 +24,35 @@ enum Ability { NONE, TURRET_BUILDER }
 @export var ability_interval: float = 10.0
 
 @export_group("Başlangıç")
-@export var starting_weapons: Array[WeaponData] = []
+## Run başında seçilebilecek silah aileleri (tier I)
+@export var starting_weapon_options: PackedStringArray = PackedStringArray(["pistol"])
+
+@export_group("Görünüm")
+@export var hair_color: Color = Color("ffd84a")
+@export var jacket_color: Color = Color("7a4a26")
+@export var shirt_color: Color = Color("e3cf98")
+@export var pants_color: Color = Color("a08c5e")
+@export var skin_color: Color = Color("ffd9b0")
+@export var accessory: Accessory = Accessory.NONE
+@export var accessory_color: Color = Color("e04848")
 
 @export_group("Kilit")
 @export var unlocked_by_default: bool = false
+@export var unlock_type: Unlock = Unlock.NONE
+@export var unlock_value: int = 0
 @export var gem_cost: int = 0
 @export var is_premium: bool = false       ## karakter paketinde (IAP)
+
+
+## Meta istatistiklere göre açık mı?
+func is_unlocked(meta: Dictionary) -> bool:
+	if unlocked_by_default:
+		return true
+	if String(id) in meta.get("unlocked_characters", []):
+		return true
+	var stats: Dictionary = meta.get("stats", {})
+	match unlock_type:
+		Unlock.BEST_WAVE: return int(stats.get("best_wave", 0)) >= unlock_value
+		Unlock.TOTAL_KILLS: return int(stats.get("kills", 0)) >= unlock_value
+		Unlock.WINS: return int(stats.get("wins", 0)) >= unlock_value
+	return false

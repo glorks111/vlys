@@ -15,17 +15,20 @@ var banked_materials: int = 0   ## Dalga sonunda yerde kalan malzeme; sonraki da
 var xp: float = 0.0
 var level: int = 0
 var pending_level_ups: int = 0
+var pending_wave_rewards: int = 0   ## dalga sonu ödülü: her dalga sonunda 1 ücretsiz stat seçimi
 
 var current_hp: float = -1.0    ## -1 = dalga başında maks can.
 var stat_bonuses: Dictionary = {}   ## stat_key -> float (level-up'lardan gelen kalıcı artışlar)
 var weapons: Array = []         ## [{"family": "pistol", "tier": 1}, ...] en fazla GameConst.MAX_WEAPONS
 var items: Dictionary = {}      ## item_id -> adet
-var locked_shop: Array = []     ## kilitli mağaza ürünlerinin id'leri
+var shop_offers: Array = []     ## mağazadaki teklifler (kilitliler sonraki dalgaya taşınır)
+var shop_wave: int = 0          ## tekliflerin üretildiği dalga (kayıttan dönünce yeniden üretilmesin)
 var reroll_count: int = 0
 var levelup_reroll_count: int = 0
 var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
+var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
 var rng := RandomNumberGenerator.new()
 
@@ -41,11 +44,14 @@ func start_new_run(p_character_id: StringName, p_difficulty: int) -> void:
 	xp = 0.0
 	level = 0
 	pending_level_ups = 0
+	pending_wave_rewards = 0
 	current_hp = -1.0
 	stat_bonuses = {}
 	weapons = []
 	items = {}
-	locked_shop = []
+	shop_offers = []
+	shop_wave = 0
+	resumed = false
 	reroll_count = 0
 	levelup_reroll_count = 0
 	revive_used = false
@@ -57,6 +63,27 @@ func start_new_run(p_character_id: StringName, p_difficulty: int) -> void:
 
 func get_config() -> WaveConfig:
 	return WAVE_CONFIG
+
+
+func get_character() -> CharacterData:
+	return CharacterDB.get_character(String(character_id))
+
+
+# ---------------- Eşyalar ----------------
+
+func add_item(id: String) -> void:
+	items[id] = int(items.get(id, 0)) + 1
+	Events.stats_changed.emit()
+
+
+## Eşyaların toplam statları
+func item_stats() -> StatBlock:
+	var b := StatBlock.new()
+	for id in items:
+		var it := ItemDB.get_item(str(id))
+		if it:
+			b.add_block(it.stats, float(items[id]))
+	return b
 
 
 # ---------------- Ekonomi / XP ----------------
@@ -166,6 +193,7 @@ func is_final_wave() -> bool:
 
 func complete_wave() -> void:
 	wave += 1
+	pending_wave_rewards += 1
 	reroll_count = 0
 	levelup_reroll_count = 0
 	current_hp = -1.0
@@ -186,9 +214,23 @@ func load_from_disk() -> bool:
 	return true
 
 
-func end_run() -> void:
+func end_run(victory: bool = false) -> void:
+	if is_active:
+		_record_meta(victory)
 	is_active = false
 	SaveManager.clear_run()
+
+
+## Kalıcı istatistikler (karakter kilitleri bunlara bakar)
+func _record_meta(victory: bool) -> void:
+	var stats: Dictionary = SaveManager.meta.get("stats", {})
+	stats["runs"] = int(stats.get("runs", 0)) + 1
+	stats["kills"] = int(stats.get("kills", 0)) + kills
+	stats["best_wave"] = maxi(int(stats.get("best_wave", 0)), wave)
+	if victory:
+		stats["wins"] = int(stats.get("wins", 0)) + 1
+	SaveManager.meta["stats"] = stats
+	SaveManager.save_meta()
 
 
 func to_dict() -> Dictionary:
@@ -202,10 +244,12 @@ func to_dict() -> Dictionary:
 		"xp": xp,
 		"level": level,
 		"pending_level_ups": pending_level_ups,
+		"pending_wave_rewards": pending_wave_rewards,
 		"stat_bonuses": stat_bonuses,
 		"weapons": weapons,
 		"items": items,
-		"locked_shop": locked_shop,
+		"shop_offers": shop_offers,
+		"shop_wave": shop_wave,
 		"revive_used": revive_used,
 		"kills": kills,
 		"run_seed": run_seed,
@@ -224,6 +268,7 @@ func from_dict(d: Dictionary) -> void:
 	xp = float(d.get("xp", 0.0))
 	level = int(d.get("level", 0))
 	pending_level_ups = int(d.get("pending_level_ups", 0))
+	pending_wave_rewards = int(d.get("pending_wave_rewards", 0))
 	current_hp = -1.0
 	stat_bonuses = d.get("stat_bonuses", {})
 	weapons = []
@@ -233,7 +278,15 @@ func from_dict(d: Dictionary) -> void:
 	var raw_items: Dictionary = d.get("items", {})
 	for k in raw_items:
 		items[k] = int(raw_items[k])
-	locked_shop = d.get("locked_shop", [])
+	shop_offers = []
+	for o in d.get("shop_offers", []):
+		var offer: Dictionary = o
+		offer["price"] = int(offer.get("price", 1))
+		if offer.has("tier"):
+			offer["tier"] = int(offer["tier"])
+		shop_offers.append(offer)
+	shop_wave = int(d.get("shop_wave", 0))
+	resumed = true
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))
 	kills = int(d.get("kills", 0))

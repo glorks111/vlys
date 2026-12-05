@@ -23,9 +23,8 @@ func _ready() -> void:
 
 
 func _on_play() -> void:
-	# TODO Aşama 8: karakter ve zorluk seçim ekranı
-	RunState.start_new_run(&"soldier", 0)
-	SceneRouter.go_to(GameConst.SCENE_GAME)
+	# TODO Aşama 8: zorluk seçimi
+	SceneRouter.go_to(GameConst.SCENE_CHARACTER_SELECT)
 
 
 func _on_continue() -> void:

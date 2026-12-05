@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+hp_regen = 2.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"herbal_tea"
+name_key = "ITEM_HERBAL_TEA"
+rarity = 0
+price = 14
+stats = SubResource("S")
+color = Color("b8d67a")

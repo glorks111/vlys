@@ -14,6 +14,9 @@ enum Style {
 	AUTO,       ## SMG: hızlı, sapmalı
 	PIERCE,     ## Keskin nişancı: delip geçen mermi
 	EXPLOSIVE,  ## Roketatar: alan hasarı
+	BEAM,       ## Lazer: anında, çizgideki herkese vurur
+	FLAME,      ## Alev makinesi: kısa menzilli, sönen alev parçacıkları
+	HOMING,     ## Sihirli asa: hedefe yönelen küre
 }
 
 @export_group("Kimlik")

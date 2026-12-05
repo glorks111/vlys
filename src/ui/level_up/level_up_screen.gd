@@ -11,6 +11,7 @@ const OPTION_COUNT := 4
 
 var _table: UpgradeTable
 var _options: Array[Dictionary] = []
+var _wave_reward: bool = false   ## şu anki seçim dalga ödülü mü (seviye atlama değil)
 
 @onready var title_label: Label = %TitleLabel
 @onready var subtitle_label: Label = %SubtitleLabel
@@ -34,9 +35,15 @@ func open() -> void:
 
 
 func _next() -> void:
-	if RunState.pending_level_ups <= 0:
+	if RunState.pending_level_ups <= 0 and RunState.pending_wave_rewards <= 0:
 		visible = false
 		finished.emit()
+		return
+	_wave_reward = RunState.pending_level_ups <= 0
+	if _wave_reward:
+		title_label.text = tr("WAVE_REWARD_TITLE").format({"n": RunState.wave - 1})
+		subtitle_label.text = tr("WAVE_REWARD_SUBTITLE")
+		_roll()
 		return
 	var reached := RunState.level - RunState.pending_level_ups + 1
 	title_label.text = tr("LEVELUP_TITLE").format({"n": reached})
@@ -50,7 +57,9 @@ func _roll() -> void:
 	var player := Game.get_player()
 	if player:
 		luck = player.stats.luck
-	_options = _table.roll_options(OPTION_COUNT, RunState.wave, luck, RunState.rng)
+	# Dalga ödülü biraz daha nadir seçenekler sunar
+	var wave_for_rarity := RunState.wave + (3 if _wave_reward else 0)
+	_options = _table.roll_options(OPTION_COUNT, wave_for_rarity, luck, RunState.rng)
 	_build_cards()
 	_refresh_reroll()
 
@@ -105,7 +114,10 @@ func _card_style(color: Color, lighten: float) -> StyleBoxFlat:
 func _choose(index: int) -> void:
 	var opt := _options[index]
 	RunState.apply_upgrade(opt["stat"], opt["amount"])
-	RunState.pending_level_ups -= 1
+	if _wave_reward:
+		RunState.pending_wave_rewards -= 1
+	else:
+		RunState.pending_level_ups -= 1
 	RunState.levelup_reroll_count = 0
 	Settings.vibrate(20)
 	_next()

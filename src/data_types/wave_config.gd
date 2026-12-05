@@ -5,12 +5,12 @@ extends Resource
 ## dengeyi Godot Inspector'dan koda dokunmadan ayarlayabilirsiniz.
 
 @export_group("Dalga süresi")
-@export var total_waves: int = 20
+@export var total_waves: int = 30
 @export var first_wave_duration: float = 20.0
 @export var duration_step: float = 5.0
 @export var max_wave_duration: float = 60.0
-@export var mini_boss_wave: int = 10
-@export var final_boss_wave: int = 20
+@export var mini_boss_waves: PackedInt32Array = PackedInt32Array([10, 20])
+@export var final_boss_wave: int = 30
 
 @export_group("Düşman yoğunluğu")
 @export var base_spawn_rate: float = 1.2       ## 1. dalgada saniyedeki düşman
@@ -25,6 +25,9 @@ extends Resource
 @export var hp_growth_quadratic: float = 0.012
 ## Hasar çarpanı = 1 + doğrusal*(d-1)
 @export var damage_growth_linear: float = 0.07
+## Hız çarpanı = 1 + doğrusal*(d-1), en fazla max_speed_multiplier
+@export var speed_growth_linear: float = 0.012
+@export var max_speed_multiplier: float = 1.4
 ## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
 @export var endless_growth: float = 1.10
 
@@ -44,7 +47,11 @@ func wave_duration(wave: int) -> float:
 
 
 func is_boss_wave(wave: int) -> bool:
-	return wave == mini_boss_wave or wave == final_boss_wave
+	return wave in mini_boss_waves or wave == final_boss_wave
+
+
+func speed_multiplier(wave: int) -> float:
+	return minf(1.0 + speed_growth_linear * float(wave - 1), max_speed_multiplier)
 
 
 func get_difficulty(index: int) -> DifficultyData:
