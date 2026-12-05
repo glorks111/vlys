@@ -1,12 +1,7 @@
 @tool
 class_name PlaceholderShape
-extends Node2D
-## Kalın dış çizgili, sevimli yer tutucu şekil.
-## Oyuncu/düşman/mermi sahnelerinde "Visual" adlı düğüm olarak kullanılır.
-## İleride Sprite2D (+ assets/shaders/hit_flash.gdshader) ile değiştirmek için aynı arayüzü koruyun:
-##   set_flash(amount: float)   -> 0..1 beyaz yanıp sönme
-##   hit_flash()                -> kısa vuruş efekti
-##   set_facing(dir_x: float)   -> sola/sağa bakma
+extends EntityVisual
+## Kalın dış çizgili, sevimli yer tutucu şekil (düşmanlar, mermiler, malzemeler için).
 
 enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND, HEXAGON }
 
@@ -25,30 +20,6 @@ enum Shape { CIRCLE, SQUARE, TRIANGLE, DIAMOND, HEXAGON }
 @export var draw_face: bool = false:
 	set(v): draw_face = v; queue_redraw()
 
-var flash: float = 0.0:
-	set(v): flash = clampf(v, 0.0, 1.0); queue_redraw()
-var facing: float = 1.0:
-	set(v): facing = signf(v) if v != 0.0 else facing; queue_redraw()
-
-var _flash_tween: Tween
-
-
-func set_flash(amount: float) -> void:
-	flash = amount
-
-
-func set_facing(dir_x: float) -> void:
-	if dir_x != 0.0 and signf(dir_x) != facing:
-		facing = dir_x
-
-
-func hit_flash(duration: float = 0.12) -> void:
-	if _flash_tween and _flash_tween.is_valid():
-		_flash_tween.kill()
-	flash = 1.0
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(self, "flash", 0.0, duration)
-
 
 func _draw() -> void:
 	if draw_shadow:
@@ -56,7 +27,7 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius * 0.95, Color(0, 0, 0, 0.25))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	var fill := fill_color.lerp(Color.WHITE, flash)
+	var fill := _c(fill_color)
 	if shape == Shape.CIRCLE:
 		draw_circle(Vector2.ZERO, radius + outline_width * 0.5, outline_color)
 		draw_circle(Vector2.ZERO, radius - outline_width * 0.5, fill)

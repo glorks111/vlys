@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/player/player.gd" id="1_player"]
-[ext_resource type="Script" path="res://src/core/placeholder_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/player/adventurer_visual.gd" id="2_visual"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 20.0
+radius = 22.0
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -13,10 +13,8 @@ motion_mode = 1
 script = ExtResource("1_player")
 
 [node name="Visual" type="Node2D" parent="."]
-script = ExtResource("2_shape")
-radius = 26.0
-fill_color = Color(1, 0.811765, 0.290196, 1)
-draw_face = true
+script = ExtResource("2_visual")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
 shape = SubResource("CircleShape2D_body")

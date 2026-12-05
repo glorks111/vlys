@@ -16,7 +16,8 @@ var state: State = State.WAVE
 @onready var pickups_root: Node2D = $World/Pickups
 @onready var projectiles_root: Node2D = $World/Projectiles
 @onready var effects_root: Node2D = $World/Effects
-@onready var camera: Camera2D = $Camera
+@onready var camera: GameCamera = $Camera
+@onready var joystick: VirtualJoystick = $UI/Joystick
 @onready var wave_manager: WaveManager = $WaveManager
 @onready var hud: Hud = $UI/HUD
 @onready var pause_menu: PauseMenu = $UI/PauseMenu
@@ -29,7 +30,9 @@ func _ready() -> void:
 		RunState.start_new_run(&"soldier", 0)
 
 	player.global_position = arena.get_center()
-	camera.global_position = player.global_position   # Aşama 2'de takip kamerası olacak
+	player.reset_physics_interpolation()
+	player.joystick = joystick
+	camera.setup(player, arena.get_rect())
 
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.player_died.connect(_on_player_died)
@@ -62,6 +65,7 @@ func _notification(what: int) -> void:
 func _start_wave() -> void:
 	state = State.WAVE
 	player.reset_for_wave(RunState.current_hp)
+	player.set_controls_enabled(true)
 	wave_manager.start_wave(RunState.wave)
 
 
@@ -73,6 +77,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 		_end_run(true)
 		return
 	state = State.INTERMISSION
+	player.set_controls_enabled(false)
 	RunState.complete_wave()
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
 	intermission.show_message(
@@ -99,6 +104,7 @@ func _on_player_died() -> void:
 func _end_run(victory: bool) -> void:
 	state = State.VICTORY if victory else State.GAME_OVER
 	wave_manager.stop()
+	player.set_controls_enabled(false)
 	RunState.end_run()
 	Events.run_ended.emit(victory)
 	intermission.show_message(tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT"), tr("BTN_OK"))

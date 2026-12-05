@@ -38,6 +38,8 @@ func spawn(scene: PackedScene, parent: Node) -> Node:
 		if node is CanvasItem:
 			(node as CanvasItem).visible = true
 	node.set_meta(META_PARKED, false)
+	# Fizik enterpolasyonu açık: çağıran konumu ayarladıktan sonra eski konumdan "kayma" olmasın
+	node.reset_physics_interpolation.call_deferred()
 	if node.has_method("on_spawn"):
 		node.call("on_spawn")
 	return node

@@ -5,7 +5,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 
 ## Aşamalar
 - [x] 1. Proje klasör yapısı ve sahne mimarisi
-- [ ] 2. Oyuncu hareketi, joystick ve kamera
+- [x] 2. Oyuncu hareketi, joystick ve kamera
 - [ ] 3. Silah sistemi
 - [ ] 4. Düşmanlar ve dalga yöneticisi
 - [ ] 5. Malzeme, XP ve level-up ekranı
@@ -40,6 +40,7 @@ src/
     scene_router.gd        Kararmalı sahne geçişleri
   core/                    Yeniden kullanılabilir yardımcılar
     game_const.gd          Sabitler: sahne yolları, fizik katmanları, renkler, stat anahtarları
+    entity_visual.gd       Tüm görsellerin ortak arayüzü (flash, yön, yürüme)
     placeholder_shape.gd   Kalın çizgili yer tutucu şekil (ileride Sprite2D ile değiştirilir)
     safe_area_margin.gd    Çentik / güvenli alan uyumlu kapsayıcı
   data_types/              Resource sınıfları
@@ -47,7 +48,9 @@ src/
     enemy_data.gd  difficulty_data.gd  wave_config.gd
   game/game.tscn|gd        Oyun sahnesi + run durum makinesi
   game/arena/arena.gd      Kare arena, duvarlar, doğma noktası hesapları
-  player/                  Oyuncu
+  player/                  Oyuncu + adventurer_visual.gd (sarı saçlı kaşif çizimi)
+  game/camera/             Yumuşak takip kamerası + ekran sarsıntısı
+  ui/joystick/             Dinamik sanal joystick
   wave/wave_manager.gd     Dalga zamanlayıcısı (Aşama 4'te düşman doğurma)
   ui/                      main_menu, hud, pause_menu, intermission
 ```

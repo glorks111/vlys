@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://src/core/safe_area_margin.gd" id="2_safe"]
-[ext_resource type="Script" path="res://src/core/placeholder_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/player/adventurer_visual.gd" id="3_shape"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -24,12 +24,10 @@ mouse_filter = 2
 color = Color(0.105882, 0.0784314, 0.14902, 1)
 
 [node name="Mascot" type="Node2D" parent="."]
-position = Vector2(1040, 470)
+position = Vector2(1000, 420)
 script = ExtResource("3_shape")
-radius = 90.0
-fill_color = Color(1, 0.811765, 0.290196, 1)
-outline_width = 10.0
-draw_face = true
+size_scale = 4.0
+outline_width = 2.2
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
