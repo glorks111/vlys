@@ -21,6 +21,7 @@ func _process(delta: float) -> void:
 	if _t >= delay:
 		var player := Game.get_player()
 		if player and not player.is_dead and global_position.distance_to(player.global_position) < radius + player.hit_radius:
+			player.damage_tag = "patlama"
 			player.take_damage(damage)
 		Fx.explosion(global_position, radius)
 		Events.screen_shake_requested.emit(0.25 if radius > 100.0 else 0.12, 0.2)

@@ -33,6 +33,7 @@ func _explode() -> void:
 	Combat.explode(at, BLAST_RADIUS, 30.0 + wave * 7.0, 0.1, 1.5, 14.0, 0.0, [], &"barrel")
 	var p := Game.get_player()
 	if p and p.global_position.distance_to(at) <= BLAST_RADIUS * 0.8:
+		p.damage_tag = "varil"
 		p.take_damage(maxf(2.0, p.max_hp * 0.12))
 	Events.screen_shake_requested.emit(0.45, 0.3)
 	DangerLog.once("barrel", "[Vlys] Varil patladı")

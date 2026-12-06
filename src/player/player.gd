@@ -44,6 +44,8 @@ var _granted_timer: float = 0.0    ## kaçış/ulti/aşı dokunulmazlığı (her
 var _contact_tokens: float = 2.0   ## kalabalık sınırı: her temas vuruşu 1 jeton harcar
 var contact_attempts: int = 0      ## denge ölçümü: zombi temas denemesi / geçen vuruş
 var contact_hits: int = 0
+var damage_tag: String = ""            ## denge ölçümü: sıradaki hasarın kaynağı (çağıran ayarlar)
+var damage_by_tag: Dictionary = {}      ## kaynak -> alınan hasar
 var _regen_timer: float = 0.0
 var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
 var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
@@ -264,6 +266,8 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 			return   # bu saniyenin kalabalık sınırı doldu
 		_contact_tokens -= 1.0
 		contact_hits += 1
+	var tag := damage_tag if damage_tag != "" else "diğer"
+	damage_tag = ""
 	var feedback := _invuln_timer <= 0.0
 	_invuln_timer = invulnerability_time
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
@@ -278,6 +282,7 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 			Fx.text(global_position + Vector2(0, -60), "-%d" % int(absorbed), Color("9fd8ff"))
 			return
 	hp = maxf(hp - amount, 0.0)
+	damage_by_tag[tag] = float(damage_by_tag.get(tag, 0.0)) + amount
 	visual.hit_flash()
 	Fx.text(global_position + Vector2(0, -60), "-%d" % int(amount), Color("ff4f5e"), true)
 	Events.player_damaged.emit(amount)

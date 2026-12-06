@@ -61,4 +61,5 @@ static func draw_warning(ci: CanvasItem, at: Vector2, r: float, k: float, col: C
 func hit_player_in(at: Vector2, r: float, damage: float) -> void:
 	var p := Game.get_player()
 	if p and not p.is_dead and p.global_position.distance_to(at) < r + p.hit_radius:
+		p.damage_tag = "boss"
 		p.take_damage(damage * enemy.damage_multiplier())

@@ -66,6 +66,7 @@ func _reset() -> void:
 	if _player:
 		_player.contact_attempts = 0
 		_player.contact_hits = 0
+		_player.damage_by_tag = {}
 
 
 func _process(_delta: float) -> void:
@@ -238,6 +239,13 @@ func _stats() -> String:
 		s.get_stat(&"attack_speed_pct"), s.get_capped(&"dodge")]
 
 
+func _src() -> String:
+	var parts: PackedStringArray = []
+	for k in _player.damage_by_tag:
+		parts.append("%s %.0f" % [k, _player.damage_by_tag[k]])
+	return ", ".join(parts)
+
+
 func _weapons() -> String:
 	var parts: PackedStringArray = []
 	for w in RunState.weapons:
@@ -252,6 +260,7 @@ func _on_wave_finished(w: int) -> void:
 		w, _earned, _spent, RunState.materials, _kills, avg_ttk, Enemy.active.size(), _peak_alive,
 		_player.contact_hits, _player.contact_attempts, _taken, _healed, _min_hp_ratio * 100.0,
 		RunState.level, _stats(), _weapons()])
+	print("[Denge]      hasar kaynağı: %s" % _src())
 	if RunState.is_final_wave():
 		print("[Denge] SONUÇ | mod %s | zafer | toplam malzeme %d" % [mode, _total_earned])
 		get_tree().quit()
@@ -261,5 +270,6 @@ func _on_died() -> void:
 	print("[Denge] d%02d | ÖLDÜ | öldürme %d | sağ kalan %d | temas %d/%d | hasar %.0f iyileşme %.0f | sv %d | %s | %s" % [
 		RunState.wave, _kills, Enemy.active.size(), _player.contact_hits, _player.contact_attempts, _taken, _healed,
 		RunState.level, _stats(), _weapons()])
+	print("[Denge]      hasar kaynağı: %s" % _src())
 	print("[Denge] SONUÇ | mod %s | öldü dalga %d | toplam malzeme %d" % [mode, RunState.wave, _total_earned])
 	get_tree().quit()

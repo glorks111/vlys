@@ -44,6 +44,7 @@ func _process(delta: float) -> void:
 		var player := Game.get_player()
 		if player and not player.is_dead and global_position.distance_to(player.global_position) < radius + player.hit_radius * 0.5:
 			_tick = 0.5
+			player.damage_tag = "asit"
 			player.take_damage(damage)
 	queue_redraw()
 

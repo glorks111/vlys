@@ -217,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		elif _contact_cd <= 0.0:
 			# Her zombi kendi aralığıyla vurur: etrafı saran kalabalık gerçekten tehlikeli
 			_contact_cd = RunState.get_config().contact_hit_cooldown * randf_range(0.9, 1.1)
+			player.damage_tag = "elit" if is_elite() else "temas"
 			player.take_damage_from(contact_damage, global_position, true)
 	_contact_cd -= delta
 
@@ -315,6 +316,7 @@ func _tick_leech(delta: float, player: Player) -> void:
 	_leech_t += delta
 	if _leech_t >= 1.0:
 		_leech_t = 0.0
+		player.damage_tag = "sülük"
 		player.take_damage(contact_damage)
 
 
@@ -499,6 +501,7 @@ func _spawn_bullet(dir: Vector2) -> void:
 func _explode(player: Player) -> void:
 	var r := data.explode_radius if data.explode_radius > 0.0 else 110.0
 	if player.global_position.distance_to(global_position) < r + player.hit_radius:
+		player.damage_tag = "şişko"
 		player.take_damage(data.explode_damage * _damage_mult)
 	Fx.explosion(global_position, r)
 	Events.screen_shake_requested.emit(0.3, 0.2)
