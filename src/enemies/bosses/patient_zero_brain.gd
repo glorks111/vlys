@@ -116,7 +116,7 @@ func _ring(n: int) -> void:
 
 ## Çevresine zombi çağırır (canlı düşman tavanına uyar)
 func _summon(p: int) -> void:
-	if Game.current == null:
+	if Game.current == null or WaveManager.test_boss_only:   # CI testinde çağırma yok
 		return
 	var wm := Game.current.wave_manager
 	var list: Array[StringName] = [&"runner", &"runner", &"runner", &"runner"]
