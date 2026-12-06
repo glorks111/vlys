@@ -10,7 +10,7 @@ const KILL_TARGET := 5
 const COLLECT_TARGET := 8
 const MOVE_TARGET := 420.0   ## px
 
-var hud: HUD
+var hud: Hud
 var player: Player
 var wave_manager: WaveManager
 
