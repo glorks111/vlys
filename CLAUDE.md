@@ -29,5 +29,7 @@
   kan ayı, varil/araba/kanalizasyon/elektrik kesintisi, haritalar (şehir/hastane/AVM/orman/otoyol); sinerjiler, efsanevi/lanetli
   eşyalar, Tier IV gücü; yeni zombiler (çığlıkçı, kalkanlı polis, kazıcı, sülük, hayalet, köpek); yeni karakterler (Polis,
   Kimyager, Tarikatçı, Çiftçi, Kaykaycı → toplam 10); günlük meydan okuma, zombi kod defteri, Sığınak (elmas).
-- SIRADAKİ: ses/müzik, eğitim, AdMob, Android.
+- Bitti: kademeli dalga süreleri (30/40/50/60/75, sonsuz 60), görsel kalite (gradyan gölge, detaylı objeler, zemin dokusu),
+  ses/müzik (tools/gen_audio.py ile sentez; Sfx kayıt defteri, GameAudio olay yönetmeni, hitstop, titreşim).
+- SIRADAKİ: ilk 60 saniye / eğitim, Android + performans (FPS göstergesi, düşük grafik), ödüllü reklamlar (AdMob).
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
