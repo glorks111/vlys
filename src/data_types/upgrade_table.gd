@@ -58,5 +58,5 @@ func roll_options(count: int, wave: int, luck: float, rng: RandomNumberGenerator
 
 
 func reroll_cost(wave: int, reroll_count: int) -> int:
-	# her yenileme bir öncekinden belirgin pahalı (1×, 2.5×, 4×, ...); sayaç dalga boyunca sıfırlanmaz
-	return int(ceil((reroll_base_cost + wave * reroll_cost_per_wave) * (1.0 + reroll_count * 1.5)))
+	# her yenileme bir öncekinden belirgin pahalı (1×, 4×, 9×, 16×...); sayaç dalga boyunca sıfırlanmaz
+	return int(ceil((reroll_base_cost + wave * reroll_cost_per_wave) * pow(1.0 + reroll_count, 2.0)))

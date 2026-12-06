@@ -59,6 +59,16 @@ extends Resource
 
 @export_group("Malzeme ve XP")
 @export_range(0.0, 1.0) var leftover_material_carry: float = 1.0  ## yerde kalanın sonraki dalgaya aktarılan oranı
+## Sıradan zombinin malzeme düşürme ihtimali (boss/dev zombi hep düşürür). Kalabalık çok olduğu için < 1.
+@export_range(0.0, 1.0) var material_drop_chance: float = 1.0
+## Toplanan 1 malzeme kaç XP sayılır (düşürme ihtimali azalınca seviye hızı korunsun)
+@export var xp_per_material: float = 1.0
+@export_group("Hasar")
+## Her zombi temas halinde en fazla bu aralıkla vurur (sarılınca hasar zombi sayısıyla artar)
+@export var contact_hit_cooldown: float = 0.8
+## Can çalma en fazla bu aralıkla 1 can verir (saniyede ~1/aralık can sınırı)
+@export var life_steal_interval: float = 0.15
+@export_group("Malzeme ve XP")
 ## Seviye atlamak için gereken XP = taban + doğrusal*seviye + karesel*seviye^2
 @export var xp_base: float = 20.0
 @export var xp_linear: float = 10.0

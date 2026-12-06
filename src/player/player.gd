@@ -36,7 +36,8 @@ var joystick: VirtualJoystick
 var character: CharacterData
 var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
 var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
-var _invuln_timer: float = 0.0
+var _invuln_timer: float = 0.0     ## darbe sonrası kısa dokunulmazlık
+var _granted_timer: float = 0.0    ## kaçış/ulti/aşı dokunulmazlığı (her hasarı engeller)
 var _regen_timer: float = 0.0
 var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
 var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
@@ -111,6 +112,7 @@ static func armor_multiplier(armor: float) -> float:
 
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
+	_granted_timer = maxf(_granted_timer - delta, 0.0)
 	_tick_regen(delta)
 	if controls_enabled and not is_dead and character:
 		for a in character.abilities:
@@ -225,24 +227,28 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 	is_dead = false
 	leeches = 0
 	_invuln_timer = 0.0
+	_granted_timer = 0.0
 	Events.player_health_changed.emit(hp, max_hp)
 
 
 ## Düşmandan gelen hasar (temas / mermi): Polis kalkanı önden geleni azaltır
-func take_damage_from(amount: float, from: Vector2) -> void:
+func take_damage_from(amount: float, from: Vector2, crowd: bool = false) -> void:
 	if character and character.front_guard > 0.0 and (from.x - global_position.x) * visual.facing > 0.0:
 		amount *= 1.0 - character.front_guard
 		DangerLog.once("guard", "[Vlys] Polis kalkanı hasarı azalttı")
-	take_damage(amount)
+	take_damage(amount, crowd)
 
 
 func grant_invulnerability(t: float) -> void:
-	_invuln_timer = maxf(_invuln_timer, t)
+	_granted_timer = maxf(_granted_timer, t)
 
 
-func take_damage(amount: float) -> void:
-	if is_dead or god_mode or amount <= 0.0 or _invuln_timer > 0.0:
+## crowd: zombi teması. Darbe sonrası dokunulmazlığı yok sayar (her zombi kendi aralığıyla vurur),
+## yalnızca kaçış/ulti dokunulmazlığı engeller. Sarsıntı/titreşim yine darbe aralığıyla sınırlı.
+func take_damage(amount: float, crowd: bool = false) -> void:
+	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or (_invuln_timer > 0.0 and not crowd):
 		return
+	var feedback := _invuln_timer <= 0.0
 	_invuln_timer = invulnerability_time
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
 		Fx.text(global_position + Vector2(0, -60), tr("HUD_DODGE"), Color("9fd8ff"))
@@ -262,12 +268,13 @@ func take_damage(amount: float) -> void:
 	if actions:
 		actions.on_damaged()
 	Events.player_health_changed.emit(hp, max_hp)
-	Events.screen_shake_requested.emit(0.35, 0.25)
-	Settings.vibrate(40)
+	if feedback:
+		Events.screen_shake_requested.emit(0.35, 0.25)
+		Settings.vibrate(40)
 	if hp <= 0.0 and not RunState.revive_used and RunState.item_tag_count("revive30") > 0:
 		RunState.revive_used = true   # Zombi Aşısı: bir kez %30 canla kalk
 		hp = maxf(1.0, roundf(max_hp * 0.3))
-		_invuln_timer = 2.0
+		_granted_timer = 2.0
 		Fx.text(global_position + Vector2(0, -90), tr("ITEM_VACCINE_PROC"), Color("7ad07a"), true)
 		Events.player_health_changed.emit(hp, max_hp)
 		print("[Vlys] Zombi Aşısı: yeniden kalkıldı")

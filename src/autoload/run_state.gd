@@ -162,7 +162,7 @@ func bank_leftovers(amount: int) -> void:
 ## Toplanan malzeme hem para hem XP sayılır.
 func add_materials(amount: int) -> void:
 	materials += amount
-	xp += amount
+	xp += amount * WAVE_CONFIG.xp_per_material
 	var required := xp_required()
 	while xp >= required:
 		xp -= required

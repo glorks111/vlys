@@ -3,6 +3,8 @@ extends RefCounted
 ## Savaş yardımcıları: hedef bulma, alan sorguları, hasar zarı, hasar uygulama.
 ## Düşman listesi Enemy.active üzerinden tutulur (grup sorgusu yok, her karede dizi oluşturulmaz).
 
+static var _last_life_steal_ms: int = -100000   ## can çalma sınırlayıcı
+
 
 ## Menzildeki en yakın canlı düşman (yoksa null)
 static func nearest_enemy(from: Vector2, max_range: float) -> Enemy:
@@ -77,9 +79,13 @@ static func apply_hit(enemy: Enemy, info: HitInfo) -> bool:
 			if not fx is PoisonEffect:
 				fx.try_apply(enemy)
 	if info.life_steal_chance > 0.0 and randf() < info.life_steal_chance:
-		var player := Game.get_player()
-		if player:
-			player.heal(1.0)
+		# Çok isabetli silahlarla sınırsız iyileşme olmasın: en fazla aralık başına 1 can
+		var now := Time.get_ticks_msec()
+		if now - _last_life_steal_ms >= int(RunState.get_config().life_steal_interval * 1000.0):
+			_last_life_steal_ms = now
+			var player := Game.get_player()
+			if player:
+				player.heal(1.0)
 	return killed
 
 

@@ -42,6 +42,7 @@ var _damage_mult: float = 1.0
 var _knockback: Vector2 = Vector2.ZERO
 var _knockback_resistance: float = 0.0
 var _attack_timer: float = 0.0
+var _contact_cd: float = 0.0   ## bu zombinin bir sonraki temas vuruşuna kalan süre
 var _state: AiState = AiState.MOVE
 var _state_timer: float = 0.0
 var _charge_dir: Vector2 = Vector2.ZERO
@@ -84,6 +85,7 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	mass = pow(radius / 20.0, 2.0)
 	_knockback_resistance = data.knockback_resistance
 	_attack_timer = data.attack_cooldown * randf_range(0.5, 1.0)
+	_contact_cd = 0.0
 	_state = AiState.MOVE
 	_strafe_sign = 1.0 if randf() < 0.5 else -1.0
 	visual.species = data.species
@@ -210,8 +212,11 @@ func _physics_process(delta: float) -> void:
 	if contact_damage > 0.0 and dist < radius + player.hit_radius and not (brain and brain.is_airborne()) and not phased:
 		if data.behavior == EnemyData.Behavior.LEECH:
 			_attach(player)
-		else:
-			player.take_damage_from(contact_damage, global_position)
+		elif _contact_cd <= 0.0:
+			# Her zombi kendi aralığıyla vurur: etrafı saran kalabalık gerçekten tehlikeli
+			_contact_cd = RunState.get_config().contact_hit_cooldown * randf_range(0.9, 1.1)
+			player.take_damage_from(contact_damage, global_position, true)
+	_contact_cd -= delta
 
 
 # ---------------- Yeni türler ----------------
@@ -550,7 +555,10 @@ func die() -> void:
 	Synergy.on_enemy_died(self, _burn_t > 0.0)
 	if _poison_t > 0.0:
 		_spread_poison.call_deferred(global_position, _poison_dps, _poison_t + 1.0)
-	if Game.current and randf() < data.drop_chance:
+	var drop := data.drop_chance
+	if data.material_drop <= 3:   # sıradan zombi: kalabalık çok, her biri düşürmesin
+		drop *= RunState.get_config().material_drop_chance
+	if Game.current and randf() < drop:
 		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)
 
