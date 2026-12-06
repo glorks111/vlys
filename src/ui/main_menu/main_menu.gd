@@ -12,11 +12,6 @@ var _settings_open: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	# İlk açılış: menü yerine doğrudan eğitim run'ına gir (yalnızca hiç oynamamış oyuncu; CI argümanlıyken değil)
-	if not Tutorial.is_done() and GameArgs.user().is_empty() \
-			and int(SaveManager.meta["stats"]["runs"]) == 0 and not SaveManager.has_run_save():
-		Tutorial.start_run.call_deferred()
-		return
 	if GameArgs.has("--play"):   # Web ölçümü: ?play&test-wave=8&perf doğrudan oyuna girer
 		get_tree().change_scene_to_file.call_deferred(GameConst.SCENE_GAME)
 		return
@@ -114,6 +109,10 @@ func _intro(logo: Control) -> void:
 
 
 func _on_play() -> void:
+	# İlk kez OYNA'ya basan (hiç oynamamış) oyuncu önce kısa eğitime girer (atlanabilir)
+	if not Tutorial.is_done() and int(SaveManager.meta["stats"]["runs"]) == 0 and not SaveManager.has_run_save():
+		Tutorial.start_run()
+		return
 	SceneRouter.go_to(GameConst.SCENE_CHARACTER_SELECT)
 
 

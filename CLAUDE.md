@@ -32,8 +32,8 @@
   Kimyager, Tarikatçı, Çiftçi, Kaykaycı → toplam 10); günlük meydan okuma, zombi kod defteri, Sığınak (elmas).
 - Bitti: kademeli dalga süreleri (30/40/50/60/75, sonsuz 60), görsel kalite (gradyan gölge, detaylı objeler, zemin dokusu),
   ses/müzik (tools/gen_audio.py ile sentez; Sfx kayıt defteri, GameAudio olay yönetmeni, hitstop, titreşim).
-- Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk açılışta otomatik, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
+- Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk OYNA basışında, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
 - Bitti: performans (SpriteBaker atlası: zombi/kristal/zemin detayı tek dokuda; Grafik Otomatik/Yüksek/Düşük,
-  FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI debug APK üretir (gradle'sız).
+  FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız, android/deadwave-test.keystore ile sabit imza; simge assets/icons, tools: scratch icon betiği).
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
