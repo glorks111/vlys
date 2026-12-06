@@ -79,6 +79,12 @@ func _physics_process(_delta: float) -> void:
 		return
 	var p := _player.global_position
 	var push := Vector2.ZERO
+	# yakın dövüş silahı çoğunluktaysa zombilere daha çok yaklaş (bıçak menzili ~150)
+	var melee := 0
+	for w in RunState.weapons:
+		if WeaponDB.is_melee_family(w["family"]):
+			melee += 1
+	var flee := 95.0 if melee * 2 > RunState.weapons.size() else 190.0
 	var nearest_d := INF
 	var nearest := Vector2.ZERO
 	for e in Enemy.active:
@@ -89,8 +95,8 @@ func _physics_process(_delta: float) -> void:
 		if l < nearest_d:
 			nearest_d = l
 			nearest = e.global_position
-		if l < 190.0 and l > 0.1:
-			push -= d / l * pow((190.0 - l) / 190.0, 0.7) * 2.2
+		if l < flee and l > 0.1:
+			push -= d / l * pow((flee - l) / flee, 0.7) * 2.2
 	if push.length() < 0.6:
 		var gem_d := INF
 		var gem := Vector2.ZERO
@@ -102,7 +108,7 @@ func _physics_process(_delta: float) -> void:
 					gem = g.global_position
 		if gem_d < 700.0:
 			push += (gem - p).normalized() * 0.9
-		elif nearest_d > 330.0 and nearest_d < INF:
+		elif nearest_d > flee + 140.0 and nearest_d < INF:
 			push += (nearest - p).normalized() * 0.7
 	var arena := Game.get_arena()
 	if arena:

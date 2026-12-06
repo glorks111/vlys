@@ -7,5 +7,5 @@ script = ExtResource("1_sc")
 slot_count = 4
 weapon_chance = 0.45
 min_weapon_offers = 2
-price_growth_per_wave = 0.12
+price_growth_per_wave = 0.1
 sell_ratio = 0.4
