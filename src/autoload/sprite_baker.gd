@@ -1,0 +1,80 @@
+extends Node
+## Kodla çizilen görselleri (zombi kareleri, XP kristali) bir kez büyük bir doku atlasına "pişirir".
+## Neden: bu motorun 2D (GL Compatibility) çiziminde her çokgen ayrı bir çizim komutu; zombi başına
+## ~40 komut, 100 zombide binlerce komut demek (Web/telefonda takılma). Atlastan çizilen Sprite2D'ler
+## aynı dokuyu paylaştığı için tek komutta toplanır.
+##
+## Atlas sayfası = SubViewport (şeffaf, yalnızca yeni hücre eklenince bir kez yeniden çizilir).
+## Renkler önçarpımlı (premultiplied) saklanır: sprite'lar PREMULT_MATERIAL ile çizilmeli.
+
+const PAGE_SIZE := 2048
+const PAD := 2
+const PREMULT_MATERIAL := preload("res://src/core/premult_material.tres")
+
+var _pages: Array[SubViewport] = []
+var _cursor := Vector2i.ZERO     # sıradaki hücrenin sol üstü (raf paketleme)
+var _shelf_h := 0
+var _cells: Dictionary = {}       # key -> {"tex": Texture2D, "rect": Rect2}
+
+
+## key ile önbellekteki hücreyi döndürür; yoksa painter(ci: Node2D) ile çizip ekler.
+## half: hücrenin merkezden yarı boyutu (piksel). Çizim merkez (0,0) etrafında yapılır.
+## painter_owner: çizimi yapacak nesne bir Node ise hücreye çocuk olarak eklenir (ömrünü atlas yönetir).
+func cell(key: String, half: Vector2, painter: Callable, painter_owner: Node = null) -> Dictionary:
+	if _cells.has(key):
+		if painter_owner:
+			painter_owner.free()
+		return _cells[key]
+	var sz := Vector2i(ceili(half.x * 2.0) + PAD * 2, ceili(half.y * 2.0) + PAD * 2)
+	if _pages.is_empty() or not _fits(sz):
+		_new_page()
+	if _cursor.x + sz.x > PAGE_SIZE:
+		_cursor = Vector2i(0, _cursor.y + _shelf_h)
+		_shelf_h = 0
+	var page := _pages[-1]
+	var n := Node2D.new()
+	n.position = Vector2(_cursor) + Vector2(PAD, PAD) + half
+	n.draw.connect(painter.bind(n))
+	page.add_child(n)
+	if painter_owner:
+		n.add_child(painter_owner)
+	var c := {"tex": page.get_texture(), "rect": Rect2(Vector2(_cursor) + Vector2(PAD, PAD), half * 2.0)}
+	_cells[key] = c
+	_cursor.x += sz.x
+	_shelf_h = maxi(_shelf_h, sz.y)
+	page.render_target_update_mode = SubViewport.UPDATE_ONCE
+	return c
+
+
+func cached(key: String) -> Dictionary:
+	return _cells.get(key, {})
+
+
+## Bir Sprite2D'yi hücreyi gösterecek şekilde ayarlar (merkez = hücre merkezi)
+func apply(sprite: Sprite2D, c: Dictionary) -> void:
+	sprite.texture = c["tex"]
+	sprite.region_enabled = true
+	sprite.region_rect = c["rect"]
+	sprite.centered = true
+
+
+func _fits(sz: Vector2i) -> bool:
+	var y := _cursor.y
+	var x := _cursor.x
+	if x + sz.x > PAGE_SIZE:
+		y += _shelf_h
+	return y + sz.y <= PAGE_SIZE and sz.x <= PAGE_SIZE
+
+
+func _new_page() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(PAGE_SIZE, PAGE_SIZE)
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(vp)
+	_pages.append(vp)
+	_cursor = Vector2i.ZERO
+	_shelf_h = 0

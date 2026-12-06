@@ -14,6 +14,8 @@ const SKIN_DARK := Color("7d9470")
 const BLOOD := Color("7a1f22")
 const EYE_GLOW := Color("ffe45c")
 const MOUTH := Color("3a1418")
+const BAKE := 2.0   ## atlas çözünürlük katı (yakınlaştırmada keskin kalsın)
+const PREMULT := preload("res://src/core/premult_material.tres")
 
 @export var species: Species = Species.RUNNER:
 	set(v): species = v; refresh()
@@ -31,61 +33,88 @@ var _anim_t: float = 0.0
 var _bob_t: float = 0.0
 var _w: float = 3.0   # ölçeğe göre çizgi kalınlığı
 var _ol: Color = Color("1c1418")
-var _ci: CanvasItem = self   # o an çizilen kare düğümü
-var _frames: Array[Node2D] = []
-var _shadow: Node2D
+var _ci: CanvasItem = self   # o an çizilen atlas hücresi
+var _sprite: Sprite2D
+var _cells: Array = []
+var _bake: float = 1.0
+var baking: bool = false   ## true: yalnızca atlasa çizim yapan yardımcı örnek
 
 
 func _ready() -> void:
+	if baking:
+		set_process(false)
+		visible = false
+		return
 	_anim_t = randf()
 	_bob_t = randf() * TAU
 	use_flash_material = true
-	# Performans: iki animasyon karesi ayrı düğümlere BİR KEZ çizilir; kare değişiminde yalnızca
-	# görünürlük değişir (her karede GDScript ile yeniden çizim yok). Gölge ayrı düğüm: vurulunca beyazlamaz.
-	_shadow = Node2D.new()
-	_shadow.draw.connect(_render_shadow)
-	add_child(_shadow)
-	for i in 2:
-		var n := Node2D.new()
-		n.use_parent_material = true
-		n.visible = i == _frame
-		n.scale.x = facing
-		n.draw.connect(_render.bind(i))
-		add_child(n)
-		_frames.append(n)
+	base_material = PREMULT
+	material = base_material
+	# Performans: iki animasyon karesi (gölge dahil) SpriteBaker atlasına BİR KEZ çizilir; burada
+	# yalnızca atlas bölgesi gösterilir. Tüm zombiler aynı dokuyu paylaştığı için toplu çizilir.
+	_sprite = Sprite2D.new()
+	_sprite.use_parent_material = true
+	_sprite.scale = Vector2(facing, 1.0) / BAKE
+	add_child(_sprite)
 	refresh()
 
 
-## Görünümü etkileyen bir şey değişince (yön, tür, çığlık...) iki kareyi de yeniden çizer
+## Görünümü etkileyen bir şey değişince (tür, renk, boyut) atlas hücrelerini yeniden seçer
 func refresh() -> void:
-	if _frames.is_empty():
+	if baking or _sprite == null:
+		queue_redraw()
 		return
-	_shadow.queue_redraw()
-	for n in _frames:
-		n.queue_redraw()
+	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(radius * 10.0), outline_width, int(DrawUtil.shading)]
+	var half := Vector2(radius * 2.2 + 8.0, radius * 2.4 + 8.0) * BAKE
+	_cells.clear()
+	for i in 2:
+		var k := key + "|%d" % i
+		var c: Dictionary = SpriteBaker.cached(k)
+		if c.is_empty():
+			var painter := ZombieVisual.new()
+			painter.baking = true
+			painter.species = species
+			painter.main_color = main_color
+			painter.radius = radius
+			painter.outline_width = outline_width
+			c = SpriteBaker.cell(k, half, painter.bake_paint.bind(i), painter)
+		_cells.append(c)
+	SpriteBaker.apply(_sprite, _cells[_frame])
+	queue_redraw()
 
 
-## Yön, kare düğümlerinin yatay ölçeğiyle aynalanır: yeniden çizim gerekmez
+## Yön, sprite'ın yatay ölçeğiyle aynalanır: yeniden çizim gerekmez
 func set_facing(dir_x: float) -> void:
 	if dir_x != 0.0 and signf(dir_x) != facing:
 		facing = signf(dir_x)
-		for n in _frames:
-			n.scale.x = facing
+		if _sprite:
+			_sprite.scale.x = facing / BAKE
+		if scream > 0.0:
+			queue_redraw()
 
 
-func _render_shadow() -> void:
-	var k := radius / 20.0
+## Atlas hücresine çizim (SpriteBaker çağırır): gölge + gövde, BAKE kat çözünürlükte
+func bake_paint(ci: Node2D, frame: int) -> void:
+	_ci = ci
+	_frame = frame
+	_bake = BAKE
+	var k := radius / 20.0 * BAKE
 	var sh := 1.0 if species != Species.GHOST else 0.5
-	DrawUtil.soft_shadow(_shadow, Vector2(0, 19) * k, (16.0 if species != Species.CRAWLER else 19.0) * k, 4.8 * k, sh)
-
-
-func _render(i: int) -> void:
-	var saved := _frame
-	_frame = i
-	_ci = _frames[i]
+	DrawUtil.soft_shadow(ci, Vector2(0, 19) * k, (16.0 if species != Species.CRAWLER else 19.0) * k, 4.8 * k, sh)
 	_render_body()
 	_ci = self
-	_frame = saved
+
+
+## Canlı çizim yalnızca çığlıkçının ses halkaları için (atlas karesinin üstünde)
+func _draw() -> void:
+	if baking or scream <= 0.0:
+		return
+	var k := radius / 20.0
+	for i in 3:
+		var rr := (14.0 + i * 9.0 + scream * 10.0) * k
+		var c := Vector2(10.0 * facing, -18.0) * k
+		var a0 := -0.7 if facing > 0.0 else PI - 0.7
+		draw_arc(c, rr, a0, a0 + 1.4, 10, Color(1, 0.4, 0.85, 0.8 * scream), 2.0)
 
 
 func _process(delta: float) -> void:
@@ -94,9 +123,8 @@ func _process(delta: float) -> void:
 	if _anim_t >= interval:
 		_anim_t -= interval
 		_frame = 1 - _frame
-		if _frames.size() == 2:
-			_frames[_frame].visible = true
-			_frames[1 - _frame].visible = false
+		if _cells.size() == 2:
+			_sprite.region_rect = _cells[_frame].rect
 	_bob_t += delta * 7.0
 	match species:
 		Species.CRAWLER, Species.LEECH:
@@ -111,12 +139,13 @@ func _process(delta: float) -> void:
 
 
 func _render_body() -> void:
-	var k := radius / 20.0
+	var k0 := radius / 20.0
+	var k := k0 * _bake
 	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
 	# Adım karesine göre hafif squash & stretch (ayak hizası y=19 sabit kalır)
 	var st := 0.0 if species in [Species.CRAWLER, Species.LEECH, Species.GHOST] else (0.035 if _frame == 0 else -0.035)
 	_ci.draw_set_transform(Vector2(0, 19.0 * k * -st), 0.0, Vector2(k * (1.0 - st * 0.8), k * (1.0 + st)))
-	_w = outline_width / k
+	_w = outline_width / k0
 	match species:
 		Species.RUNNER: _draw_runner()
 		Species.CRAWLER: _draw_crawler()
@@ -276,7 +305,7 @@ func _draw_spitter() -> void:
 	var f := 1.0 if _frame == 0 else -1.0
 	_legs(f, main_color.darkened(0.45), 1.0)
 	_arm(Vector2(-4, -2), Vector2(14, 2 + f * 2.0), 5.0)
-	_ci.draw_set_transform(Vector2.ZERO, 0.25, Vector2(radius / 20.0, radius / 20.0))   # kambur
+	_ci.draw_set_transform(Vector2.ZERO, 0.25, Vector2(radius / 20.0 * _bake, radius / 20.0 * _bake))   # kambur
 	_torso(Rect2(-9, -7, 16, 17), main_color, true)
 	_circ(Vector2(8, -9), 7.0, Color("b8e05a"))     # şişmiş asit kesesi
 	_circ(Vector2(10, -11), 2.0, Color("e8ff9a"))
@@ -284,7 +313,7 @@ func _draw_spitter() -> void:
 	# salya / asit damlası
 	_ci.draw_line(Vector2(13, -11), Vector2(14, -4 + f), _c(Color("8fe03a")), 2.4)
 	_ci.draw_circle(Vector2(14, -3 + f), 2.2, _c(Color("8fe03a")))
-	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(radius / 20.0, radius / 20.0))
+	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(radius / 20.0 * _bake, radius / 20.0 * _bake))
 	_arm(Vector2(0, -2), Vector2(16, 4 - f * 2.0), 5.0)
 
 

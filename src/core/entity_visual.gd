@@ -12,13 +12,15 @@ var flash: float = 0.0:
 		flash = clampf(v, 0.0, 1.0)
 		if use_flash_material:
 			# Performans: yeniden çizmek yerine paylaşılan beyazlatma materyali aç/kapa
-			var m: Material = FLASH_MATERIAL if flash > 0.35 else null
+			var m: Material = FLASH_MATERIAL if flash > 0.35 else base_material
 			if material != m:
 				material = m
 		else:
 			queue_redraw()
 ## true: vurulma parlaması shader ile (yeniden çizim yok). Her karede zaten çizilen görseller false bırakır.
 var use_flash_material: bool = false
+## Parlama yokken kullanılan materyal (atlas sprite'ları için önçarpımlı materyal)
+var base_material: Material = null
 var facing: float = 1.0   ## 1 = sağa, -1 = sola bakıyor
 
 var _flash_tween: Tween

@@ -12,6 +12,7 @@ extends Node2D
 
 const WALL_THICKNESS := 200.0
 const CHUNKS := 4
+const PREMULT := preload("res://src/core/premult_material.tres")
 const SHADER := preload("res://src/game/arena/asphalt.gdshader")
 
 @export var size: Vector2 = Vector2(3200, 2400):   # yatay ekrana uygun: yana geniş
@@ -122,17 +123,36 @@ func _rebuild_visuals() -> void:
 	ground.material = mat
 	_visual_root.add_child(ground)
 
+	# Performans: işaretler + detaylar (yüzlerce çokgen) bir SubViewport dokusuna BİR KEZ çizilir,
+	# sahnede tek sprite olarak görünür. Çok büyük haritalarda (doku sınırı) canlı çizime düşer.
+	var holder: Node = _visual_root
+	if size.x <= 4096.0 and size.y <= 4096.0:
+		var vp := SubViewport.new()
+		vp.name = "DecalBake"
+		vp.size = Vector2i(ceili(size.x), ceili(size.y))
+		vp.transparent_bg = true
+		vp.disable_3d = true
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_visual_root.add_child(vp)
+		var spr := Sprite2D.new()
+		spr.name = "Decals"
+		spr.centered = false
+		spr.texture = vp.get_texture()
+		spr.material = PREMULT
+		_visual_root.add_child(spr)
+		holder = vp
+
 	var marks := Node2D.new()
 	marks.name = "Marks"
 	marks.draw.connect(_draw_marks.bind(marks))
-	_visual_root.add_child(marks)
+	holder.add_child(marks)
 
 	var chunks := _generate_details()
 	for key: Vector2i in chunks:
 		var c := Node2D.new()
 		c.name = "Detail_%d_%d" % [key.x, key.y]
 		c.draw.connect(_draw_details.bind(c, chunks[key]))
-		_visual_root.add_child(c)
+		holder.add_child(c)
 
 
 func _generate_details() -> Dictionary:
