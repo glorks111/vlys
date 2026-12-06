@@ -59,13 +59,19 @@ extends Resource
 
 @export_group("Malzeme ve XP")
 @export_range(0.0, 1.0) var leftover_material_carry: float = 1.0  ## yerde kalanın sonraki dalgaya aktarılan oranı
-## Sıradan zombinin malzeme düşürme ihtimali (boss/dev zombi hep düşürür). Kalabalık çok olduğu için < 1.
-@export_range(0.0, 1.0) var material_drop_chance: float = 1.0
-## Toplanan 1 malzeme kaç XP sayılır (düşürme ihtimali azalınca seviye hızı korunsun)
-@export var xp_per_material: float = 1.0
+## Sıradan zombinin malzeme düşürme ihtimali dalgayla azalır (boss/dev zombi hep düşürür):
+## ihtimal = clamp(baş - dalga_başına × (dalga-1), en_az, 1). Zombi sayısı arttıkça ekonomi şişmesin.
+## XP bundan etkilenmez: 1 malzeme = 1 / ihtimal XP (seviye hızı her dalgada aynı kalır).
+@export_range(0.0, 1.0) var material_drop_start: float = 1.0
+@export var material_drop_per_wave: float = 0.0
+@export_range(0.0, 1.0) var material_drop_min: float = 1.0
 @export_group("Hasar")
-## Her zombi temas halinde en fazla bu aralıkla vurur (sarılınca hasar zombi sayısıyla artar)
-@export var contact_hit_cooldown: float = 0.8
+## Her zombi temas halinde en fazla bu aralıkla vurur
+@export var contact_hit_cooldown: float = 1.0
+## Oyuncunun saniyede alabileceği en fazla temas vuruşu (kalabalık sınırı) dalgayla büyür:
+## taban + dalga_başına × (dalga-1). Erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
+@export var contact_hits_base: float = 2.0
+@export var contact_hits_per_wave: float = 0.25
 ## Can çalma en fazla bu aralıkla 1 can verir (saniyede ~1/aralık can sınırı)
 @export var life_steal_interval: float = 0.15
 @export_group("Malzeme ve XP")
@@ -145,6 +151,14 @@ const MIN_DANGER := 1
 
 func min_danger() -> int:
 	return mini(MIN_DANGER, max_danger())
+
+
+func material_drop_chance(wave: int) -> float:
+	return clampf(material_drop_start - material_drop_per_wave * float(wave - 1), material_drop_min, 1.0)
+
+
+func contact_hits_per_second(wave: int) -> float:
+	return contact_hits_base + contact_hits_per_wave * float(maxi(wave, 1) - 1)
 
 
 func max_danger() -> int:

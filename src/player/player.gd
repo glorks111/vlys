@@ -38,6 +38,7 @@ var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
 var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
 var _invuln_timer: float = 0.0     ## darbe sonrası kısa dokunulmazlık
 var _granted_timer: float = 0.0    ## kaçış/ulti/aşı dokunulmazlığı (her hasarı engeller)
+var _contact_tokens: float = 2.0   ## kalabalık sınırı: her temas vuruşu 1 jeton harcar
 var _regen_timer: float = 0.0
 var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
 var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
@@ -113,6 +114,8 @@ static func armor_multiplier(armor: float) -> float:
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
 	_granted_timer = maxf(_granted_timer - delta, 0.0)
+	var hps := RunState.get_config().contact_hits_per_second(RunState.wave)
+	_contact_tokens = minf(_contact_tokens + hps * delta, maxf(hps, 1.0))
 	_tick_regen(delta)
 	if controls_enabled and not is_dead and character:
 		for a in character.abilities:
@@ -243,11 +246,15 @@ func grant_invulnerability(t: float) -> void:
 	_granted_timer = maxf(_granted_timer, t)
 
 
-## crowd: zombi teması. Darbe sonrası dokunulmazlığı yok sayar (her zombi kendi aralığıyla vurur),
-## yalnızca kaçış/ulti dokunulmazlığı engeller. Sarsıntı/titreşim yine darbe aralığıyla sınırlı.
+## crowd: zombi teması. Darbe sonrası dokunulmazlığı yok sayar (her zombi kendi aralığıyla vurur);
+## bunun yerine saniyede en fazla contact_hits_per_second(dalga) vuruş geçer. Kaçış/ulti dokunulmazlığı engeller. Sarsıntı/titreşim yine darbe aralığıyla sınırlı.
 func take_damage(amount: float, crowd: bool = false) -> void:
 	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or (_invuln_timer > 0.0 and not crowd):
 		return
+	if crowd:
+		if _contact_tokens < 1.0:
+			return   # bu saniyenin kalabalık sınırı doldu
+		_contact_tokens -= 1.0
 	var feedback := _invuln_timer <= 0.0
 	_invuln_timer = invulnerability_time
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
