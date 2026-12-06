@@ -17,7 +17,7 @@ var wave_manager: WaveManager
 var _step: int = Step.MOVE
 var _progress: float = 0.0
 var _last_pos: Vector2
-var _mat_start: int = 0
+var _mat_last: int = 0     ## COLLECT: son görülen malzeme; yalnızca artışlar sayılır (mağazada harcama ilerlemeyi silmez)
 var _t: float = 0.0
 var _panel: PanelContainer
 var _label: Label
@@ -128,8 +128,10 @@ func _on_kill(_e: Node2D, _p: Vector2) -> void:
 
 func _on_materials(amount: int) -> void:
 	if _step == Step.COLLECT:
-		_count.text = "%d/%d" % [clampi(amount - _mat_start, 0, COLLECT_TARGET), COLLECT_TARGET]
-		if amount - _mat_start >= COLLECT_TARGET:
+		_progress += maxi(amount - _mat_last, 0)
+		_mat_last = amount
+		_count.text = "%d/%d" % [mini(int(_progress), COLLECT_TARGET), COLLECT_TARGET]
+		if _progress >= COLLECT_TARGET:
 			_enter(Step.ULTI)
 
 
@@ -145,7 +147,7 @@ func _enter(step: int) -> void:
 			_label.text = tr("TUT_KILL")
 			_count.text = "0/%d" % KILL_TARGET
 		Step.COLLECT:
-			_mat_start = RunState.materials
+			_mat_last = RunState.materials
 			_label.text = tr("TUT_COLLECT")
 			_count.text = "0/%d" % COLLECT_TARGET
 		Step.ULTI:
