@@ -111,6 +111,7 @@ jobs:
           grep -q "\[Vlys\] Dalga 20 bitti" smoke3.log || { echo "::error::20. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sonsuz mod başladı" smoke3.log || { echo "::error::Sonsuz mod başlamadı"; exit 1; }
           grep -q "\[Vlys\] Çift boss geldi" smoke3.log || { echo "::error::Tehlike 5 çift dev gelmedi"; exit 1; }
+          grep -q "\[Vlys\] Başarım açıldı: survivor" smoke3.log || { echo "::error::Hayatta Kalan başarımı açılmadı"; exit 1; }
           grep -q "\[Vlys\] Başarım açıldı: apocalypse_night" smoke3.log || { echo "::error::Kıyamet Gecesi başarımı açılmadı"; exit 1; }
 
       - name: Duman testi 4 (Tehlike 5 mekanikleri, dalga 11 gece + 12 sürü)
@@ -128,7 +129,6 @@ jobs:
           grep -q "\[Vlys\] Zombi yeniden kalktı" smoke4.log || { echo "::error::Zombi yeniden kalkmadı"; exit 1; }
           grep -q "\[Vlys\] Dalga 11 bitti" smoke4.log || { echo "::error::11. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sürü geldi" smoke4.log || { echo "::error::Koşucu sürüsü gelmedi"; exit 1; }
-          grep -q "\[Vlys\] Başarım açıldı: survivor" smoke4.log || { echo "::error::Hayatta Kalan başarımı açılmadı"; exit 1; }
 
       - name: Ekran görüntüleri (gerçek render, sanal ekran)
         # Görselleri kontrol etmek için: build/web/screens/*.png olarak yayınlanır
