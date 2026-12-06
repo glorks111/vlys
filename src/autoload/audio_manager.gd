@@ -9,6 +9,8 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _last_played: Dictionary = {}   # stream instance id -> msec
 var _music: AudioStreamPlayer
+var sfx_cache: Dictionary = {}   ## Sfx kayıt defterinin yüklenmiş sesleri (statik değil: kapanışta düğümle birlikte serbest kalır)
+var _hitstop_active: bool = false
 
 
 func _ready() -> void:
@@ -25,8 +27,10 @@ func _ready() -> void:
 
 ## Kapanışta statik ses önbelleklerini boşalt (aksi halde "resources still in use at exit")
 func _exit_tree() -> void:
-	Sfx.clear_cache()
+	sfx_cache.clear()
 	UiSound.clear_cache()
+	if _hitstop_active:
+		Engine.time_scale = 1.0
 	for p in _sfx_players:
 		p.stream = null
 	_music.stream = null
@@ -65,3 +69,19 @@ func stop_music(fade_time: float = 0.6) -> void:
 	var tw := create_tween()
 	tw.tween_property(_music, "volume_db", -40.0, fade_time)
 	tw.tween_callback(_music.stop)
+
+
+## Hitstop: oyun gerçek zamanda `duration` sn boyunca neredeyse durur (ağır vuruş hissi).
+## Kombo yavaş çekimi gibi başka bir zaman ölçeği etkinse karışmaz.
+func hitstop(duration: float, scale: float = 0.05) -> void:
+	if _hitstop_active or not is_equal_approx(Engine.time_scale, 1.0) or get_tree().paused:
+		return
+	_hitstop_active = true
+	Engine.time_scale = scale
+	get_tree().create_timer(duration, true, false, true).timeout.connect(_end_hitstop.bind(scale))
+
+
+func _end_hitstop(scale: float) -> void:
+	if is_equal_approx(Engine.time_scale, scale):
+		Engine.time_scale = 1.0
+	_hitstop_active = false

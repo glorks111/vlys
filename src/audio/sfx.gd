@@ -25,20 +25,16 @@ const SHOT := {
 }
 const HEAVY_MELEE := [&"hammer", &"axe", &"bat", &"spiked_bat", &"scythe", &"wrench"]
 
-static var _cache: Dictionary = {}
 static var _pickup_chain: int = 0
 static var _pickup_last_ms: int = 0
 
 
-static func clear_cache() -> void:
-	_cache.clear()
-
-
 static func stream(name: StringName) -> AudioStream:
-	if not _cache.has(name):
+	var cache: Dictionary = Audio.sfx_cache
+	if not cache.has(name):
 		var path := SFX_PATH % name
-		_cache[name] = load(path) if ResourceLoader.exists(path) else null
-	return _cache[name]
+		cache[name] = load(path) if ResourceLoader.exists(path) else null
+	return cache[name]
 
 
 static func play(name: StringName, db_offset: float = 0.0, pitch: float = 1.0, variance: float = 0.08) -> void:
