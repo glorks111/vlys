@@ -8,8 +8,9 @@ extends RefCounted
 const OUTLINE := Color("2b1d2e")
 const LIGHT_TOP := 0.22     ## üst kenar ne kadar açılır
 const SHADE_BOTTOM := 0.30  ## alt kenar ne kadar koyulaşır
+const SHADOW_TEX := preload("res://assets/fx/soft_shadow.tres")
 
-## Gölgelendirmeyi geçici kapatmak için (ör. düz UI ikonları)
+## Gradyan/ışık detayları. Düşük grafik kalitesinde kapatılır (Settings.apply_quality)
 static var shading: bool = true
 
 
@@ -155,12 +156,10 @@ static func line(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, w: float, w
 			ci.draw_line(a + off, b + off, Color(col.lightened(0.45), 0.6), maxf(w * 0.22, 1.0), true)
 
 
-## Yumuşak, kenarları bulanık gölge (katmanlı elipsler)
+## Yumuşak, kenarları bulanık gölge: tek radyal gradyan dokusu (hızlı, toplu çizilir)
 static func soft_shadow(ci: CanvasItem, center: Vector2, rx: float, ry: float, strength: float = 1.0) -> void:
-	const LAYERS := 4
-	for i in LAYERS:
-		var k := 1.0 + 0.16 * float(LAYERS - 1 - i)
-		ci.draw_colored_polygon(ellipse_points(center, rx * k, ry * k, 18), Color(0, 0, 0, 0.075 * strength))
+	var half := Vector2(rx, ry) * 1.48
+	ci.draw_texture_rect(SHADOW_TEX, Rect2(center - half, half * 2.0), false, Color(1, 1, 1, strength))
 
 
 ## Geriye dönük uyum: tüm eski gölge çağrıları artık yumuşak gölge çizer

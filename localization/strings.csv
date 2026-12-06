@@ -374,3 +374,8 @@ HINT_LEVELUP,"Every level-up and every wave end gives you a free upgrade. Pick o
 HINT_SHOP,"Buy weapons and items with materials. Two of the same weapon? Select one and MERGE it for a stronger tier!","Malzemeyle silah ve eşya al. Aynı silahtan iki tane mi var? Birini seç ve BİRLEŞTİR, daha güçlü olsun!"
 SETTINGS_TUTORIAL,Tutorial,Eğitim
 SETTINGS_TUTORIAL_PLAY,PLAY,OYNA
+SETTINGS_GRAPHICS,Graphics,Grafik
+SETTINGS_Q_AUTO,AUTO,OTOMATİK
+SETTINGS_Q_HIGH,HIGH,YÜKSEK
+SETTINGS_Q_LOW,LOW,DÜŞÜK
+SETTINGS_FPS,FPS Counter,FPS Göstergesi

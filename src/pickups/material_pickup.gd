@@ -10,12 +10,23 @@ const COLLECT_DISTANCE := 28.0
 static var all: Array[MaterialPickup] = []
 
 var value: int = 1:
-	set(v): value = v; queue_redraw()
+	set(v):
+		value = v
+		queue_redraw()
+		if _gem:
+			_gem.queue_redraw()
 
 var _attracted: bool = false
 var _velocity: Vector2 = Vector2.ZERO
 var _scatter: Vector2 = Vector2.ZERO
 var _t: float = 0.0
+var _gem: Node2D   # kristal: bir kez çizilir, süzülmesi yalnızca konumla (her karede çizim yok)
+
+
+func _ready() -> void:
+	_gem = Node2D.new()
+	_gem.draw.connect(_draw_gem)
+	add_child(_gem)
 
 
 ## Bir noktaya `amount` kadar malzeme düşürür.
@@ -72,7 +83,9 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	if not _attracted:
-		queue_redraw()   # süzülme + parıltı animasyonu
+		_gem.position.y = sin(_t * 4.0) * 2.5   # süzülme
+	elif _gem.position.y != 0.0:
+		_gem.position.y = 0.0
 	var player := Game.get_player()
 	if player == null:
 		return
@@ -98,30 +111,34 @@ func _physics_process(delta: float) -> void:
 		Pools.despawn(self)
 
 
+func _size() -> float:
+	return 9.0 + minf(float(value - 1), 6.0) * 1.2
+
+
 func _draw() -> void:
-	var s := 9.0 + minf(float(value - 1), 6.0) * 1.2
-	var bob := 0.0 if _attracted else sin(_t * 4.0) * 2.5
-	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
-	# Yumuşak gölge (zıpladıkça küçülür)
-	DrawUtil.soft_shadow(self, Vector2(0, s + 4), s * (0.75 - bob * 0.02), 3.0)
-	var o := Vector2(0, -3.0 + bob)
+	var s := _size()
+	DrawUtil.soft_shadow(self, Vector2(0, s + 4), s * 0.75, 3.0)
+
+
+func _draw_gem() -> void:
+	var s := _size()
+	var g := _gem
+	var o := Vector2(0, -3.0)
 	# Parlayan hale: yerde rahat fark edilsin
-	for i in 3:
-		draw_circle(o, s * (2.1 - i * 0.45), Color(0.45, 1.0, 0.55, (0.07 + 0.05 * pulse) * (i + 1) * 0.6))
+	for i in 2:
+		g.draw_circle(o, s * (2.0 - i * 0.6), Color(0.45, 1.0, 0.55, 0.11 * (i + 1)))
 	var top := o + Vector2(0, -s)
 	var right := o + Vector2(s * 0.75, 0)
 	var bottom := o + Vector2(0, s)
 	var left := o + Vector2(-s * 0.75, 0)
 	var outline := PackedVector2Array([top, right, bottom, left, top])
-	draw_polyline(outline, DrawUtil.OUTLINE, 4.5, true)
+	g.draw_polyline(outline, DrawUtil.OUTLINE, 4.5)
 	# Dört yüzlü kristal: sol üst açık, sağ alt koyu
-	draw_colored_polygon(PackedVector2Array([top, o, left]), Color("b6ffc4"))
-	draw_colored_polygon(PackedVector2Array([top, right, o]), Color("74ec8f"))
-	draw_colored_polygon(PackedVector2Array([left, o, bottom]), Color("43c466"))
-	draw_colored_polygon(PackedVector2Array([o, right, bottom]), Color("26904a"))
-	draw_polyline(outline, DrawUtil.OUTLINE, 2.0, true)
+	g.draw_colored_polygon(PackedVector2Array([top, o, left]), Color("b6ffc4"))
+	g.draw_colored_polygon(PackedVector2Array([top, right, o]), Color("74ec8f"))
+	g.draw_colored_polygon(PackedVector2Array([left, o, bottom]), Color("43c466"))
+	g.draw_colored_polygon(PackedVector2Array([o, right, bottom]), Color("26904a"))
 	# Parıltı
 	var sp := o + Vector2(-s * 0.28, -s * 0.42)
-	var k := 2.0 + 2.0 * pulse
-	draw_line(sp - Vector2(k, 0), sp + Vector2(k, 0), Color(1, 1, 1, 0.9), 1.5, true)
-	draw_line(sp - Vector2(0, k), sp + Vector2(0, k), Color(1, 1, 1, 0.9), 1.5, true)
+	g.draw_line(sp - Vector2(3, 0), sp + Vector2(3, 0), Color(1, 1, 1, 0.9), 1.5)
+	g.draw_line(sp - Vector2(0, 3), sp + Vector2(0, 3), Color(1, 1, 1, 0.9), 1.5)

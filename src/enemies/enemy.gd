@@ -222,7 +222,7 @@ func _ai_screamer(delta: float, dir: Vector2, dist: float) -> Vector2:
 	if _state == AiState.WINDUP:
 		_state_timer -= delta
 		visual.scream = clampf(1.0 - _state_timer / 0.8, 0.0, 1.0)
-		visual.queue_redraw()
+		visual.refresh()
 		if _state_timer <= 0.0:
 			_state = AiState.MOVE
 			visual.scream = 0.0

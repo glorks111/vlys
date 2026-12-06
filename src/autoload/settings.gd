@@ -12,6 +12,19 @@ var screen_shake: bool = true
 var damage_numbers: bool = true
 var particles: bool = true
 var locale: String = ""
+## Grafik kalitesi: auto = yüksekle başlar, FPS uzun süre düşük kalırsa düşüğe iner
+var quality: String = "auto"   ## "auto" | "high" | "low"
+var show_fps: bool = false
+
+## Şu an uygulanan kalite (auto modunda oturum içinde düşebilir)
+var low_graphics: bool = false
+var _auto_dropped: bool = false
+var _fps_acc: float = 0.0
+var _fps_frames: int = 0
+var _fps_bad_windows: int = 0
+var _fps_layer: CanvasLayer
+var _fps_label: Label
+var _fps_t: float = 0.0
 
 
 func _ready() -> void:
@@ -33,6 +46,10 @@ func load_settings() -> void:
 	damage_numbers = bool(cfg.get_value("feel", "damage_numbers", damage_numbers))
 	particles = bool(cfg.get_value("feel", "particles", particles))
 	locale = str(cfg.get_value("general", "locale", _detect_locale()))
+	quality = str(cfg.get_value("graphics", "quality", quality))
+	if not (quality in ["auto", "high", "low"]):
+		quality = "auto"
+	show_fps = bool(cfg.get_value("graphics", "show_fps", show_fps))
 	if not (locale in SUPPORTED_LOCALES):
 		locale = "en"
 
@@ -46,6 +63,8 @@ func save_settings() -> void:
 	cfg.set_value("feel", "damage_numbers", damage_numbers)
 	cfg.set_value("feel", "particles", particles)
 	cfg.set_value("general", "locale", locale)
+	cfg.set_value("graphics", "quality", quality)
+	cfg.set_value("graphics", "show_fps", show_fps)
 	cfg.save(PATH)
 
 
@@ -53,7 +72,72 @@ func apply() -> void:
 	_set_bus_volume("Music", music_volume)
 	_set_bus_volume("SFX", sfx_volume)
 	TranslationServer.set_locale(locale)
+	_apply_quality()
+	_update_fps_label()
 	Events.settings_changed.emit()
+
+
+# ---------------- Grafik / performans ----------------
+
+func _apply_quality() -> void:
+	var low := quality == "low" or (quality == "auto" and _auto_dropped) \
+		or "--low-gfx" in OS.get_cmdline_user_args()
+	if low == low_graphics and DrawUtil.shading == not low:
+		return
+	low_graphics = low
+	DrawUtil.shading = not low
+	# Düşük: sahne temel çözünürlükte (1280x720 tabanı) çizilip ekrana büyütülür;
+	# yüksek DPI telefonlarda/tarayıcıda piksel yükünü büyük ölçüde azaltır.
+	var root := get_tree().root
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if low else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	print("[Vlys] Grafik kalitesi: %s" % ("düşük" if low else "yüksek"))
+
+
+## Otomatik kalite izleme: test/CI argümanlarıyla çalışırken kapalı (ekran görüntüleri sabit kalsın)
+func _auto_enabled() -> bool:
+	return quality == "auto" and not _auto_dropped and OS.get_cmdline_user_args().is_empty() \
+		and DisplayServer.get_name() != "headless"
+
+
+func _process(delta: float) -> void:
+	if _auto_enabled() and not get_tree().paused and Engine.time_scale > 0.5:
+		_fps_acc += delta
+		_fps_frames += 1
+		if _fps_acc >= 3.0:
+			var fps := _fps_frames / _fps_acc
+			_fps_acc = 0.0
+			_fps_frames = 0
+			_fps_bad_windows = _fps_bad_windows + 1 if fps < 45.0 else 0
+			if _fps_bad_windows >= 2:   # ~6 sn boyunca 45 FPS altı
+				_auto_dropped = true
+				print("[Vlys] Otomatik grafik: FPS düşük (%.0f), düşük kaliteye geçildi" % fps)
+				_apply_quality()
+	if _fps_label:
+		_fps_t -= delta
+		if _fps_t <= 0.0:
+			_fps_t = 0.5
+			var f := Engine.get_frames_per_second()
+			_fps_label.text = "%d FPS" % f
+			_fps_label.modulate = Color("8fe03a") if f >= 50 else (Color("ffd84a") if f >= 30 else Color("ff5a4a"))
+
+
+func _update_fps_label() -> void:
+	if show_fps and _fps_label == null:
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.layer = 120
+		add_child(_fps_layer)
+		_fps_label = Label.new()
+		_fps_label.position = Vector2(8, 4)
+		_fps_label.add_theme_font_size_override("font_size", 20)
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 6)
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fps_label.text = "-- FPS"
+		_fps_layer.add_child(_fps_label)
+	elif not show_fps and _fps_label:
+		_fps_layer.queue_free()
+		_fps_layer = null
+		_fps_label = null
 
 
 ## Ayarlar ekranından tek bir değeri değiştirmek için: Settings.set_option("vibration", false)

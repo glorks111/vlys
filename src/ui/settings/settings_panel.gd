@@ -28,15 +28,15 @@ func _ready() -> void:
 	st.set_corner_radius_all(8)
 	st.content_margin_left = 34
 	st.content_margin_right = 34
-	st.content_margin_top = 24
-	st.content_margin_bottom = 24
+	st.content_margin_top = 14
+	st.content_margin_bottom = 14
 	st.shadow_color = Color(0, 0, 0, 0.6)
 	st.shadow_size = 16
 	panel.add_theme_stylebox_override("panel", st)
 	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
 	_rows = VBoxContainer.new()
-	_rows.add_theme_constant_override("separation", 14)
+	_rows.add_theme_constant_override("separation", 6)
 	panel.add_child(_rows)
 	_build()
 	Events.settings_changed.connect(_on_locale_maybe_changed)
@@ -46,14 +46,25 @@ func _build() -> void:
 	_locale = Settings.locale
 	for c in _rows.get_children():
 		c.queue_free()
-	_rows.add_child(UiKit.label(tr("SETTINGS_TITLE"), 38, Color("ff7a4a")))
+	_rows.add_child(UiKit.label(tr("SETTINGS_TITLE"), 32, Color("ff7a4a")))
 	_slider_row(tr("SETTINGS_MUSIC"), "music_volume")
 	_slider_row(tr("SETTINGS_SFX"), "sfx_volume")
 	_toggle_row(tr("SETTINGS_SHAKE"), "screen_shake")
 	_toggle_row(tr("SETTINGS_VIBRATION"), "vibration")
 	_toggle_row(tr("SETTINGS_DAMAGE_NUMBERS"), "damage_numbers")
+	var gfx := _row(tr("SETTINGS_GRAPHICS"))
+	var qnames := {"auto": "SETTINGS_Q_AUTO", "high": "SETTINGS_Q_HIGH", "low": "SETTINGS_Q_LOW"}
+	var qcols := {"auto": Color("3f6a8a"), "high": Color("3f7a2a"), "low": Color("7a5a2a")}
+	var qb := UiKit.button(tr(qnames[Settings.quality]), 24, Vector2(220, 52), qcols[Settings.quality])
+	qb.pressed.connect(func() -> void:
+		UiSound.click()
+		var order := ["auto", "high", "low"]
+		Settings.set_option("quality", order[(order.find(Settings.quality) + 1) % order.size()])
+		_build())
+	gfx.add_child(qb)
+	_toggle_row(tr("SETTINGS_FPS"), "show_fps")
 	var lang := _row(tr("SETTINGS_LANGUAGE"))
-	var lb := UiKit.button("Türkçe" if Settings.locale == "tr" else "English", 24, Vector2(220, 60), Color("5a4a40"))
+	var lb := UiKit.button("Türkçe" if Settings.locale == "tr" else "English", 24, Vector2(220, 52), Color("5a4a40"))
 	lb.pressed.connect(func() -> void:
 		UiSound.click()
 		Settings.set_option("locale", "en" if Settings.locale == "tr" else "tr"))
@@ -61,7 +72,7 @@ func _build() -> void:
 	var scene := get_tree().current_scene
 	if scene and scene.scene_file_path == GameConst.SCENE_MAIN_MENU:   # run sırasında değil, yalnızca menüden
 		var tut := _row(tr("SETTINGS_TUTORIAL"))
-		var tb := UiKit.button(tr("SETTINGS_TUTORIAL_PLAY"), 24, Vector2(220, 60), Color("3f6a8a"))
+		var tb := UiKit.button(tr("SETTINGS_TUTORIAL_PLAY"), 24, Vector2(220, 52), Color("3f6a8a"))
 		tb.pressed.connect(func() -> void:
 			UiSound.click()
 			Tutorial.start_run())
@@ -75,7 +86,7 @@ func _build() -> void:
 func _row(title: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
-	row.custom_minimum_size = Vector2(0, 60)
+	row.custom_minimum_size = Vector2(0, 52)
 	var l := UiKit.label(title, 26, Color("e8e2da"), HORIZONTAL_ALIGNMENT_LEFT)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -119,7 +130,7 @@ func _slider_row(title: String, key: String) -> void:
 func _toggle_row(title: String, key: String) -> void:
 	var row := _row(title)
 	var on := bool(Settings.get(key))
-	var b := UiKit.button(tr("SETTINGS_ON") if on else tr("SETTINGS_OFF"), 24, Vector2(140, 60), Color("3f7a2a") if on else Color("6a3030"))
+	var b := UiKit.button(tr("SETTINGS_ON") if on else tr("SETTINGS_OFF"), 24, Vector2(140, 52), Color("3f7a2a") if on else Color("6a3030"))
 	b.pressed.connect(func() -> void:
 		UiSound.click()
 		Settings.set_option(key, not bool(Settings.get(key)))

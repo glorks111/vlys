@@ -175,7 +175,7 @@ jobs:
 
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer 2>&1 | tee smoke2.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer --low-gfx 2>&1 | tee smoke2.log || true
           grep "\[Vlys\]" smoke2.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke2.log; then
             echo "::error::7. dalga testinde hata oluştu (yukarıya bakın)"
@@ -185,6 +185,7 @@ jobs:
           grep -q "\[Vlys\] Elit doğdu" smoke2.log || { echo "::error::Elit doğmadı"; exit 1; }
           grep -q "\[Vlys\] Taret kuruldu" smoke2.log || { echo "::error::Mühendis taret kurmadı"; exit 1; }
           grep -q "\[Vlys\] Barikat kuruldu" smoke2.log || { echo "::error::Mühendis barikat kurmadı"; exit 1; }
+          grep -q "\[Vlys\] Grafik kalitesi: düşük" smoke2.log || { echo "::error::Düşük grafik uygulanmadı"; exit 1; }
 
       - name: Duman testi 3 (Tehlike 5, 20. dalga çift boss -> zafer -> Sonsuz Mod)
         run: |
@@ -241,6 +242,8 @@ jobs:
             --fixed-fps 60 --quit-after 90 res://src/tools/gallery.tscn -- --shot=$S/gallery.png@60 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --low-gfx --shot=$S/game_low.png@1200 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1940 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1920 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
