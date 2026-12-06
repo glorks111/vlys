@@ -30,6 +30,10 @@ static var _pickup_chain: int = 0
 static var _pickup_last_ms: int = 0
 
 
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 static func stream(name: StringName) -> AudioStream:
 	if not _cache.has(name):
 		var path := SFX_PATH % name

@@ -6,6 +6,12 @@ static var _click: AudioStreamWAV
 static var _dash: AudioStreamWAV
 
 
+static func clear_cache() -> void:
+	_hover = null
+	_click = null
+	_dash = null
+
+
 static func hover() -> void:
 	if _hover == null:
 		_hover = _tone(1400.0, 0.035, 0.18, 0.0)

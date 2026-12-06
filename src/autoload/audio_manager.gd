@@ -23,6 +23,15 @@ func _ready() -> void:
 	add_child(_music)
 
 
+## Kapanışta statik ses önbelleklerini boşalt (aksi halde "resources still in use at exit")
+func _exit_tree() -> void:
+	Sfx.clear_cache()
+	UiSound.clear_cache()
+	for p in _sfx_players:
+		p.stream = null
+	_music.stream = null
+
+
 func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variance: float = 0.08, pitch: float = 1.0) -> void:
 	if stream == null:
 		return
