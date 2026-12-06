@@ -243,9 +243,7 @@ func _queue_group(data: EnemyData, count: int, hp_ratio: float = 1.0) -> void:
 		return
 	var pos := arena.random_edge_point(RunState.rng, player.global_position, 380.0, 80.0)
 	var telegraph := telegraph_time()
-	if data.behavior == EnemyData.Behavior.LEECH and not test_pool.is_empty():   # test: sülük tam yanında belirsin
-		pos = arena.clamp_inside(player.global_position + Vector2.from_angle(RunState.rng.randf() * TAU) * 50.0, 60.0)
-	elif data.behavior == EnemyData.Behavior.DIGGER:   # kazıcı: oyuncunun yakınında yerden çıkar
+	if data.behavior == EnemyData.Behavior.DIGGER:   # kazıcı: oyuncunun yakınında yerden çıkar
 		pos = arena.clamp_inside(player.global_position + Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf_range(210.0, 320.0), 60.0)
 		telegraph *= 1.5
 	var marker := Pools.spawn(MARKER_SCENE, markers_root if markers_root else enemies_root) as SpawnMarker
@@ -267,7 +265,10 @@ func _tick_pending(delta: float) -> void:
 		var spread := 18.0 * sqrt(float(count))
 		for j in count:
 			var offset := Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf() * spread
-			var e := spawn_enemy_now(data, marker.global_position + offset)
+			var at := marker.global_position + offset
+			if data.behavior == EnemyData.Behavior.LEECH and not test_pool.is_empty() and Game.get_player():
+				at = Game.get_player().global_position + Vector2.from_angle(RunState.rng.randf() * TAU) * 30.0   # test: doğrudan temas
+			var e := spawn_enemy_now(data, at)
 			if e and hp_ratio != 1.0:
 				e.max_hp *= hp_ratio
 				e.hp = e.max_hp
