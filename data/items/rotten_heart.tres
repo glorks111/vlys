@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+attack_speed_pct = 30.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"rotten_heart"
+name_key = "ITEM_ROTTEN_HEART"
+desc_key = "ITEM_ROTTEN_HEART_DESC"
+rarity = 2
+price = 50
+stats = SubResource("S")
+max_count = 1
+tags = PackedStringArray("cursed", "no_regen")
+color = Color(0.35, 0.5, 0.2, 1)

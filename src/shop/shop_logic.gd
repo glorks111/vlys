@@ -28,7 +28,7 @@ static func refill(offers: Array) -> Array:
 		if o.get("locked", false):
 			kept.append(o)
 	var out := kept.duplicate()
-	var need := cfg.slot_count - out.size()
+	var need := cfg.slot_count + RunState.item_tag_count("shop_slot") - out.size()   # Sığınak Haritası
 	var weapons_now := 0
 	for o in out:
 		if o["type"] == "weapon":

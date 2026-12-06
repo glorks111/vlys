@@ -132,7 +132,7 @@ func item_tag_count(tag: String) -> int:
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
 	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
-	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus + event_material_bonus) * get_danger().material_multiplier
+	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus + event_material_bonus + 0.5 * item_tag_count("material_50")) * get_danger().material_multiplier
 	if mult > 1.0:
 		var extra := value * (mult - 1.0)
 		value += int(extra) + (1 if rng.randf() < fmod(extra, 1.0) else 0)

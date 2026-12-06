@@ -65,6 +65,11 @@ func _ready() -> void:
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
+	if "--test-t4" in OS.get_cmdline_user_args():   # CI: Tier IV güçleri + sinerjiler + efsanevi eşyalar
+		RunState.weapons = [{"family": "pistol", "tier": 4}, {"family": "molotov", "tier": 4}, {"family": "smg", "tier": 4},
+			{"family": "flamethrower", "tier": 4}, {"family": "machete", "tier": 4}, {"family": "revolver", "tier": 4}]
+		for id in ["gunpowder", "magnet_glove", "adrenaline", "shelter_map", "vaccine", "bloody_bag"]:
+			RunState.add_item(id)
 	arena.apply_theme(MapDB.get_map(RunState.map_id))
 	print("[Vlys] Harita: %s" % RunState.map_id)
 	player.apply_character()
@@ -148,6 +153,7 @@ func _start_wave() -> void:
 	if night:
 		print("[Vlys] Gece dalgası | dalga: %d" % RunState.wave)
 	run_events.on_wave_start(RunState.wave, curse)
+	Synergy.on_wave_start(player)
 	wave_manager.start_wave(RunState.wave)
 
 
@@ -281,6 +287,8 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: zayıf boss'lar")
 		elif arg.begins_with("--map="):
 			RunState.map_id = arg.get_slice("=", 1)
+		elif arg == "--synergy-test":
+			Synergy.test_force = true
 		elif arg == "--events-test":
 			RunEvents.test_all = true
 		elif arg == "--full-rage":
@@ -309,6 +317,7 @@ func _test_character() -> String:
 func _clear_battlefield() -> void:
 	player.on_wave_end()
 	run_events.on_wave_end()
+	Synergy.on_wave_end()
 	Hazard.clear_all(get_tree())
 	night_overlay.set_night(false)
 	hud.set_night(false)

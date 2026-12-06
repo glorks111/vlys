@@ -82,12 +82,15 @@ func refresh_stats() -> void:
 	stats.add_block(RunState.item_stats())
 	var old_max := max_hp
 	var hp_mult := character.max_hp_multiplier if character else 1.0
+	hp_mult *= pow(0.75, RunState.item_tag_count("max_hp_075"))   # Kanlı Çanta (lanetli)
 	max_hp = maxf(1.0, roundf((base_max_hp + stats.max_hp + RunState.level) * hp_mult))
 	if max_hp > old_max:
 		hp += max_hp - old_max   # maks can artınca mevcut can da artar
 	hp = minf(hp, max_hp)
 	move_speed_pct = stats.move_speed_pct
 	pickup_radius = base_pickup_radius * maxf(1.0 + stats.pickup_range / 100.0, 0.2)
+	if RunState.item_tag_count("auto_collect") > 0:   # Mıknatıslı Eldiven
+		pickup_radius = 5000.0
 	_recalculate_speed()
 	Events.player_health_changed.emit(hp, max_hp)
 
@@ -163,7 +166,7 @@ func _recalculate_speed() -> void:
 ## Can Yenileme: N puanda her (5 / (1 + (N-1)*0.45)) saniyede 1 can
 func _tick_regen(delta: float) -> void:
 	var regen := stats.hp_regen
-	if regen <= 0.0 or is_dead or hp >= max_hp:
+	if regen <= 0.0 or is_dead or hp >= max_hp or RunState.item_tag_count("no_regen") > 0:
 		_regen_timer = 0.0
 		return
 	_regen_timer += delta
@@ -243,6 +246,14 @@ func take_damage(amount: float) -> void:
 	Events.player_health_changed.emit(hp, max_hp)
 	Events.screen_shake_requested.emit(0.35, 0.25)
 	Settings.vibrate(40)
+	if hp <= 0.0 and not RunState.revive_used and RunState.item_tag_count("revive30") > 0:
+		RunState.revive_used = true   # Zombi Aşısı: bir kez %30 canla kalk
+		hp = maxf(1.0, roundf(max_hp * 0.3))
+		_invuln_timer = 2.0
+		Fx.text(global_position + Vector2(0, -90), tr("ITEM_VACCINE_PROC"), Color("7ad07a"), true)
+		Events.player_health_changed.emit(hp, max_hp)
+		print("[Vlys] Zombi Aşısı: yeniden kalkıldı")
+		return
 	if hp <= 0.0:
 		is_dead = true
 		Events.player_died.emit()

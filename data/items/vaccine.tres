@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+
+
+[resource]
+script = ExtResource("1_it")
+id = &"vaccine"
+name_key = "ITEM_VACCINE"
+desc_key = "ITEM_VACCINE_DESC"
+rarity = 3
+price = 95
+stats = SubResource("S")
+max_count = 1
+tags = PackedStringArray("revive30")
+color = Color(0.45, 0.95, 0.55, 1)

@@ -104,6 +104,18 @@ jobs:
           grep -q "\[Vlys\] Varil patladı" smoke6.log && echo "Varil patladı" || echo "::warning::Varil patlamadı"
           grep -q "\[Vlys\] Araba parçalandı" smoke6.log && echo "Araba parçalandı" || echo "::warning::Araba parçalanmadı"
 
+      - name: Duman testi 7 (sinerjiler, Tier IV güçleri, efsanevi/lanetli eşyalar)
+        run: |
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 1500 res://src/game/game.tscn -- --test-wave=8 --auto --god --test-t4 --synergy-test --character=butcher 2>&1 | tee smoke7.log || true
+          grep "\[Vlys\]" smoke7.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke7.log; then
+            echo "::error::Sinerji testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Sinerji: Tamirci tareti" "Sinerji: Askeri delici mermi" "Sinerji: Kundakçı patlaması" "Tier IV gücü: nova" "Tier IV gücü: cluster" "Tier IV gücü: inferno" "Tier IV gücü: shockwave"; do
+            grep -q "\[Vlys\] $m" smoke7.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |
           timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer 2>&1 | tee smoke2.log || true
@@ -196,6 +208,10 @@ jobs:
             --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=10 --god --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --test-t4 --character=butcher --shot=$S/shop_t4.png@1340 2>&1 | grep "\[Vlys\]" || true
           for m in city hospital mall forest highway; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 260 res://src/game/game.tscn -- --test-wave=4 --god --map=$m --shot=$S/map_$m.png@240 2>&1 | grep "\[Vlys\]" || true

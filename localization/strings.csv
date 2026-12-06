@@ -268,3 +268,27 @@ CURSE_RISK,"Risk: zombies +35% health, +30% more zombies.","Risk: zombiler +%35 
 CURSE_REWARD,"Reward: +75% materials and a random item at the end of the wave.","Ödül: +%75 malzeme ve dalga sonunda rastgele bir eşya."
 CURSE_ACCEPT,Accept,Kabul et
 CURSE_DECLINE,Decline,Reddet
+SYN_ARSONIST,Arsonist,Kundakçı
+SYN_BUTCHERY,Slaughterhouse,Kasaphane
+SYN_MILITARY,Military Gear,Askeri Teçhizat
+SYN_MECHANIC,Mechanic,Tamirci
+RARITY_CURSED,CURSED,LANETLİ
+T4_SHOCKWAVE,Tier IV power: shockwave every {n} hits,Tier IV gücü: her {n} vuruşta şok dalgası
+T4_NOVA,Tier IV power: bullet ring every {n} shots,Tier IV gücü: her {n} atışta mermi halkası
+T4_CLUSTER,Tier IV power: cluster blasts every {n} shots,Tier IV gücü: her {n} atışta misket patlaması
+T4_INFERNO,Tier IV power: fire ring every {n} attacks,Tier IV gücü: her {n} saldırıda ateş halkası
+ITEM_VACCINE,Zombie Vaccine,Zombi Aşısı
+ITEM_VACCINE_DESC,LEGENDARY: once per run you get back up with 30% health.,EFSANEVİ: run başına bir kez %30 canla ayağa kalkarsın.
+ITEM_VACCINE_PROC,VACCINE! Back on your feet,AŞI! Ayağa kalktın
+ITEM_ADRENALINE,Adrenaline Shot,Adrenalin İğnesi
+ITEM_ADRENALINE_DESC,LEGENDARY: below 30% health your weapons attack twice as fast.,EFSANEVİ: canın %30'un altındayken silahların 2 kat hızlı saldırır.
+ITEM_SHELTER_MAP,Shelter Map,Sığınak Haritası
+ITEM_SHELTER_MAP_DESC,LEGENDARY: +1 shop slot.,EFSANEVİ: mağazada +1 ürün yeri.
+ITEM_MAGNET_GLOVE,Magnetic Glove,Mıknatıslı Eldiven
+ITEM_MAGNET_GLOVE_DESC,LEGENDARY: collects all materials automatically.,EFSANEVİ: tüm malzemeleri otomatik toplar.
+ITEM_BLOODY_BAG,Bloody Bag,Kanlı Çanta
+ITEM_BLOODY_BAG_DESC,CURSED: +50% materials but -25% max health.,LANETLİ: +%50 malzeme ama -%25 maks can.
+ITEM_CURSED_SKULL,Cursed Skull,Lanetli Kafatası
+ITEM_CURSED_SKULL_DESC,CURSED: huge damage for a fragile body.,LANETLİ: büyük hasar ama kırılgan beden.
+ITEM_ROTTEN_HEART,Rotten Heart,Çürük Kalp
+ITEM_ROTTEN_HEART_DESC,CURSED: health regeneration stops completely.,LANETLİ: can yenilenmesi tamamen durur.

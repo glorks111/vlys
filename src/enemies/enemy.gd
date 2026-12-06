@@ -265,6 +265,7 @@ func _resolve_barricades(delta: float) -> void:
 # ---------------- Durum etkileri ----------------
 
 func add_bleed(dps: float, duration: float) -> void:
+	dps *= Synergy.bleed_multiplier()   # Kasaphane sinerjisi
 	_bleed_dps = maxf(_bleed_dps if _bleed_t > 0.0 else 0.0, dps)
 	_bleed_t = maxf(_bleed_t, duration)
 	_update_tint()
@@ -389,6 +390,7 @@ func die() -> void:
 		# Fizik geri çağrısı (mermi isabeti) içinde yeni Area2D eklenemez: ertele
 		_spawn_splits.call_deferred(data.split_into, data.split_count, global_position)
 	Events.enemy_killed.emit(self, global_position)
+	Synergy.on_enemy_died(self, _burn_t > 0.0)
 	if Game.current and randf() < data.drop_chance:
 		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)

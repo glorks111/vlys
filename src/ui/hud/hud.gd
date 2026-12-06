@@ -28,6 +28,8 @@ var dash_button: ActionButton
 var _action_box: Control
 var _combo_label: Label
 var _combo_k: float = 0.0
+var _syn_label: Label
+var _syn_t: float = 0.0
 
 
 func _ready() -> void:
@@ -86,6 +88,31 @@ func _build_actions() -> void:
 	Events.rage_changed.connect(func(v: float, m: float) -> void: ult_button.set_fill(v / m))
 	Events.dash_changed.connect(dash_button.set_fill)
 	Events.combo_changed.connect(_on_combo)
+	_syn_label = Label.new()
+	_syn_label.position = Vector2(18, 168)
+	_syn_label.add_theme_font_size_override("font_size", 18)
+	_syn_label.add_theme_color_override("font_outline_color", Color("1a1418"))
+	_syn_label.add_theme_constant_override("outline_size", 6)
+	_syn_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_syn_label)
+	_refresh_synergies()
+
+
+## Sol üstte sinerji setleri: "Kundakçı 2/3" (tamamlananlar altın renkte, ★)
+func _refresh_synergies() -> void:
+	if not RunState.is_active:
+		return
+	var lines: PackedStringArray = []
+	var any_active := false
+	for id in Synergy.IDS:
+		var n := Synergy.count(id)
+		if n <= 0:
+			continue
+		var done := n >= Synergy.NEED
+		any_active = any_active or done
+		lines.append("%s%s %d/%d" % ["★ " if done else "", tr(Synergy.name_key(id)), n, Synergy.NEED])
+	_syn_label.text = "\n".join(lines)
+	_syn_label.add_theme_color_override("font_color", Color("ffd84a") if any_active else Color("d8d0e0"))
 
 
 ## Olay duyurusu (ortada büyük yazı) + isteğe bağlı hedef oku
@@ -202,6 +229,10 @@ func _on_boss_spawned(enemy: Node2D) -> void:
 
 func _process(delta: float) -> void:
 	_tick_combo(delta)
+	_syn_t -= delta
+	if _syn_t <= 0.0:
+		_syn_t = 1.0
+		_refresh_synergies()
 	for i in range(_boss_bars.size() - 1, -1, -1):
 		var b: Dictionary = _boss_bars[i]
 		var e: Enemy = b["enemy"]

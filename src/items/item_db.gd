@@ -7,7 +7,9 @@ const IDS := ["bandage", "energy_drink", "whetstone", "gunpowder", "running_shoe
 	"fang_necklace", "feather", "chainmail", "coffee", "lucky_coin", "battle_drum", "berserker_mask",
 	"titan_belt", "vampire_cape", "eagle_eye", "wind_boots", "golden_magnet", "dragon_heart",
 	"phoenix_feather", "war_banner", "fortune_crown",
-	"rabbit_foot", "weapon_belt", "tool_kit", "apocalypse_crown"]   # son 4: başarım ödülü
+	"rabbit_foot", "weapon_belt", "tool_kit", "apocalypse_crown",   # başarım ödülü
+	"vaccine", "adrenaline", "shelter_map", "magnet_glove",       # efsanevi: kural bozan
+	"bloody_bag", "cursed_skull", "rotten_heart"]                  # lanetli: güçlü ama bedelli
 const PATH_FORMAT := "res://data/items/%s.tres"
 
 static var _cache: Dictionary = {}

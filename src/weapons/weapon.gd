@@ -20,6 +20,7 @@ var _aim_angle: float = 0.0
 var _attacking: bool = false
 var _flash_timer: float = 0.0   ## namlu ateşi
 var _tween: Tween
+var _t4_count: int = 0   ## Tier IV gücü sayacı
 
 
 func setup(p_data: WeaponData, p_player: Player) -> void:
@@ -67,7 +68,10 @@ func effective_cooldown() -> float:
 	var atk := player.stats.attack_speed_pct
 	if not data.is_melee() and player.character:
 		atk += player.character.ranged_attack_speed_bonus
-	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / player.fire_rate_mult, 0.04)
+	var mult := player.fire_rate_mult
+	if player.hp < player.max_hp * 0.3 and RunState.item_tag_count("adrenaline") > 0:
+		mult *= 2.0   # Adrenalin İğnesi
+	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / mult, 0.04)
 
 
 ## Kritik öncesi hasar
@@ -120,6 +124,10 @@ func _attack() -> void:
 		_melee_attack()
 	else:
 		_ranged_attack()
+	if data.tier >= 4:
+		_t4_count += 1
+		if _t4_count % tier4_every(data) == 0:
+			_tier4_power()
 
 
 func _ranged_attack() -> void:
@@ -135,6 +143,7 @@ func _ranged_attack() -> void:
 			angle += deg_to_rad(randf_range(-data.inaccuracy_degrees, data.inaccuracy_degrees))
 		var p := Pools.spawn(PROJECTILE_SCENE, Game.current.projectiles_root) as Projectile
 		p.launch(muzzle, Vector2.from_angle(angle), data, dmg, crit_chance(), life_steal_chance(), effective_range())
+		Synergy.empower_shot(p)
 	_flash_timer = 0.06
 	queue_redraw()
 	# Geri tepme
@@ -211,6 +220,68 @@ func _hit_sector(origin: Vector2, dir: Vector2, r: float, half_angle: float, _pu
 	MapProp.hit_sector(origin, dir, r, half_angle)
 	for e in Combat.enemies_in_sector(origin, dir, r, half_angle):
 		Combat.apply_hit(e, _make_hit((e.global_position - origin).normalized(), data.knockback))
+
+
+# ---------------- Tier IV gücü ----------------
+
+## Güç türü: yakın dövüş = şok dalgası, ateşli = mermi halkası, patlayıcı = misket, alev = cehennem halkası
+static func tier4_kind(d: WeaponData) -> String:
+	if d.is_melee():
+		return "shockwave"
+	match d.style:
+		WeaponData.Style.EXPLOSIVE:
+			return "cluster"
+		WeaponData.Style.FLAME:
+			return "inferno"
+	return "nova"
+
+
+static func tier4_every(d: WeaponData) -> int:
+	match tier4_kind(d):
+		"shockwave":
+			return 4
+		"cluster":
+			return 3
+		"inferno":
+			return 5
+	return 12 if d.style == WeaponData.Style.AUTO else 6
+
+
+func _tier4_power() -> void:
+	var kind := tier4_kind(data)
+	var center := player.global_position
+	match kind:
+		"shockwave":
+			var r := 170.0
+			for e in Combat.enemies_in_circle(center, r):
+				Combat.apply_hit(e, _make_hit((e.global_position - center).normalized(), data.knockback + 12.0))
+			MapProp.hit_circle(center, r)
+			RingFx.spawn(center, r, data.get_tier_color())
+			Events.screen_shake_requested.emit(0.2, 0.12)
+		"nova":
+			var dmg := base_damage() * 0.7
+			for i in 8:
+				var p := Pools.spawn(PROJECTILE_SCENE, Game.current.projectiles_root) as Projectile
+				p.launch(global_position, Vector2.from_angle(TAU * i / 8.0 + _aim_angle), data, dmg, crit_chance(), life_steal_chance(), effective_range() * 0.8)
+			RingFx.spawn(global_position, 60.0, data.get_tier_color())
+		"cluster":
+			var at := _target.global_position if _is_target_valid() else global_position + Vector2.from_angle(_aim_angle) * 200.0
+			var dmg := base_damage() * 0.6
+			var r := maxf(data.aoe_radius * 0.7, 60.0)
+			for i in 3:
+				var off := Vector2.from_angle(TAU * i / 3.0 + randf()) * r * 1.1
+				get_tree().create_timer(0.12 + i * 0.1, false).timeout.connect(
+					Combat.explode.bind(at + off, r, dmg, crit_chance(), data.crit_multiplier, data.knockback, 0.0, data.effects, &"ranged"))
+		"inferno":
+			var r := 160.0
+			for e in Combat.enemies_in_circle(center, r):
+				var info := _make_hit((e.global_position - center).normalized(), 6.0)
+				info.amount = maxi(1, roundi(info.amount * 0.5))
+				Combat.apply_hit(e, info)
+				for fx: HitEffect in data.effects:
+					fx.try_apply(e)
+			RingFx.spawn(center, r, Color("ff7a2a"))
+	DangerLog.once("t4_" + kind, "[Vlys] Tier IV gücü: %s" % kind)
 
 
 func _apply_rotation(angle: float) -> void:

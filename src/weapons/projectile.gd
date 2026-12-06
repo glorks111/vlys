@@ -30,6 +30,7 @@ func _ready() -> void:
 
 func on_spawn() -> void:
 	_active = true
+	scale = Vector2.ONE
 	traveled = 0.0
 	_hit.clear()
 
@@ -57,6 +58,14 @@ func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_c
 	_family = data.family
 	source = &"ranged"
 	z_index = 6
+	queue_redraw()
+
+
+## Askeri Teçhizat sinerjisi: güçlendirilmiş delici mermi
+func empower(extra_pierce: int) -> void:
+	_pierce_left += extra_pierce
+	_tint = Color("ffe14a")
+	scale = Vector2.ONE * 1.5
 	queue_redraw()
 
 

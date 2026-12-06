@@ -216,6 +216,14 @@ func _refresh_cards() -> void:
 	_refresh_top()
 
 
+## "Set: Kundakçı 2/3" satırları
+func _synergy_text(sets: Array[String]) -> String:
+	var out := ""
+	for id in sets:
+		out += "\n[%s %d/%d]" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED]
+	return out
+
+
 func _make_card(offer: Dictionary) -> Control:
 	var is_weapon: bool = offer["type"] == "weapon"
 	var border: Color
@@ -231,6 +239,7 @@ func _make_card(offer: Dictionary) -> Control:
 		name_text = tr(data.name_key)
 		desc = UiKit.weapon_desc(data)
 		icon = UiKit.icon_box(UiKit.weapon_icon(data, 1.5), Vector2(0, 76), UiKit.weapon_offset(data))
+		desc += _synergy_text(Synergy.sets_for_weapon(String(offer["family"])))
 		if not ShopLogic.can_take_weapon(offer["family"], int(offer["tier"])):
 			can_buy = false
 			desc += "\n" + tr("SHOP_NO_SLOT")
@@ -240,6 +249,10 @@ func _make_card(offer: Dictionary) -> Control:
 		head = "%s · %s" % [tr("SHOP_ITEM"), tr(GameConst.RARITY_KEYS[int(item.rarity)])]
 		name_text = tr(item.name_key)
 		desc = ItemDB.describe(item)
+		if "cursed" in item.tags:
+			border = Color("9a3aff")
+			head = "%s · %s" % [tr("SHOP_ITEM"), tr("RARITY_CURSED")]
+		desc += _synergy_text(Synergy.sets_for_item(String(item.id)))
 		var owned := int(RunState.items.get(String(item.id), 0))
 		if owned > 0:
 			desc += "\n" + tr("SHOP_OWNED").format({"n": owned})

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+
+
+[resource]
+script = ExtResource("1_it")
+id = &"bloody_bag"
+name_key = "ITEM_BLOODY_BAG"
+desc_key = "ITEM_BLOODY_BAG_DESC"
+rarity = 2
+price = 45
+stats = SubResource("S")
+max_count = 1
+tags = PackedStringArray("cursed", "material_50", "max_hp_075")
+color = Color(0.55, 0.1, 0.15, 1)
