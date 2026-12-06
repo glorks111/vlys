@@ -167,16 +167,21 @@ func _show_dangers() -> void:
 	_clear()
 	_title.text = tr("SELECT_DANGER")
 	_next.visible = true
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
+	# Satırlar ortalı (5 kart: 3 + 2, alt satır sola yaslanmasın)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 14)
 	var center := CenterContainer.new()
-	center.add_child(grid)
+	center.add_child(rows)
 	_content.add_child(center)
 	var cfg := RunState.get_config()
+	var row: HBoxContainer = null
 	for i in range(cfg.min_danger(), cfg.danger_levels.size()):
-		grid.add_child(_danger_card(cfg.get_danger(i)))
+		if row == null or row.get_child_count() >= 3:
+			row = HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 14)
+			rows.add_child(row)
+		row.add_child(_danger_card(cfg.get_danger(i)))
 	_update_danger_info()
 
 
