@@ -124,7 +124,7 @@ func open() -> void:
 	_offers = RunState.shop_offers
 	_selected_weapon = -1
 	visible = true
-	TutorialHint.show_once(self, "shop", tr("HINT_SHOP"))
+	TutorialHint.show_once(self, "shop", tr("HINT_SHOP"), true)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.15)
 	RunState.save_to_disk()

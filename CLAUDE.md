@@ -31,5 +31,6 @@
   Kimyager, Tarikatçı, Çiftçi, Kaykaycı → toplam 10); günlük meydan okuma, zombi kod defteri, Sığınak (elmas).
 - Bitti: kademeli dalga süreleri (30/40/50/60/75, sonsuz 60), görsel kalite (gradyan gölge, detaylı objeler, zemin dokusu),
   ses/müzik (tools/gen_audio.py ile sentez; Sfx kayıt defteri, GameAudio olay yönetmeni, hitstop, titreşim).
-- SIRADAKİ: ilk 60 saniye / eğitim, Android + performans (FPS göstergesi, düşük grafik), ödüllü reklamlar (AdMob).
+- Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk açılışta otomatik, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
+- SIRADAKİ: Android + performans (FPS göstergesi, düşük grafik), ödüllü reklamlar (AdMob).
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

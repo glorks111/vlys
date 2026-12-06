@@ -4,7 +4,8 @@ class_name TutorialHint
 const NODE_NAME := "TutHint"
 
 
-static func show_once(parent: Control, key: String, text: String) -> void:
+## corner: false = üst orta, true = sağ alt köşe (üstü dolu ekranlar için, ör. mağaza)
+static func show_once(parent: Control, key: String, text: String, corner: bool = false) -> void:
 	var existing := parent.get_node_or_null(NODE_NAME)
 	var flag := "hint_" + key
 	if bool(SaveManager.meta.get(flag, false)):
@@ -28,12 +29,19 @@ static func show_once(parent: Control, key: String, text: String) -> void:
 	sb.content_margin_bottom = 8
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.offset_top = 10
 	var l := UiKit.label(text, 22, Color("ffe9a8"))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(760, 0)
+	l.custom_minimum_size = Vector2(520 if corner else 760, 0)
+	if corner:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		panel.offset_right = -24
+		panel.offset_bottom = -30
+	else:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		panel.offset_top = 10
 	panel.add_child(l)
 	parent.add_child(panel)
 	panel.modulate.a = 0.0

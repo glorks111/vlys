@@ -276,7 +276,7 @@ jobs:
               --fixed-fps 60 --quit-after 200 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@40 2>&1 | grep "\[Vlys\]" || true
           done
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 110 res://src/game/game.tscn -- --tutorial --god --shot=$S/tutorial.png@95 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 80 res://src/game/game.tscn -- --tutorial --god --shot=$S/tutorial.png@58 2>&1 | grep "\[Vlys\]" || true
           for scr in daily codex shelter; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 50 res://src/ui/meta/${scr}_screen.tscn -- --shot=$S/meta_$scr.png@40 2>&1 | grep "\[Vlys\]" || true
