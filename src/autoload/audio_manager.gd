@@ -2,7 +2,7 @@ extends Node
 ## Ses yöneticisi: sabit sayıda AudioStreamPlayer'ı döngüsel kullanır (ses havuzu).
 ## Aynı ses çok sık çalınırsa (100 düşman aynı anda ölünce) kısa süreli tekrarlar atlanır.
 
-const SFX_VOICES := 12
+const SFX_VOICES := 24
 const MIN_REPEAT_MS := 40
 
 var _sfx_players: Array[AudioStreamPlayer] = []
@@ -23,19 +23,19 @@ func _ready() -> void:
 	add_child(_music)
 
 
-func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variance: float = 0.08) -> void:
+func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variance: float = 0.08, pitch: float = 1.0) -> void:
 	if stream == null:
 		return
 	var now := Time.get_ticks_msec()
 	var id := stream.get_instance_id()
-	if now - int(_last_played.get(id, -100000)) < MIN_REPEAT_MS:
+	if now - int(_last_played.get(id, -100000)) < MIN_REPEAT_MS and pitch == 1.0:
 		return
 	_last_played[id] = now
 	var p := _sfx_players[_next_voice]
 	_next_voice = (_next_voice + 1) % SFX_VOICES
 	p.stream = stream
 	p.volume_db = volume_db
-	p.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
+	p.pitch_scale = pitch * (1.0 + randf_range(-pitch_variance, pitch_variance))
 	p.play()
 
 

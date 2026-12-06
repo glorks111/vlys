@@ -101,6 +101,7 @@ func _ready() -> void:
 	add_child(achievements)
 	run_events = RunEvents.new()
 	$World.add_child(run_events)
+	add_child(GameAudio.new())   # efektler, müzik geçişleri, hitstop
 	$World.move_child(run_events, $World/Actors.get_index())
 	run_events.setup(arena)
 

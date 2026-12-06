@@ -48,6 +48,7 @@ func _on_broken() -> void:
 	blocks = false
 	_body.queue_free()
 	Fx.explosion(global_position, 90.0)
+	Sfx.play(&"car_crash")
 	Events.screen_shake_requested.emit(0.3, 0.2)
 	if Game.current:
 		MaterialPickup.drop(global_position, 6 + RunState.wave / 2, Enemy.MATERIAL_SCENE, Game.current.pickups_root)

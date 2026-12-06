@@ -152,6 +152,7 @@ func _ranged_attack() -> void:
 		var p := Pools.spawn(PROJECTILE_SCENE, Game.current.projectiles_root) as Projectile
 		p.launch(muzzle, Vector2.from_angle(angle), data, dmg, crit_chance(), life_steal_chance(), effective_range())
 		Synergy.empower_shot(p)
+	Sfx.weapon_fire(data.family, false)
 	_flash_timer = 0.07
 	_flash_rot = randf_range(-0.35, 0.35)
 	queue_redraw()
@@ -163,6 +164,7 @@ func _ranged_attack() -> void:
 
 func _melee_attack() -> void:
 	_attacking = true
+	Sfx.weapon_fire(data.family, true)
 	var to_target := _target.global_position - global_position
 	var dir := to_target.normalized()
 	var reach := clampf(to_target.length(), 30.0, effective_range())

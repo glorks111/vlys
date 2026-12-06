@@ -140,7 +140,9 @@ func _on_go() -> void:
 func _on_reroll() -> void:
 	var cost := ShopLogic.reroll_cost()
 	if not RunState.spend_materials(cost):
+		Sfx.play(&"deny")
 		return
+	Sfx.play(&"buy", -3.0, 0.8)
 	RunState.reroll_count += 1
 	_offers = ShopLogic.refill(_offers)
 	RunState.shop_offers = _offers
@@ -149,13 +151,16 @@ func _on_reroll() -> void:
 
 
 func _on_buy(offer: Dictionary) -> void:
-	if ShopLogic.buy(offer):
-		_offers.erase(offer)
-		RunState.shop_offers = _offers
-		_selected_weapon = -1
-		Settings.vibrate(25)
-		RunState.save_to_disk()
-		_refresh_all()
+	if not ShopLogic.buy(offer):
+		Sfx.play(&"deny")
+		return
+	Sfx.play(&"buy")
+	_offers.erase(offer)
+	RunState.shop_offers = _offers
+	_selected_weapon = -1
+	Settings.vibrate(25)
+	RunState.save_to_disk()
+	_refresh_all()
 
 
 func _on_lock(offer: Dictionary) -> void:
@@ -183,6 +188,7 @@ func _on_merge() -> void:
 		RunState.merge_weapons(keep, maxi(_selected_weapon, partner))
 		_selected_weapon = -1
 		Settings.vibrate(30)
+		Sfx.play(&"level_up", 0.0, 1.25)
 		_refresh_all()
 
 

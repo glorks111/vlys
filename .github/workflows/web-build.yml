@@ -88,6 +88,7 @@ jobs:
           grep -q "\[Vlys\] Zombi dalgalanması" smoke.log || { echo "::error::Zombi dalgalanması olmadı"; exit 1; }
           grep -q "\[Vlys\] Ulti: " smoke.log || { echo "::error::Ulti hiç kullanılmadı"; exit 1; }
           grep -q "\[Vlys\] Kaçış manevrası" smoke.log || { echo "::error::Kaçış manevrası çalışmadı"; exit 1; }
+          grep -q "\[Vlys\] Müzik: game" smoke.log || { echo "::error::Oyun müziği başlamadı"; exit 1; }
           grep -q "\[Vlys\] Kombo" smoke.log && echo "Kombo 100 görüldü" || echo "::warning::100 kombo görülmedi"
 
       - name: Duman testi 6 (run olayları, harita etkileşimi, AVM haritası)

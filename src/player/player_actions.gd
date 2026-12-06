@@ -65,6 +65,7 @@ func try_ultimate() -> void:
 	Fx.text(player.global_position + Vector2(0, -100), tr(u.name_key), u.color, true)
 	Events.screen_shake_requested.emit(0.3, 0.25)
 	Settings.vibrate(60)
+	Sfx.play(&"ulti")
 	print("[Vlys] Ulti: %s" % u.name_key)
 
 
@@ -90,7 +91,7 @@ func try_dash() -> void:
 	_dash_t = DASH_TIME
 	_dash_cd = DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
 	player.grant_invulnerability(DASH_INVULN)
-	UiSound.dash()
+	Sfx.play(&"dash")
 	DangerLog.once("dash", "[Vlys] Kaçış manevrası")
 
 
@@ -116,6 +117,8 @@ func _on_enemy_killed(enemy: Node2D, _pos: Vector2) -> void:
 	best_combo = maxi(best_combo, combo)
 	RunState.combo_bonus = 0.2 if combo >= 50 else 0.0
 	Events.combo_changed.emit(combo)
+	if combo % 25 == 0:
+		Sfx.play(&"combo", 0.0, 1.0 + minf(float(combo) / 400.0, 0.5), 0.0)
 	if combo % 100 == 0:
 		_slow_motion()
 		print("[Vlys] Kombo %d" % combo)

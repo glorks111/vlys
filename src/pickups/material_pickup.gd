@@ -94,6 +94,7 @@ func _physics_process(delta: float) -> void:
 	global_position += _velocity * delta
 	if dist < COLLECT_DISTANCE:
 		RunState.collect_material(value)
+		Sfx.pickup()
 		Pools.despawn(self)
 
 

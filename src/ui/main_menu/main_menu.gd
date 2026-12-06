@@ -11,6 +11,8 @@ var _settings_open: bool = false
 
 func _ready() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
+	Sfx.music(&"menu")
 	add_child(MenuBackground.new())
 
 	var margin := SafeAreaMargin.new()

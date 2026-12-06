@@ -45,6 +45,7 @@ static func explosion(at: Vector2, radius: float) -> void:
 		return
 	var fx := Pools.spawn(EXPLOSION, Game.current.effects_root) as ExplosionFx
 	fx.play(at, radius)
+	Sfx.play(&"explosion", -6.0 if radius < 110.0 else 0.0, clampf(110.0 / maxf(radius, 1.0), 0.75, 1.3))
 
 
 static func _number_spawned() -> void:

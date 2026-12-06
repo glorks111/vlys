@@ -231,6 +231,7 @@ func _ai_screamer(delta: float, dir: Vector2, dist: float) -> Vector2:
 					e.add_haste(0.45, 4.0)
 			RingFx.spawn(global_position, 290.0, Color("ff6ad8"))
 			DangerLog.once("scream", "[Vlys] Çığlıkçı bağırdı")
+			Sfx.play(&"scream")
 		return Vector2.ZERO
 	_attack_timer -= delta
 	if _attack_timer <= 0.0 and dist < 750.0:
@@ -258,6 +259,7 @@ func _ai_dog(delta: float, dir: Vector2, dist: float) -> Vector2:
 		_state_timer = 0.28
 		_charge_dir = dir
 		DangerLog.once("dog", "[Vlys] Köpek atıldı")
+		Sfx.play(&"bark", 0.0, 1.0, 0.15)
 	return dir * speed
 
 
@@ -510,6 +512,7 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 				_block_ms = Time.get_ticks_msec()
 				Fx.text(global_position + Vector2(0, -50), tr("HUD_BLOCK"), Color("a8c8e8"))
 				DangerLog.once("riot", "[Vlys] Kalkan engelledi")
+				Sfx.play(&"shield")
 	if attached:
 		if info.source == &"melee":
 			_detach()
