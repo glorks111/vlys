@@ -1,10 +1,10 @@
 class_name TitleLogo
 extends Control
-## Kıyamet tarzı oyun logosu: "VLYS" — yıpranmış harfler (kazıntılar, çatlaklar),
+## Kıyamet tarzı oyun logosu: "DEADWAVE" — yıpranmış harfler (kazıntılar, çatlaklar),
 ## pas kırmızısı dolgu, zehir yeşili parıltı, harflerden damlayan kan; altında alt başlık.
 
-@export var title: String = "VLYS"
-@export var subtitle: String = "ZOMBIE SURVIVAL ARENA"
+@export var title: String = "DEADWAVE"
+@export var subtitle: String = "ZOMBIE ARENA"
 @export var font_size: int = 132
 
 var _t: float = 0.0
@@ -24,8 +24,12 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var fs := font_size
-	var spacing := fs * 0.08
 	var letters := title.length()
+	# Uzun başlık dar ekrana (dik telefon) sığsın: genişliğe göre küçült
+	var raw := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 1.08 + 40.0
+	if size.x > 0.0 and raw > size.x * 0.94:
+		fs = maxi(40, int(fs * size.x * 0.94 / raw))
+	var spacing := fs * 0.08
 	var widths: Array[float] = []
 	var total := 0.0
 	for i in letters:

@@ -1,7 +1,7 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
 ##   MenuBackground (sis, kızıl ay, yıkık şehir, ufukta zombiler, küller)
-##   TitleLogo (yıpranmış "VLYS" + alt başlık)
+##   TitleLogo (yıpranmış "DEADWAVE" + alt başlık)
 ##   ApocalypseButton'lar: [Devam Et] / OYNA / BAŞARIMLAR & KİLİTLER / AYARLAR / [Çıkış]
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 

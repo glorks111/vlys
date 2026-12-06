@@ -5,10 +5,11 @@
 - Her push'tan sonra `.github/workflows/web-build.yml` çalışır, oyunu Web'e export edip `gh-pages` dalına yayınlar.
 - Push sonrası Actions çalışmasının başarılı bittiğini kontrol et (`gh api repos/buraktozar5/Vlys/actions/runs?per_page=1`),
   başarısızsa logdaki hatayı düzelt, sonra yanıtının sonunda linki ver:
-  **https://buraktozar5.github.io/Vlys/**
+  **https://buraktozar5.github.io/Vlys/**  (APK: https://buraktozar5.github.io/Vlys/deadwave.apk)
 - Web export tek iş parçacıklı (thread_support=false) yapılır; GitHub Pages COOP/COEP başlığı vermediği için gerekli.
 
 ## Proje
+- Oyunun adı: **Deadwave: Zombie Arena** (repo/link adı Vlys olarak kaldı). Paket: com.deadwave.zombiearena.
 - Godot 4.5+, GDScript, Android hedefli 2D arena roguelite. Mimari için README.md'ye bak.
 - Kullanıcı Türkçe konuşuyor; yanıtlar Türkçe.
 - Aşama aşama ilerlenir; her aşamanın sonunda kullanıcının onayı beklenir.
@@ -32,5 +33,7 @@
 - Bitti: kademeli dalga süreleri (30/40/50/60/75, sonsuz 60), görsel kalite (gradyan gölge, detaylı objeler, zemin dokusu),
   ses/müzik (tools/gen_audio.py ile sentez; Sfx kayıt defteri, GameAudio olay yönetmeni, hitstop, titreşim).
 - Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk açılışta otomatik, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
-- SIRADAKİ: Android + performans (FPS göstergesi, düşük grafik), ödüllü reklamlar (AdMob).
+- Bitti: performans (SpriteBaker atlası: zombi/kristal/zemin detayı tek dokuda; Grafik Otomatik/Yüksek/Düşük,
+  FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI debug APK üretir (gradle'sız).
+- SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
