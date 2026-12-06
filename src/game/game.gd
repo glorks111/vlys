@@ -63,6 +63,9 @@ func _ready() -> void:
 		RunEvents.no_offers = true   # sahne doğrudan açıldı (test): teklif penceresi akışı bekletmesin
 		RunState.start_new_run(StringName(_test_character()), _test_danger())
 		_apply_test_args()
+	if RunState.weapons.is_empty() and _probe:   # denge botu: oyuncu gibi tek başlangıç silahı
+		var opts := RunState.get_character().starting_weapon_options
+		RunState.weapons.append({"family": opts[RunState.rng.randi() % opts.size()], "tier": 1})
 	if RunState.weapons.is_empty():
 		var allowed := WeaponDB.families_for(RunState.get_character())
 		for w in GameConst.TEST_START_WEAPONS:
