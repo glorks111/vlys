@@ -1,10 +1,10 @@
 name: Web derlemesi (deneme linki)
 
 # Her push'ta oyunu Godot ile Web'e export eder ve gh-pages dalına yayınlar.
-# Deneme linki: https://buraktozar5.github.io/Vlys/
+# Deneme linki: https://glorks111.github.io/vlys/
 on:
   push:
-    branches: [main, ccr-397786e5-75z512]
+    branches-ignore: [gh-pages]
   workflow_dispatch:
 
 permissions:

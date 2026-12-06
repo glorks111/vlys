@@ -3,9 +3,7 @@ name: Denge ölçümü (bot, ölümsüzlük yok)
 # Oyunu otomatik oyuncuyla ölümlü oynatır ve dalga başına ekonomi/güç/hasar ölçer.
 # still = ortada sabit duran oyuncu, kite = sürekli dolaşan oyuncu. Sonuçlar iş günlüğünde "[Denge]" satırları.
 on:
-  push:
-    branches: [ccr-397786e5-75z512]
-    paths: ["src/**", "data/**", ".github/workflows/balance.yml"]
+  # Yalnızca elle başlatılır (24 iş: Actions'ı yormasın): gh api -X POST repos/glorks111/vlys/actions/workflows/balance.yml/dispatches -f ref=<dal>
   workflow_dispatch:
 
 concurrency:
