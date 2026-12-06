@@ -13,7 +13,7 @@ func on_wave_start(player: Player) -> void:
 func on_enemy_killed(player: Player, _enemy: Enemy) -> void:
 	var before := player.kill_stack_pct
 	player.kill_stack_pct = minf(player.kill_stack_pct + per_kill_pct, max_pct)
-	if before < 30.0 and player.kill_stack_pct >= 30.0:
+	if before < 15.0 and player.kill_stack_pct >= 15.0:
 		DangerLog.once("cultist", "[Vlys] Tarikatçı güçlendi")
 
 

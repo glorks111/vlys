@@ -12,7 +12,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_child(row)
-	row.add_child(_tile(tr("DAILY_CHARACTER"), tr(c.name_key), UiKit.icon_box(UiKit.character_icon(c, 1.6), Vector2(0, 120), Vector2(0, -10)), c.color))
+	row.add_child(_tile(tr("DAILY_CHARACTER"), tr(c.name_key), UiKit.icon_box(UiKit.character_icon(c, 1.4), Vector2(0, 120), Vector2(0, 22)), c.color))
 	row.add_child(_tile(tr("DAILY_WEAPON"), tr(w.name_key) if w else d["weapon"], UiKit.icon_box(UiKit.weapon_icon(w, 1.6), Vector2(0, 120), UiKit.weapon_offset(w)) if w else Control.new(), Color("ffcf4a")))
 	row.add_child(_tile(tr("DAILY_MAP"), tr(m.name_key), _swatch(m), m.accent))
 	var danger := RunState.get_config().get_danger(int(d["danger"]))
