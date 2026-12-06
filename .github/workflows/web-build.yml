@@ -74,7 +74,7 @@ jobs:
           fi
 
       - name: Duman testi 1 (1-5. dalgalar, level-up + mağaza otomatik)
-        # Sabit 60 FPS: 5 dalga = 150 sn oyun süresi. Malzeme, XP, level-up, dalga ödülü, banka, mağaza çalışır.
+        # Sabit 60 FPS: 5 dalga × 30 sn = 150 sn oyun süresi. Malzeme, XP, level-up, dalga ödülü, banka, mağaza çalışır.
         run: |
           timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 9300 res://src/game/game.tscn -- --auto --god 2>&1 | tee smoke.log || true
           grep "\[Vlys\]" smoke.log || true
@@ -134,7 +134,7 @@ jobs:
           for c in police chemist cultist skater; do
             timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 900 res://src/game/game.tscn -- --test-wave=6 --auto --god --full-rage --character=$c 2>&1 | tee -a smoke9.log || true
           done
-          timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 1500 res://src/game/game.tscn -- --test-wave=1 --auto --god --full-rage --character=farmer 2>&1 | tee -a smoke9.log || true
+          timeout 180 ~/godot/godot --headless --fixed-fps 60 --quit-after 2100 res://src/game/game.tscn -- --test-wave=1 --auto --god --full-rage --character=farmer 2>&1 | tee -a smoke9.log || true
           grep "\[Vlys\]" smoke9.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke9.log; then
             echo "::error::Karakter testinde hata oluştu (yukarıya bakın)"
@@ -147,7 +147,7 @@ jobs:
 
       - name: Duman testi 10 (günlük meydan okuma, elmas, kod defteri, Sığınak)
         run: |
-          timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 1500 res://src/game/game.tscn -- --daily --auto --god --end-after-wave 2>&1 | tee smoke10.log || true
+          timeout 180 ~/godot/godot --headless --fixed-fps 60 --quit-after 2100 res://src/game/game.tscn -- --daily --auto --god --end-after-wave 2>&1 | tee smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/shelter_screen.tscn -- --shelter-test 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/codex_screen.tscn 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/daily_screen.tscn 2>&1 | tee -a smoke10.log || true
@@ -175,7 +175,7 @@ jobs:
 
       - name: Duman testi 3 (Tehlike 5, 20. dalga çift boss -> zafer -> Sonsuz Mod)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5600 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --full-rage --character=butcher 2>&1 | tee smoke3.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 6500 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --full-rage --character=butcher 2>&1 | tee smoke3.log || true
           grep "\[Vlys\]" smoke3.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke3.log; then
             echo "::error::Sonsuz mod testinde hata oluştu (yukarıya bakın)"
@@ -229,9 +229,9 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1340 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1320 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 1940 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1920 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1340 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1940 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
@@ -255,7 +255,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --test-t4 --character=butcher --shot=$S/shop_t4.png@1340 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --test-t4 --character=butcher --shot=$S/shop_t4.png@1940 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 620 res://src/game/game.tscn -- --test-wave=9 --god --new-enemies --map=highway --shot=$S/new_enemies.png@600 2>&1 | grep "\[Vlys\]" || true
           for c in police chemist cultist farmer skater; do

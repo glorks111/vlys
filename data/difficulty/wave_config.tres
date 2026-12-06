@@ -12,9 +12,11 @@
 [resource]
 script = ExtResource("1_wave")
 total_waves = 20
-first_wave_duration = 20.0
-duration_step = 5.0
-max_wave_duration = 60.0
+bracket_last_wave = PackedInt32Array(5, 10, 15, 19, 20)
+bracket_seconds = PackedFloat32Array(30, 40, 50, 60, 75)
+bracket_spawn_multiplier = PackedFloat32Array(1, 1.2, 1.1, 1, 0.85)
+bracket_material_multiplier = PackedFloat32Array(1.1, 1.12, 1.08, 1, 1)
+endless_wave_duration = 60.0
 mini_boss_waves = PackedInt32Array(10)
 final_boss_wave = 20
 base_spawn_rate = 2.0

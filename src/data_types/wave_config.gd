@@ -6,9 +6,17 @@ extends Resource
 
 @export_group("Dalga süresi")
 @export var total_waves: int = 20
-@export var first_wave_duration: float = 20.0
-@export var duration_step: float = 5.0
-@export var max_wave_duration: float = 60.0
+## Kademeli süre: dalga <= bracket_last_wave[i] ise bracket_seconds[i] saniye.
+## Varsayılan: 1-5 → 30 sn, 6-10 → 40, 11-15 → 50, 16-19 → 60, 20 (final) → 75.
+@export var bracket_last_wave: PackedInt32Array = PackedInt32Array([5, 10, 15, 19, 20])
+@export var bracket_seconds: PackedFloat32Array = PackedFloat32Array([30.0, 40.0, 50.0, 60.0, 75.0])
+## Kademeye göre doğma sıklığı çarpanı: kısalan orta dalgalarda yoğunluk biraz artar,
+## uzayan final dalgasında biraz azalır (dalga başına toplam düşman eski dengeye yakın kalır)
+@export var bracket_spawn_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 1.2, 1.1, 1.0, 0.85])
+## Kademeye göre malzeme çarpanı: erken dalgalarda rahat kaynak, kısalan orta dalgalarda telafi
+@export var bracket_material_multiplier: PackedFloat32Array = PackedFloat32Array([1.1, 1.12, 1.08, 1.0, 1.0])
+## Sonsuz Mod (21+): sabit süre
+@export var endless_wave_duration: float = 60.0
 @export var mini_boss_waves: PackedInt32Array = PackedInt32Array([10])
 @export var final_boss_wave: int = 20
 
@@ -57,8 +65,34 @@ extends Resource
 @export var xp_quadratic: float = 1.5
 
 
+## Dalganın süre kademesi (0..n-1); sonsuz modda -1
+func bracket(wave: int) -> int:
+	if wave > total_waves:
+		return -1
+	for i in bracket_last_wave.size():
+		if wave <= bracket_last_wave[i]:
+			return i
+	return bracket_last_wave.size() - 1
+
+
 func wave_duration(wave: int) -> float:
-	return minf(first_wave_duration + duration_step * (wave - 1), max_wave_duration)
+	var b := bracket(wave)
+	if b < 0 or b >= bracket_seconds.size():
+		return endless_wave_duration
+	return bracket_seconds[b]
+
+
+func _bracket_value(arr: PackedFloat32Array, wave: int) -> float:
+	var b := bracket(wave)
+	return arr[b] if b >= 0 and b < arr.size() else 1.0
+
+
+func spawn_bracket_multiplier(wave: int) -> float:
+	return _bracket_value(bracket_spawn_multiplier, wave)
+
+
+func material_multiplier(wave: int) -> float:
+	return _bracket_value(bracket_material_multiplier, wave)
 
 
 func is_boss_wave(wave: int) -> bool:
@@ -112,7 +146,7 @@ func damage_multiplier(wave: int, danger: int) -> float:
 
 func spawn_rate(wave: int, danger: int) -> float:
 	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), max_spawn_rate)
-	return r * get_danger(danger).spawn_rate_multiplier
+	return r * spawn_bracket_multiplier(wave) * get_danger(danger).spawn_rate_multiplier
 
 
 func xp_required(level: int) -> float:

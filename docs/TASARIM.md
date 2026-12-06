@@ -199,3 +199,15 @@ enum Type { CHARACTER, WEAPON, ITEM, DANGER }
 3. Tehlike kademeleri + Asit Tüküren, Patlayan Elit + gece katmanı + kademe seçim ekranı
 4. Başarım/kilit sistemi + başarım ekranı
 5. Boss'lar + Kademe 5 çift boss
+
+## Dalga süreleri (onaylı)
+| Dalga | Süre | Doğma sıklığı çarpanı | Malzeme çarpanı |
+|---|---|---|---|
+| 1-5 | 30 sn | ×1,0 | ×1,10 |
+| 6-10 | 40 sn | ×1,2 | ×1,12 |
+| 11-15 | 50 sn | ×1,1 | ×1,08 |
+| 16-19 | 60 sn | ×1,0 | ×1,0 |
+| 20 (final) | 75 sn | ×0,85 | ×1,0 |
+| Sonsuz (21+) | 60 sn | ×1,0 | ×1,0 |
+
+Değerler `data/difficulty/wave_config.tres` içinde (bracket_* alanları).
