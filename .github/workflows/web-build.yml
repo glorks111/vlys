@@ -88,9 +88,8 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME_17_X64"
           EOT
           sed -i 's/^          //' ~/.config/godot/editor_settings-4.5.tres
-          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS
-          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ALIAS
-          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASS
+          # İmza bilgisi Android ön ayarına yazılır (ortam değişkenleri bu sürümde okunmadı); [preset.1.options] dosyanın sonunda
+          printf 'keystore/release="%s"\nkeystore/release_user="%s"\nkeystore/release_password="%s"\n' "$KS" "$ALIAS" "$PASS" >> export_presets.cfg
           mkdir -p build/android
           ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
           test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
