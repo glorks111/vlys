@@ -562,7 +562,7 @@ func die() -> void:
 		_spread_poison.call_deferred(global_position, _poison_dps, _poison_t + 1.0)
 	var drop := data.drop_chance
 	if data.material_drop <= 3:   # sıradan zombi: ihtimal dalgayla azalır (1. dalga %100)
-		drop *= RunState.get_config().material_drop_chance(RunState.wave)
+		drop *= RunState.get_config().material_drop_chance(RunState.wave) * WaveManager.drop_scale
 	if Game.current and randf() < drop:
 		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)

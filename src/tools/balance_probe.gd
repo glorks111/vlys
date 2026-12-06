@@ -260,7 +260,7 @@ func _on_wave_finished(w: int) -> void:
 		w, _earned, _spent, RunState.materials, _kills, avg_ttk, Enemy.active.size(), _peak_alive,
 		_player.contact_hits, _player.contact_attempts, _taken, _healed, _min_hp_ratio * 100.0,
 		RunState.level, _stats(), _weapons()])
-	print("[Denge]      hasar kaynağı: %s" % _src())
+	print("[Denge]      hasar kaynağı: %s | %s" % [_src(), WaveManager.instance.director.debug_text() if WaveManager.instance else ""])
 	if RunState.is_final_wave():
 		print("[Denge] SONUÇ | mod %s | zafer | toplam malzeme %d" % [mode, _total_earned])
 		get_tree().quit()
@@ -270,6 +270,6 @@ func _on_died() -> void:
 	print("[Denge] d%02d | ÖLDÜ | öldürme %d | sağ kalan %d | temas %d/%d | hasar %.0f iyileşme %.0f | sv %d | %s | %s" % [
 		RunState.wave, _kills, Enemy.active.size(), _player.contact_hits, _player.contact_attempts, _taken, _healed,
 		RunState.level, _stats(), _weapons()])
-	print("[Denge]      hasar kaynağı: %s" % _src())
+	print("[Denge]      hasar kaynağı: %s | %s" % [_src(), WaveManager.instance.director.debug_text() if WaveManager.instance else ""])
 	print("[Denge] SONUÇ | mod %s | öldü dalga %d | toplam malzeme %d" % [mode, RunState.wave, _total_earned])
 	get_tree().quit()

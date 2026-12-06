@@ -82,6 +82,20 @@ extends Resource
 @export var near_spawn_max: float = 650.0
 ## Can çalma en fazla bu aralıkla 1 can verir (saniyede ~1/aralık can sınırı)
 @export var life_steal_interval: float = 0.15
+@export_group("Yönetmen (uyarlanabilir zorluk, src/wave/director.gd)")
+@export var director_enabled: bool = true
+@export var director_max_boost: float = 0.8      ## oyuncu ezerken baskı en fazla +%80
+@export var director_max_relief: float = 0.3     ## oyuncu zorlanırken en fazla -%30
+@export var director_full_wave: int = 8          ## yukarı ayar bu dalgaya kadar kademeli açılır
+@export var director_rise_per_sec: float = 0.02
+@export var director_fall_per_sec: float = 0.08
+@export var director_wave_reset: float = 0.4     ## dalga başında 1'e doğru toparlanma oranı
+@export var director_hp_smoothing: float = 6.0   ## can oranı yumuşatma (sn)
+@export_range(0.0, 0.95) var director_hp_ok: float = 0.55   ## bu can oranının altı "zorlanıyor"
+@export var director_ttk_target: float = 5.0     ## zombilerin doğduktan sonra ortalama ölüm süresi hedefi (sn)
+@export var director_ttk_span: float = 1.5
+@export var director_hp_share: float = 1.0       ## yoğunluğun düşman canına yansıma payı
+@export var director_spawn_share: float = 0.35   ## yoğunluğun doğma hızına yansıma payı
 @export_group("Malzeme ve XP")
 ## Seviye atlamak için gereken XP = taban + doğrusal*seviye + karesel*seviye^2
 @export var xp_base: float = 20.0

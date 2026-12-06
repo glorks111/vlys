@@ -46,6 +46,11 @@ var bosses: Array[Enemy] = []        ## canlı boss'lar (HUD can barları burada
 var event_hp_mult: float = 1.0
 var event_speed_mult: float = 1.0
 var event_spawn_mult: float = 1.0
+## Uyarlanabilir zorluk (oyuncunun performansına göre baskı)
+var director := Director.new()
+## Malzeme düşme ihtimali çarpanı: yönetmen doğmayı artırınca malzeme kartopu olmasın
+static var drop_scale: float = 1.0
+static var instance: WaveManager
 
 ## Test: --weak-bosses (CI'da boss canını düşürür)
 static var test_boss_hp_scale: float = 1.0
@@ -59,6 +64,8 @@ func _ready() -> void:
 	# preload yerine load: düşman sahneleri <-> bu script arasındaki döngüsel bağımlılığı önler
 	spawn_table = load(SPAWN_TABLE_PATH) as SpawnTable
 	Events.enemy_killed.connect(_on_enemy_killed)
+	instance = self
+	drop_scale = 1.0
 
 
 func start_wave(p_wave: int) -> void:
@@ -74,6 +81,8 @@ func start_wave(p_wave: int) -> void:
 	clear_pending()
 	_danger = RunState.get_danger()
 	_rules = RunState.danger_rules()
+	director.setup(config)
+	director.wave_start(wave)
 	_elite_wave = not config.is_boss_wave(wave) and (spawn_table.is_elite_wave(
 		wave, _danger, RunState.rng) or (RunState.endless and wave % 3 == 0))
 	_elite_queued = false
@@ -116,7 +125,10 @@ func _alive_bosses() -> int:
 
 func _on_enemy_killed(enemy: Node2D, pos: Vector2) -> void:
 	var e := enemy as Enemy
-	if e == null or not e.is_boss():
+	if e == null:
+		return
+	if not e.is_boss():
+		director.on_kill(float(Engine.get_physics_frames() - e.spawn_frame) / float(Engine.physics_ticks_per_second))
 		return
 	print("[Vlys] Boss yenildi: %s | dalga: %d" % [e.data.id, wave])
 	Fx.explosion(pos, e.radius * 3.0)
@@ -168,6 +180,8 @@ func _process(delta: float) -> void:
 	if time_left <= 0.0 and not boss_alive:
 		_finish()
 		return
+	director.update(delta, Game.get_player())
+	drop_scale = 1.0 / director.spawn_mult()
 	if time_left > 1.0 and not (_boss_wave and test_boss_only):   # son saniyede yeni düşman doğmasın
 		_spawn_tick(delta)
 		_surge_tick(delta)
@@ -200,7 +214,7 @@ func _spawn_tick(delta: float) -> void:
 	var alive := Enemy.active.size() + _pending_count
 	if alive >= config.max_alive_enemies:
 		return
-	var rate := config.spawn_rate(wave, RunState.danger) * event_spawn_mult
+	var rate := config.spawn_rate(wave, RunState.danger) * event_spawn_mult * director.spawn_mult()
 	if _boss_wave and not bosses.is_empty():
 		rate *= config.boss_wave_spawn_multiplier
 	_spawn_budget += delta * rate
@@ -305,7 +319,7 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 	if data.behavior == EnemyData.Behavior.BOSS:
 		hp_mult = config.boss_hp_multiplier(wave, RunState.danger) * test_boss_hp_scale
 	if data.behavior != EnemyData.Behavior.BOSS:
-		hp_mult *= event_hp_mult
+		hp_mult *= event_hp_mult * director.hp_mult()
 	e.setup(data, hp_mult, config.damage_multiplier(wave, RunState.danger), config.speed_multiplier(wave) * event_speed_mult)
 	if _danger:
 		for m in _danger.modifiers:
