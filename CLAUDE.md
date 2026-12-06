@@ -16,7 +16,7 @@
 
 ## Kullanıcının kalıcı istekleri (UNUTMA)
 - Tema: ZOMBİ KIYAMETİ. Tasarım dokümanı: docs/TASARIM.md (onaylı kararlar orada).
-- Karakterler: 5 hayatta kalan (Kasap, Mühendis, Eski Asker, Kurye, Sahra Doktoru). Eski 10 karakter kaldırıldı.
+- Karakterler: 10 hayatta kalan (Kasap, Mühendis, Eski Asker, Kurye, Sahra Doktoru + Polis, Kimyager, Tarikatçı, Çiftçi, Kaykaycı).
   Ekran boyutuna göre büyüklük (dik ekranda devleşmemeli).
 - Düşmanlar zombi türleri (koşan, sürünen, kokuşmuş, asit tüküren, zırhlı, patlayan şişko, dev zombi).
 - Arena: koyu asfalt (#1e2024-#26292e), çatlak/şerit/moloz/leke, paslı barikat + beton blok + dikenli tel sınır.
@@ -25,9 +25,9 @@
 - Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
 - Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
 - Bitti: Tehlike 0-5, Başarımlar/kilitler (test: Başarımlar ekranında 'tüm kilitleri aç'), Boss'lar (Ezici 10, Sıfır Hasta 20, T5 çift), yeni ana menü + ayarlar.
-- Kullanıcı 'hepsini yap' dedi (oyun içi öneriler): öfke/ulti + dash + kombo + kritik efekti; ikmal paraşütü, yaralı NPC,
-  işaret fişeği, lanetli dalga seçimi, kan ayı; patlayan varil, kırılır araba, kanalizasyon, elektrik kesintisi, yeni haritalar
-  (hastane/AVM/orman/otoyol); sinerji setleri, efsanevi/lanetli eşyalar, Tier IV silah gücü; yeni zombiler (çığlıkçı, kalkanlı
-  polis, kazıcı, sülük, hayalet, köpek sürüsü); yeni karakterler (Polis, Kimyager, Tarikatçı, Çiftçi, Kaykaycı);
-  günlük meydan okuma, zombi kod defteri, Sığınak (elmasla kalıcı yapılar). Sonra: ses/müzik, eğitim, AdMob, Android.
+- 'Hepsini yap' paketi BİTTİ: öfke/ulti + dash + kombo + kritik; ikmal paraşütü, yaralı NPC, işaret fişeği, lanetli dalga,
+  kan ayı, varil/araba/kanalizasyon/elektrik kesintisi, haritalar (şehir/hastane/AVM/orman/otoyol); sinerjiler, efsanevi/lanetli
+  eşyalar, Tier IV gücü; yeni zombiler (çığlıkçı, kalkanlı polis, kazıcı, sülük, hayalet, köpek); yeni karakterler (Polis,
+  Kimyager, Tarikatçı, Çiftçi, Kaykaycı → toplam 10); günlük meydan okuma, zombi kod defteri, Sığınak (elmas).
+- SIRADAKİ: ses/müzik, eğitim, AdMob, Android.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
