@@ -72,26 +72,45 @@ func _process(_delta: float) -> void:
 	_peak_alive = maxi(_peak_alive, Enemy.active.size())
 
 
-## kite_smart hareketi: yakındaki zombilerden uzaklaş (yakın olan daha çok iter), kenardan merkeze dön
+## kite_smart hareketi (insan gibi): zombi çok yakınsa kaç; değilse en yakın malzemeye yürü;
+## menzilde zombi yoksa en yakın zombiye yaklaş; kenara sıkışma (merkeze dön)
 func _physics_process(_delta: float) -> void:
 	if _player == null or not _player.bot_control:
 		return
 	var p := _player.global_position
 	var push := Vector2.ZERO
+	var nearest_d := INF
+	var nearest := Vector2.ZERO
 	for e in Enemy.active:
 		if not e.is_alive:
 			continue
 		var d := e.global_position - p
 		var l := d.length()
-		if l < 320.0 and l > 0.1:
-			push -= d / l * (320.0 - l) / 320.0
+		if l < nearest_d:
+			nearest_d = l
+			nearest = e.global_position
+		if l < 190.0 and l > 0.1:
+			push -= d / l * pow((190.0 - l) / 190.0, 0.7) * 2.2
+	if push.length() < 0.6:
+		var gem_d := INF
+		var gem := Vector2.ZERO
+		for g in MaterialPickup.all:
+			if is_instance_valid(g):
+				var gd := p.distance_to(g.global_position)
+				if gd < gem_d:
+					gem_d = gd
+					gem = g.global_position
+		if gem_d < 700.0:
+			push += (gem - p).normalized() * 0.9
+		elif nearest_d > 330.0 and nearest_d < INF:
+			push += (nearest - p).normalized() * 0.7
 	var arena := Game.get_arena()
 	if arena:
 		var to_c := arena.get_center() - p
 		var half := arena.get_rect().size * 0.5
 		var edge := maxf(absf(to_c.x) / half.x, absf(to_c.y) / half.y)
-		push += to_c.normalized() * clampf((edge - 0.55) * 3.0, 0.0, 2.0)
-	_player.bot_dir = push.limit_length(1.0) if push.length() > 0.15 else Vector2.ZERO
+		push += to_c.normalized() * clampf((edge - 0.7) * 4.0, 0.0, 2.0)
+	_player.bot_dir = push.limit_length(1.0) if push.length() > 0.1 else Vector2.ZERO
 
 
 func score_stats(values: Dictionary) -> float:
