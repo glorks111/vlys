@@ -31,9 +31,12 @@ static func is_melee_family(family: String) -> bool:
 
 
 ## Karakterin kullanabileceği aileler
-static func families_for(character: CharacterData) -> Array:
+## Karakterin kullanabildiği ve kilidi açık (başarım ödülü değil ya da açılmış) aileler
+static func families_for(character: CharacterData, include_locked: bool = false) -> Array:
 	var out := []
 	for f in FAMILIES:
+		if not include_locked and not Achievements.is_weapon_unlocked(f):
+			continue
 		if character == null or (is_melee_family(f) and character.can_use_melee) or (not is_melee_family(f) and character.can_use_ranged):
 			out.append(f)
 	return out

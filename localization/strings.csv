@@ -172,3 +172,36 @@ SHOP_BLEED,Bleeding,Kanama
 SHOP_BURN,Burning,Yanma
 SHOP_SLOW,Slows,Yavaşlatır
 WEAPON_SPIKED_BAT,Spiked Bat,Çivili Beyzbol Sopası
+MENU_ACHIEVEMENTS,Achievements {n}/{m},Başarımlar {n}/{m}
+ACH_TITLE,Achievements {n}/{m},Başarımlar {n}/{m}
+ACH_TEST_ON,Test: all unlocked (ON),Test: tüm kilitler açık (AÇIK)
+ACH_TEST_OFF,Test: unlock everything (OFF),Test: tüm kilitleri aç (KAPALI)
+ACH_DONE,Unlocked!,Açıldı!
+ACH_UNLOCKED,Achievement: {name},Başarım: {name}
+ACH_REWARD,Reward: {r},Ödül: {r}
+UNLOCK_ACHIEVEMENT,Achievement {name}: {desc},Başarım {name}: {desc}
+ACH_BUTCHERY,Slaughterhouse,Kasaphane
+ACH_BUTCHERY_DESC,Kill 500 zombies with melee weapons in a single run.,Tek run'da yakın silahlarla 500 zombi öldür.
+ACH_GUNSLINGER,Gunslinger,Tetikçi
+ACH_GUNSLINGER_DESC,Finish wave 10 carrying only firearms the whole run.,Run boyunca yalnızca ateşli silah taşıyarak 10. dalgayı bitir.
+ACH_UNTOUCHABLE,Untouchable,Dokunulmaz
+ACH_UNTOUCHABLE_DESC,Finish a wave after wave 5 without taking damage.,5. dalgadan sonra bir dalgayı hiç hasar almadan bitir.
+ACH_COLLECTOR,Collector,Koleksiyoncu
+ACH_COLLECTOR_DESC,Carry 6 different weapon families at once.,Aynı anda 6 farklı silah ailesi taşı.
+ACH_BLACKSMITH,Master Smith,Usta Demirci
+ACH_BLACKSMITH_DESC,Merge a weapon up to Tier IV.,Bir silahı Tier IV'e kadar birleştir.
+ACH_SURVIVOR,Survivor,Hayatta Kalan
+ACH_SURVIVOR_DESC,Reach wave 10.,10. dalgaya ulaş.
+ACH_MIRACLE,Miracle,Mucize
+ACH_MIRACLE_DESC,Finish a wave with 3 HP or less.,Canın 3 veya altındayken bir dalgayı bitir.
+ACH_ARCHITECT,Architect,Mimar
+ACH_ARCHITECT_DESC,Kill 300 zombies with turrets as the Engineer in a single run.,Mühendis ile tek run'da taretlerle 300 zombi öldür.
+ACH_BOSS_HUNTER,Boss Hunter,Boss Avcısı
+ACH_BOSS_HUNTER_DESC,Win wave 20 on any danger level.,Herhangi bir tehlike kademesinde 20. dalgayı kazan.
+ACH_APOCALYPSE_NIGHT,Apocalypse Night,Kıyamet Gecesi
+ACH_APOCALYPSE_NIGHT_DESC,Win on Danger 5.,Tehlike 5'te kazan.
+ITEM_RABBIT_FOOT,Rabbit's Foot,Tavşan Ayağı
+ITEM_WEAPON_BELT,Weapon Belt,Silah Kemeri
+ITEM_TOOL_KIT,Tool Kit,Takım Çantası
+ITEM_TOOL_KIT_DESC,Turret damage +25%,Taret hasarı +%25
+ITEM_APOCALYPSE_CROWN,Apocalypse Crown,Kıyamet Tacı

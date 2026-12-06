@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+attack_speed_pct = 8.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"weapon_belt"
+name_key = "ITEM_WEAPON_BELT"
+rarity = 1
+price = 32
+stats = SubResource("S")
+unlocked_by_default = false
+color = Color(0.55, 0.4, 0.25, 1)

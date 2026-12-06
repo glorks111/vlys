@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/item_data.gd" id="1_it"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+damage_pct = 15.0
+luck = 25.0
+max_hp = 10.0
+
+[resource]
+script = ExtResource("1_it")
+id = &"apocalypse_crown"
+name_key = "ITEM_APOCALYPSE_CROWN"
+rarity = 3
+price = 90
+stats = SubResource("S")
+max_count = 1
+unlocked_by_default = false
+color = Color(1, 0.8, 0.2, 1)

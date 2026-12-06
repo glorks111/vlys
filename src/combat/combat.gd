@@ -80,10 +80,12 @@ static func apply_hit(enemy: Enemy, info: HitInfo) -> bool:
 
 ## Alan hasarı (roket, balyoz). Her düşman için ayrı kritik zarı.
 static func explode(center: Vector2, radius: float, base_amount: float, crit_chance: float,
-		crit_multiplier: float, knockback: float, life_steal_chance: float = 0.0, effects: Array = []) -> void:
+		crit_multiplier: float, knockback: float, life_steal_chance: float = 0.0, effects: Array = [],
+		source: StringName = &"ranged") -> void:
 	for e in enemies_in_circle(center, radius):
 		var info := roll(base_amount, crit_chance, crit_multiplier)
 		info.effects = effects
+		info.source = source
 		info.knockback = knockback
 		info.direction = (e.global_position - center).normalized()
 		info.life_steal_chance = life_steal_chance

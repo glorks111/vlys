@@ -29,6 +29,7 @@ var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
+var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
 var rng := RandomNumberGenerator.new()
@@ -58,6 +59,7 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	shop_wave = 0
 	win_recorded = false
 	resumed = false
+	ach = {}
 	reroll_count = 0
 	levelup_reroll_count = 0
 	revive_used = false
@@ -102,6 +104,16 @@ func item_stats() -> StatBlock:
 		if it:
 			b.add_block(it.stats, float(items[id]))
 	return b
+
+
+## Taşınan eşyalardaki özel etiket sayısı (ör. "turret_damage": Takım Çantası)
+func item_tag_count(tag: String) -> int:
+	var n := 0
+	for id in items:
+		var it := ItemDB.get_item(str(id))
+		if it and tag in it.tags:
+			n += int(items[id])
+	return n
 
 
 # ---------------- Ekonomi / XP ----------------
@@ -273,7 +285,7 @@ func _unlock_next_danger() -> void:
 
 
 func is_danger_unlocked(level: int) -> bool:
-	return GameConst.TEST_UNLOCK_ALL or level <= int(SaveManager.meta.get("max_danger_unlocked", 0))
+	return Achievements.unlock_all_for_test() or level <= int(SaveManager.meta.get("max_danger_unlocked", 0))
 
 
 ## Sonsuz moda geç
@@ -311,6 +323,7 @@ func to_dict() -> Dictionary:
 		"shop_offers": shop_offers,
 		"shop_wave": shop_wave,
 		"win_recorded": win_recorded,
+		"ach": ach,
 		"revive_used": revive_used,
 		"kills": kills,
 		"run_seed": run_seed,
@@ -353,6 +366,10 @@ func from_dict(d: Dictionary) -> void:
 		shop_offers.append(offer)
 	shop_wave = int(d.get("shop_wave", 0))
 	win_recorded = bool(d.get("win_recorded", false))
+	ach = {}
+	var raw_ach: Dictionary = d.get("ach", {})
+	for k in raw_ach:
+		ach[k] = int(raw_ach[k])
 	resumed = true
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))

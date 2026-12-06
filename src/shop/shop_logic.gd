@@ -72,7 +72,7 @@ static func _roll_item() -> Dictionary:
 	var pool: Array[ItemData] = []
 	while pool.is_empty() and rarity >= 0:
 		for it in ItemDB.all():
-			if int(it.rarity) == rarity and (it.max_count <= 0 or int(RunState.items.get(String(it.id), 0)) < it.max_count):
+			if int(it.rarity) == rarity and Achievements.is_item_unlocked(String(it.id)) and (it.max_count <= 0 or int(RunState.items.get(String(it.id), 0)) < it.max_count):
 				pool.append(it)
 		rarity -= 1
 	if pool.is_empty():

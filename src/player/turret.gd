@@ -37,10 +37,12 @@ func _physics_process(delta: float) -> void:
 	if _cooldown <= 0.0 and player.controls_enabled:
 		_cooldown = COOLDOWN / maxf(1.0 + player.stats.attack_speed_pct / 100.0, 0.2)
 		var dmg := maxf(1.0, (base_damage + player.stats.ranged_damage * ranged_scaling) * (1.0 + player.stats.damage_pct / 100.0))
+		dmg *= 1.0 + 0.25 * RunState.item_tag_count("turret_damage")   # Takım Çantası
 		var dir := Vector2.from_angle(_aim)
 		var p := Pools.spawn(PROJECTILE_SCENE, Game.current.projectiles_root) as Projectile
 		p.launch(global_position + Vector2(0, -12) + dir * 26.0, dir, _shot_data, dmg,
 				0.05 + player.stats.get_capped(&"crit_chance") / 100.0, 0.0, RANGE)
+		p.source = &"turret"
 
 
 func _draw() -> void:

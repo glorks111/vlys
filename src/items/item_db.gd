@@ -6,7 +6,8 @@ const IDS := ["bandage", "energy_drink", "whetstone", "gunpowder", "running_shoe
 	"herbal_tea", "leather_vest", "binoculars", "protein_bar", "sharp_glasses", "spiked_gloves", "scope",
 	"fang_necklace", "feather", "chainmail", "coffee", "lucky_coin", "battle_drum", "berserker_mask",
 	"titan_belt", "vampire_cape", "eagle_eye", "wind_boots", "golden_magnet", "dragon_heart",
-	"phoenix_feather", "war_banner", "fortune_crown"]
+	"phoenix_feather", "war_banner", "fortune_crown",
+	"rabbit_foot", "weapon_belt", "tool_kit", "apocalypse_crown"]   # son 4: başarım ödülü
 const PATH_FORMAT := "res://data/items/%s.tres"
 
 static var _cache: Dictionary = {}
@@ -41,4 +42,6 @@ static func describe(item: ItemData, sep: String = "\n") -> String:
 			var v := item.stats.get_stat(key)
 			if not is_zero_approx(v):
 				parts.append("%s %s" % [LevelUpScreen.format_stat(key, v), TranslationServer.translate(GameConst.STAT_NAME_KEYS[key])])
+	if item.desc_key != "":
+		parts.append(TranslationServer.translate(item.desc_key))
 	return sep.join(parts)

@@ -97,6 +97,7 @@ func _make_hit(direction: Vector2, knockback: float) -> HitInfo:
 	info.knockback = knockback
 	info.life_steal_chance = life_steal_chance()
 	info.effects = _hit_effects()
+	info.source = &"melee" if data.is_melee() else &"ranged"
 	return info
 
 

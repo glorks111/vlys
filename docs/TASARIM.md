@@ -7,7 +7,7 @@ statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 > yerine 5 hayatta kalan · tüm düşmanlar zombi türleri · arena koyu asfalt + barikatlı sınır.
 >
 > **Durum:** ✅ 20 dalga + Sonsuz Mod · ✅ 5 hayatta kalan + yetenekler · ✅ yeni silahlar + kanama/yanma/yavaşlatma ·
-> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri (data/danger/*.tres + DangerModifier) · ⏳ Başarımlar · ⏳ Boss'lar
+> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri (data/danger/*.tres + DangerModifier) · ✅ Başarımlar + kilitler (data/achievements, Achievements autoload) · ⏳ Boss'lar
 
 | Eski düşman | Yeni zombi | Davranış |
 |---|---|---|

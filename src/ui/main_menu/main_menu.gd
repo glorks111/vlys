@@ -19,6 +19,12 @@ func _ready() -> void:
 	if mascot:
 		mascot.apply_character(CharacterDB.get_character(String(SaveManager.meta.get("last_character", CharacterDB.DEFAULT_ID))))
 
+	var ach_button := play_button.duplicate(0) as Button
+	ach_button.unique_name_in_owner = false
+	ach_button.text = tr("MENU_ACHIEVEMENTS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()})
+	play_button.add_sibling(ach_button)
+	ach_button.pressed.connect(SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
+
 	play_button.pressed.connect(_on_play)
 	continue_button.pressed.connect(_on_continue)
 	quit_button.pressed.connect(get_tree().quit)
@@ -26,7 +32,6 @@ func _ready() -> void:
 
 
 func _on_play() -> void:
-	# TODO Aşama 8: zorluk seçimi
 	SceneRouter.go_to(GameConst.SCENE_CHARACTER_SELECT)
 
 

@@ -6,6 +6,7 @@ extends RefCounted
 const SCENE_MAIN_MENU := "res://src/ui/main_menu/main_menu.tscn"
 const SCENE_GAME := "res://src/game/game.tscn"
 const SCENE_CHARACTER_SELECT := "res://src/ui/character_select/character_select.tscn"
+const SCENE_ACHIEVEMENTS := "res://src/ui/achievements/achievements_screen.tscn"
 
 # ---------------- Fizik katmanları (bit maskeleri) ----------------
 # project.godot > layer_names ile aynı sırada.
@@ -19,8 +20,8 @@ const LAYER_PICKUP := 32        # 6: malzeme vb.
 # ---------------- Test ----------------
 ## game.tscn doğrudan çalıştırılınca (CI / F6) başlangıç silahları
 const TEST_START_WEAPONS := [["pistol", 1], ["machete", 1], ["molotov", 1], ["bat", 1], ["nailgun", 1], ["dart", 1]]
-## Test sürecinde tüm karakterler açık (Aşama 8'de meta ilerleme ile false yapılacak)
-const TEST_UNLOCK_ALL := true
+## Kilitler başarımlarla açılır (src/autoload/achievements.gd)
+const TEST_UNLOCK_ALL := false   ## true: tüm kilitler açık (oyunda: Başarımlar > Test anahtarı)
 
 # ---------------- Kurallar ----------------
 const MAX_WEAPONS := 6

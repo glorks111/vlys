@@ -30,6 +30,7 @@ var mass: float = 1.0
 var is_alive: bool = false
 var separation: Vector2 = Vector2.ZERO   ## WaveManager her fizik karesinde yazar
 var revived: bool = false   ## Tehlike 5: bir kez yeniden kalktı
+var last_hit_source: StringName = &""   ## son vuran kaynak (öldürme sayaçları: yakın/ateşli/taret)
 
 var _damage_mult: float = 1.0
 var _knockback: Vector2 = Vector2.ZERO
@@ -55,6 +56,7 @@ var _dot_timer: float = 0.0
 func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, speed_multiplier: float = 1.0) -> void:
 	data = p_data
 	revived = false
+	last_hit_source = &""
 	max_hp = maxf(1.0, data.max_hp * hp_multiplier)
 	hp = max_hp
 	speed = data.speed * speed_multiplier * randf_range(0.92, 1.08)
@@ -320,6 +322,8 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 	if not is_alive:
 		return false
 	hp -= info.amount
+	if info.source != &"":
+		last_hit_source = info.source
 	if flash and _state != AiState.ARMED:
 		visual.hit_flash()
 	if info.knockback > 0.0:

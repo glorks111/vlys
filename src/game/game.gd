@@ -31,6 +31,7 @@ var state: State = State.WAVE
 var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
 var _auto_stats: bool = false  ## --auto-stats: yalnızca stat seçimlerini otomatik yap (mağaza görüntüsü için)
 var night_overlay: NightOverlay
+var achievements: AchievementTracker
 
 
 static func get_player() -> Player:
@@ -78,6 +79,9 @@ func _ready() -> void:
 	night_overlay.vision_radius = float(RunState.danger_rules().get("vision_radius", 420.0))
 	add_child(night_overlay)
 	print("[Vlys] Tehlike kademesi: %d" % RunState.danger)
+
+	achievements = AchievementTracker.new()
+	add_child(achievements)
 
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -145,6 +149,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 		finished_wave, RunState.kills, player.hp, player.max_hp, RunState.weapons.size(),
 		RunState.materials, leftover, RunState.level])
 	RunState.bank_leftovers(leftover)
+	achievements.on_wave_finished(finished_wave, player)
 	_clear_battlefield()
 	if RunState.is_final_wave():
 		_on_victory()
@@ -203,6 +208,7 @@ func _on_victory() -> void:
 	wave_manager.stop()
 	player.set_controls_enabled(false)
 	RunState.record_win()
+	achievements.on_victory()
 	Events.run_ended.emit(true)
 	print("[Vlys] Zafer! %d dalga tamamlandı" % RunState.wave)
 	if _auto_test:

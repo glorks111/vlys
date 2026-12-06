@@ -24,5 +24,5 @@
 - Run 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod. Her dalgada oyun bir tık zorlaşır (wave_config.tres).
 - Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
 - Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
-- Tehlike Kademeleri 0-5 bitti (data/danger, src/data_types/danger, src/hazards). Sıradaki: Başarımlar/kilitler, Boss'lar (docs/TASARIM.md).
+- Tehlike Kademeleri 0-5 bitti (data/danger, src/data_types/danger, src/hazards). Başarımlar/kilitler bitti (Achievements autoload; test için Başarımlar ekranında 'tüm kilitleri aç'). Sıradaki: Boss'lar (docs/TASARIM.md).
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

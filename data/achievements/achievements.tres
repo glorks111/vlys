@@ -1,0 +1,138 @@
+[gd_resource type="Resource" script_class="AchievementTable" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/achievement_table.gd" id="1_t"]
+[ext_resource type="Script" path="res://src/data_types/achievement_data.gd" id="2_a"]
+
+[sub_resource type="Resource" id="butchery"]
+script = ExtResource("2_a")
+id = &"butchery"
+name_key = "ACH_BUTCHERY"
+desc_key = "ACH_BUTCHERY_DESC"
+stat = &"run_melee_kills"
+target = 500
+show_progress = true
+color = Color(0.85, 0.25, 0.25, 1)
+reward_weapons = PackedStringArray("chainsaw")
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="gunslinger"]
+script = ExtResource("2_a")
+id = &"gunslinger"
+name_key = "ACH_GUNSLINGER"
+desc_key = "ACH_GUNSLINGER_DESC"
+stat = &"ranged_only_wave"
+target = 10
+show_progress = true
+color = Color(0.95, 0.75, 0.3, 1)
+reward_weapons = PackedStringArray("revolver")
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="untouchable"]
+script = ExtResource("2_a")
+id = &"untouchable"
+name_key = "ACH_UNTOUCHABLE"
+desc_key = "ACH_UNTOUCHABLE_DESC"
+stat = &"no_damage_wave"
+target = 1
+show_progress = false
+color = Color(0.6, 0.85, 1, 1)
+reward_weapons = PackedStringArray()
+reward_items = PackedStringArray("rabbit_foot")
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="collector"]
+script = ExtResource("2_a")
+id = &"collector"
+name_key = "ACH_COLLECTOR"
+desc_key = "ACH_COLLECTOR_DESC"
+stat = &"weapon_families"
+target = 6
+show_progress = true
+color = Color(0.7, 0.55, 0.95, 1)
+reward_weapons = PackedStringArray()
+reward_items = PackedStringArray("weapon_belt")
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="blacksmith"]
+script = ExtResource("2_a")
+id = &"blacksmith"
+name_key = "ACH_BLACKSMITH"
+desc_key = "ACH_BLACKSMITH_DESC"
+stat = &"max_tier"
+target = 4
+show_progress = true
+color = Color(1, 0.55, 0.25, 1)
+reward_weapons = PackedStringArray("katana")
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="survivor"]
+script = ExtResource("2_a")
+id = &"survivor"
+name_key = "ACH_SURVIVOR"
+desc_key = "ACH_SURVIVOR_DESC"
+stat = &"reach_wave"
+target = 10
+show_progress = true
+color = Color(0.5, 0.85, 0.5, 1)
+reward_weapons = PackedStringArray()
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray("courier")
+
+[sub_resource type="Resource" id="miracle"]
+script = ExtResource("2_a")
+id = &"miracle"
+name_key = "ACH_MIRACLE"
+desc_key = "ACH_MIRACLE_DESC"
+stat = &"low_hp_wave"
+target = 1
+show_progress = false
+color = Color(1, 0.45, 0.55, 1)
+reward_weapons = PackedStringArray()
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray("medic")
+
+[sub_resource type="Resource" id="architect"]
+script = ExtResource("2_a")
+id = &"architect"
+name_key = "ACH_ARCHITECT"
+desc_key = "ACH_ARCHITECT_DESC"
+stat = &"run_turret_kills"
+target = 300
+show_progress = true
+color = Color(0.8, 0.6, 0.3, 1)
+reward_weapons = PackedStringArray("nailgun")
+reward_items = PackedStringArray("tool_kit")
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="boss_hunter"]
+script = ExtResource("2_a")
+id = &"boss_hunter"
+name_key = "ACH_BOSS_HUNTER"
+desc_key = "ACH_BOSS_HUNTER_DESC"
+stat = &"wins"
+target = 1
+show_progress = false
+color = Color(1, 0.3, 0.2, 1)
+reward_weapons = PackedStringArray("molotov")
+reward_items = PackedStringArray()
+reward_characters = PackedStringArray()
+
+[sub_resource type="Resource" id="apocalypse_night"]
+script = ExtResource("2_a")
+id = &"apocalypse_night"
+name_key = "ACH_APOCALYPSE_NIGHT"
+desc_key = "ACH_APOCALYPSE_NIGHT_DESC"
+stat = &"win_danger"
+target = 5
+show_progress = true
+color = Color(1, 0.8, 0.2, 1)
+reward_weapons = PackedStringArray()
+reward_items = PackedStringArray("apocalypse_crown")
+reward_characters = PackedStringArray()
+
+[resource]
+script = ExtResource("1_t")
+achievements = Array[ExtResource("2_a")]([SubResource("butchery"), SubResource("gunslinger"), SubResource("untouchable"), SubResource("collector"), SubResource("blacksmith"), SubResource("survivor"), SubResource("miracle"), SubResource("architect"), SubResource("boss_hunter"), SubResource("apocalypse_night")])

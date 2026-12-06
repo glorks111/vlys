@@ -23,6 +23,7 @@ RunState="*res://src/autoload/run_state.gd"
 Pools="*res://src/autoload/pool_manager.gd"
 Audio="*res://src/autoload/audio_manager.gd"
 SceneRouter="*res://src/autoload/scene_router.gd"
+Achievements="*res://src/autoload/achievements.gd"
 ScreenshotTaker="*res://src/tools/screenshot_taker.gd"
 
 [display]

@@ -20,6 +20,7 @@ var _hit: Dictionary = {}   # aynı düşmana iki kez vurmasın
 var _tint: Color = Color.WHITE
 var _effects: Array = []
 var _family: StringName = &""
+var source: StringName = &"ranged"   ## taret mermileri &"turret" (başarım takibi)
 var _active: bool = false
 
 
@@ -54,6 +55,7 @@ func launch(from: Vector2, dir: Vector2, data: WeaponData, damage: float, crit_c
 	_tint = data.get_tier_color()
 	_effects = data.effects
 	_family = data.family
+	source = &"ranged"
 	z_index = 6
 	queue_redraw()
 
@@ -89,6 +91,7 @@ func _on_area_entered(area: Area2D) -> void:
 	info.knockback = _knockback
 	info.life_steal_chance = _life_steal
 	info.effects = _effects
+	info.source = source
 	Combat.apply_hit(enemy, info)
 	_pierce_left -= 1
 	if _pierce_left < 0:
@@ -100,7 +103,7 @@ func _finish() -> void:
 		return
 	_active = false
 	if _aoe_radius > 0.0:
-		Combat.explode(global_position, _aoe_radius, _base_damage, _crit_chance, _crit_multiplier, _knockback, _life_steal, _effects)
+		Combat.explode(global_position, _aoe_radius, _base_damage, _crit_chance, _crit_multiplier, _knockback, _life_steal, _effects, source)
 	Pools.despawn(self)
 
 

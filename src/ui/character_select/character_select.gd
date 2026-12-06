@@ -257,7 +257,13 @@ func _show_weapons() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	_content.add_child(row)
+	var options := []
 	for family in _selected.starting_weapon_options:
+		if Achievements.is_weapon_unlocked(family):
+			options.append(family)
+	if options.is_empty():
+		options = Array(_selected.starting_weapon_options)
+	for family in options:
 		var data := WeaponDB.get_weapon(family, 1)
 		if data == null:
 			continue
