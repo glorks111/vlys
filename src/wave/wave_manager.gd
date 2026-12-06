@@ -45,6 +45,8 @@ var bosses: Array[Enemy] = []        ## canlı boss'lar (HUD can barları burada
 
 ## Test: --weak-bosses (CI'da boss canını düşürür)
 static var test_boss_hp_scale: float = 1.0
+## Test: boss dalgasında normal düşman doğmasın (otomatik oyuncu boss'a ulaşabilsin)
+static var test_boss_only: bool = false
 
 
 func _ready() -> void:
@@ -160,7 +162,7 @@ func _process(delta: float) -> void:
 	if time_left <= 0.0 and not boss_alive:
 		_finish()
 		return
-	if time_left > 1.0:   # son saniyede yeni düşman doğmasın
+	if time_left > 1.0 and not (_boss_wave and test_boss_only):   # son saniyede yeni düşman doğmasın
 		_spawn_tick(delta)
 		_surge_tick(delta)
 	_tick_pending(delta)
