@@ -67,10 +67,15 @@ static func roll(base_amount: float, crit_chance: float, crit_multiplier: float)
 static func apply_hit(enemy: Enemy, info: HitInfo) -> bool:
 	if enemy == null or not enemy.is_alive:
 		return false
+	# Zehir vuruştan önce bulaşır: tek vuruşta ölen zombi de zehri yanındakilere sıçratabilsin (Kimyager)
+	for fx: HitEffect in info.effects:
+		if fx is PoisonEffect:
+			fx.try_apply(enemy)
 	var killed := enemy.take_hit(info)
 	if not killed:
 		for fx: HitEffect in info.effects:
-			fx.try_apply(enemy)
+			if not fx is PoisonEffect:
+				fx.try_apply(enemy)
 	if info.life_steal_chance > 0.0 and randf() < info.life_steal_chance:
 		var player := Game.get_player()
 		if player:
