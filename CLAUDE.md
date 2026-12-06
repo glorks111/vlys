@@ -24,5 +24,10 @@
 - Run 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod. Her dalgada oyun bir tık zorlaşır (wave_config.tres).
 - Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
 - Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
-- Tehlike Kademeleri 0-5 bitti (data/danger, src/data_types/danger, src/hazards). Başarımlar/kilitler bitti (Achievements autoload; test için Başarımlar ekranında 'tüm kilitleri aç'). Sıradaki: Boss'lar (docs/TASARIM.md).
+- Bitti: Tehlike 0-5, Başarımlar/kilitler (test: Başarımlar ekranında 'tüm kilitleri aç'), Boss'lar (Ezici 10, Sıfır Hasta 20, T5 çift), yeni ana menü + ayarlar.
+- Kullanıcı 'hepsini yap' dedi (oyun içi öneriler): öfke/ulti + dash + kombo + kritik efekti; ikmal paraşütü, yaralı NPC,
+  işaret fişeği, lanetli dalga seçimi, kan ayı; patlayan varil, kırılır araba, kanalizasyon, elektrik kesintisi, yeni haritalar
+  (hastane/AVM/orman/otoyol); sinerji setleri, efsanevi/lanetli eşyalar, Tier IV silah gücü; yeni zombiler (çığlıkçı, kalkanlı
+  polis, kazıcı, sülük, hayalet, köpek sürüsü); yeni karakterler (Polis, Kimyager, Tarikatçı, Çiftçi, Kaykaycı);
+  günlük meydan okuma, zombi kod defteri, Sığınak (elmasla kalıcı yapılar). Sonra: ses/müzik, eğitim, AdMob, Android.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

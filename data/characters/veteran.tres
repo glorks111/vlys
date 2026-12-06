@@ -3,11 +3,19 @@
 [ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
 [ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
 
+[ext_resource type="Script" path="res://src/data_types/ultimates/minigun_ultimate.gd" id="ult_s"]
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 attack_range = 40.0
 move_speed_pct = -5.0
 dodge = -5.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_MINIGUN"
+color = Color(1, 0.55, 0.2, 1)
+duration = 5.0
 
 [resource]
 script = ExtResource("1_cd")
@@ -39,3 +47,4 @@ accessory_color = Color(0.3373, 0.3882, 0.2275, 1)
 unlocked_by_default = true
 unlock_type = 0
 unlock_value = 0
+ultimate = SubResource("ULT")

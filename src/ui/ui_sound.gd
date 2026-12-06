@@ -3,12 +3,19 @@ class_name UiSound
 
 static var _hover: AudioStreamWAV
 static var _click: AudioStreamWAV
+static var _dash: AudioStreamWAV
 
 
 static func hover() -> void:
 	if _hover == null:
 		_hover = _tone(1400.0, 0.035, 0.18, 0.0)
 	Audio.play_sfx(_hover, -6.0, 0.05)
+
+
+static func dash() -> void:
+	if _dash == null:
+		_dash = _tone(600.0, 0.14, 0.35, 0.7)
+	Audio.play_sfx(_dash, -4.0, 0.1)
 
 
 static func click() -> void:

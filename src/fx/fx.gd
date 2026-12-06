@@ -26,6 +26,20 @@ static func text(at: Vector2, msg: String, color: Color, big: bool = false) -> v
 	n.show_text(at, msg, color, big)
 
 
+static var _last_crit_shake_ms: int = 0
+
+
+## Kritik vuruş: kıvılcım + seyrek küçük ekran sarsıntısı
+static func crit(at: Vector2) -> void:
+	if Game.current == null:
+		return
+	CritSpark.spawn(Game.current.effects_root, at + Vector2(randf_range(-8, 8), -24.0 + randf_range(-8, 8)))
+	var now := Time.get_ticks_msec()
+	if now - _last_crit_shake_ms > 220:
+		_last_crit_shake_ms = now
+		Events.screen_shake_requested.emit(0.12, 0.08)
+
+
 static func explosion(at: Vector2, radius: float) -> void:
 	if Game.current == null:
 		return

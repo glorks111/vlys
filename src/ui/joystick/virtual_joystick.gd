@@ -13,6 +13,11 @@ extends Control
 @export var show_idle_hint: bool = false     ## dokunulmuyorken sol altta soluk ipucu
 @export var idle_hint_alpha: float = 0.22
 
+signal double_tapped   ## hızlı çift dokunma (kaçış manevrası)
+
+var _last_tap_ms: int = -10000
+var _last_tap_pos: Vector2 = Vector2.ZERO
+
 var enabled: bool = true:
 	set(v):
 		enabled = v
@@ -60,6 +65,13 @@ func _input(event: InputEvent) -> void:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and _touch_index == -1 and _in_active_area(touch.position):
 			_touch_index = touch.index
+			var now := Time.get_ticks_msec()
+			if now - _last_tap_ms < 300 and touch.position.distance_to(_last_tap_pos) < 120.0:
+				double_tapped.emit()
+				_last_tap_ms = -10000
+			else:
+				_last_tap_ms = now
+				_last_tap_pos = touch.position
 			_base_pos = _clamp_base(_to_local(touch.position))
 			_knob_pos = _to_local(touch.position)
 			_update_output()

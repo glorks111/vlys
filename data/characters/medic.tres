@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
 [ext_resource type="Script" path="res://src/data_types/abilities/wave_shield_ability.gd" id="ab0"]
 
+[ext_resource type="Script" path="res://src/data_types/ultimates/sanctuary_ultimate.gd" id="ult_s"]
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 hp_regen = 5.0
@@ -14,6 +16,12 @@ damage_pct = -20.0
 [sub_resource type="Resource" id="AB0"]
 script = ExtResource("ab0")
 max_hp_ratio = 0.2
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_SANCTUARY"
+color = Color(0.4, 1, 0.6, 1)
+duration = 6.0
 
 [resource]
 script = ExtResource("1_cd")
@@ -46,3 +54,4 @@ accessory_color = Color(0.1686, 0.1137, 0.1804, 1)
 unlocked_by_default = false
 unlock_type = 1
 unlock_value = 15
+ultimate = SubResource("ULT")

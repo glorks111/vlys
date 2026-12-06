@@ -352,6 +352,8 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 	if info.knockback > 0.0:
 		_knockback += info.direction * info.knockback * (1.0 - _knockback_resistance) * 6.0
 	Fx.damage_number(global_position, info.amount, info.is_crit)
+	if info.is_crit:
+		Fx.crit(global_position)
 	Events.damage_dealt.emit(global_position, info.amount, info.is_crit)
 	if is_elite():
 		queue_redraw()

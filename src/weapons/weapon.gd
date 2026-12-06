@@ -67,7 +67,7 @@ func effective_cooldown() -> float:
 	var atk := player.stats.attack_speed_pct
 	if not data.is_melee() and player.character:
 		atk += player.character.ranged_attack_speed_bonus
-	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2), 0.06)
+	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / player.fire_rate_mult, 0.04)
 
 
 ## Kritik öncesi hasar

@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
 [ext_resource type="Script" path="res://src/data_types/abilities/bleed_heal_ability.gd" id="ab0"]
 
+[ext_resource type="Script" path="res://src/data_types/ultimates/whirlwind_ultimate.gd" id="ult_s"]
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 max_hp = 5.0
@@ -21,6 +23,12 @@ duration = 3.0
 script = ExtResource("ab0")
 heal = 1.0
 cooldown = 0.5
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_WHIRLWIND"
+color = Color(0.95, 0.3, 0.25, 1)
+duration = 3.5
 
 [resource]
 script = ExtResource("1_cd")
@@ -54,3 +62,4 @@ accessory_color = Color(0.9098, 0.8941, 0.8627, 1)
 unlocked_by_default = true
 unlock_type = 0
 unlock_value = 0
+ultimate = SubResource("ULT")

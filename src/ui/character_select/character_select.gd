@@ -146,7 +146,7 @@ func _on_character_pressed(c: CharacterData) -> void:
 
 func _update_info() -> void:
 	var unlocked := CharacterDB.is_unlocked(_selected)
-	var text := "%s: %s" % [tr(_selected.name_key), tr(_selected.desc_key)]
+	var text := "%s: %s%s" % [tr(_selected.name_key), tr(_selected.desc_key), _ult_text(_selected)]
 	if not unlocked:
 		text += "\n" + tr("LOCKED") + " - " + CharacterDB.unlock_text(_selected)
 	_info.text = text
@@ -252,7 +252,7 @@ func _show_weapons() -> void:
 	_clear()
 	_title.text = tr("SELECT_WEAPON")
 	_next.visible = false
-	_info.text = "%s: %s" % [tr(_selected.name_key), tr(_selected.desc_key)]
+	_info.text = "%s: %s%s" % [tr(_selected.name_key), tr(_selected.desc_key), _ult_text(_selected)]
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
@@ -322,3 +322,9 @@ func _on_back() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_on_back()
+
+
+func _ult_text(c: CharacterData) -> String:
+	if c == null or c.ultimate == null:
+		return ""
+	return "  |  %s: %s" % [tr("HUD_ULT"), tr(c.ultimate.name_key).trim_suffix("!")]

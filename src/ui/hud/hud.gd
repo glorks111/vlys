@@ -4,6 +4,8 @@ extends Control
 ## Yalnızca Events sinyallerini dinler; oyun mantığına doğrudan bağlı değildir.
 
 signal pause_pressed
+signal dash_pressed
+signal ultimate_pressed
 
 @onready var hp_bar: ProgressBar = %HpBar
 @onready var hp_label: Label = %HpLabel
@@ -21,6 +23,11 @@ var _night: bool = false
 var _boss_box: VBoxContainer   ## alt ortada boss can barları
 var _boss_bars: Array = []     ## [{enemy, bar, label}]
 var _banner: Label             ## "EZİCİ GELİYOR!" duyurusu
+var ult_button: ActionButton
+var dash_button: ActionButton
+var _action_box: Control
+var _combo_label: Label
+var _combo_k: float = 0.0
 
 
 func _ready() -> void:
@@ -43,6 +50,67 @@ func _ready() -> void:
 	_refresh_danger()
 	_build_boss_ui()
 	Events.boss_spawned.connect(_on_boss_spawned)
+	_build_actions()
+
+
+# ---------------- Ulti / Kaçış / Kombo ----------------
+
+func _build_actions() -> void:
+	_action_box = Control.new()
+	_action_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_action_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_action_box)
+	ult_button = ActionButton.new(tr("HUD_ULT"), Color("ff6a3a"), 132.0)
+	ult_button.ready_glow = true
+	ult_button.position = Vector2(-168, -170)
+	ult_button.set_fill(0.0)
+	ult_button.pressed.connect(ultimate_pressed.emit)
+	_action_box.add_child(ult_button)
+	dash_button = ActionButton.new(tr("HUD_DASH"), Color("6ad0ff"), 96.0)
+	dash_button.position = Vector2(-290, -118)
+	dash_button.pressed.connect(dash_pressed.emit)
+	_action_box.add_child(dash_button)
+	_combo_label = Label.new()
+	_combo_label.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_combo_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_combo_label.offset_right = -24
+	_combo_label.offset_top = -120
+	_combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_combo_label.add_theme_font_size_override("font_size", 40)
+	_combo_label.add_theme_color_override("font_outline_color", Color("1a1418"))
+	_combo_label.add_theme_constant_override("outline_size", 9)
+	_combo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_label.pivot_offset = Vector2(160, 30)
+	_combo_label.visible = false
+	add_child(_combo_label)
+	Events.rage_changed.connect(func(v: float, m: float) -> void: ult_button.set_fill(v / m))
+	Events.dash_changed.connect(dash_button.set_fill)
+	Events.combo_changed.connect(_on_combo)
+
+
+func action_controls() -> Array[Control]:
+	return [ult_button, dash_button]
+
+
+func _on_combo(n: int) -> void:
+	if n < 5:
+		_combo_label.visible = false
+		return
+	_combo_label.visible = true
+	_combo_label.text = tr("HUD_COMBO").format({"n": n})
+	var col := Color("ffd23a")
+	if n >= 100:
+		col = Color("ff4a6a")
+	elif n >= 50:
+		col = Color("ff8a3a")
+	_combo_label.add_theme_color_override("font_color", col)
+	_combo_k = 1.0
+
+
+func _tick_combo(delta: float) -> void:
+	if _combo_k > 0.0:
+		_combo_k = maxf(_combo_k - delta * 6.0, 0.0)
+		_combo_label.scale = Vector2.ONE * (1.0 + _combo_k * 0.25)
 
 
 # ---------------- Boss ----------------
@@ -108,7 +176,8 @@ func _on_boss_spawned(enemy: Node2D) -> void:
 	tw.tween_callback(_banner.hide)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tick_combo(delta)
 	for i in range(_boss_bars.size() - 1, -1, -1):
 		var b: Dictionary = _boss_bars[i]
 		var e: Enemy = b["enemy"]

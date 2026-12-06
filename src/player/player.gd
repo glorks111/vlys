@@ -38,6 +38,9 @@ var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
 var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
 var _invuln_timer: float = 0.0
 var _regen_timer: float = 0.0
+var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
+var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
+var actions: PlayerActions           ## öfke/ulti, kaçış, kombo
 
 @onready var visual: EntityVisual = $Visual
 @onready var weapon_ring: WeaponRing = $WeaponRing
@@ -45,6 +48,8 @@ var _regen_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"player")
+	actions = PlayerActions.new()
+	add_child(actions)
 	apply_character()
 	refresh_stats()
 	Events.weapons_changed.connect(rebuild_weapons)
@@ -102,10 +107,17 @@ func _physics_process(delta: float) -> void:
 			a.tick(self, delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
-	var target_velocity := dir * max_speed
+	var target_velocity := dir * max_speed * speed_mult
 	var rate := acceleration if dir != Vector2.ZERO else deceleration
-	velocity = velocity.move_toward(target_velocity, rate * delta)
+	var dash := actions.dash_velocity() if actions else Vector2.ZERO
+	if dash != Vector2.ZERO:
+		velocity = dash
+	else:
+		velocity = velocity.move_toward(target_velocity, rate * delta)
 	move_and_slide()
+	var arena := Game.get_arena()
+	if arena:
+		global_position = arena.clamp_inside(global_position, hit_radius)
 
 	visual.set_motion(velocity / maxf(max_speed, 1.0))
 	if absf(velocity.x) > 8.0:
@@ -170,6 +182,8 @@ func on_wave_start() -> void:
 
 func on_wave_end() -> void:
 	set_shield(0.0)
+	if actions:
+		actions.on_wave_end()
 	if character:
 		for a in character.abilities:
 			a.on_wave_end(self)
@@ -201,6 +215,10 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 	Events.player_health_changed.emit(hp, max_hp)
 
 
+func grant_invulnerability(t: float) -> void:
+	_invuln_timer = maxf(_invuln_timer, t)
+
+
 func take_damage(amount: float) -> void:
 	if is_dead or god_mode or amount <= 0.0 or _invuln_timer > 0.0:
 		return
@@ -220,6 +238,8 @@ func take_damage(amount: float) -> void:
 	visual.hit_flash()
 	Fx.text(global_position + Vector2(0, -60), "-%d" % int(amount), Color("ff4f5e"), true)
 	Events.player_damaged.emit(amount)
+	if actions:
+		actions.on_damaged()
 	Events.player_health_changed.emit(hp, max_hp)
 	Events.screen_shake_requested.emit(0.35, 0.25)
 	Settings.vibrate(40)

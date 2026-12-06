@@ -71,6 +71,10 @@ func _ready() -> void:
 	player.reset_physics_interpolation()
 	player.joystick = joystick
 	joystick.blocked_controls.append(hud.pause_button)
+	joystick.blocked_controls.append_array(hud.action_controls())
+	joystick.double_tapped.connect(player.actions.try_dash)
+	hud.dash_pressed.connect(player.actions.try_dash)
+	hud.ultimate_pressed.connect(player.actions.try_ultimate)
 	camera.setup(player, arena.get_rect())
 	wave_manager.enemies_root = enemies_root
 	wave_manager.markers_root = pickups_root   # X işaretleri zeminde, karakterlerin altında
@@ -261,6 +265,8 @@ func _apply_test_args() -> void:
 			WaveManager.test_boss_hp_scale = 0.03
 			WaveManager.test_boss_only = true
 			print("[Vlys] Test: zayıf boss'lar")
+		elif arg == "--full-rage":
+			player.actions.add_rage(PlayerActions.RAGE_MAX)
 		elif arg == "--god":
 			player.god_mode = true
 			print("[Vlys] Test: ölümsüzlük açık")

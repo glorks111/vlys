@@ -29,6 +29,7 @@ var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
+var combo_bonus: float = 0.0   ## kombo 50+: malzeme +%20 (PlayerActions yazar)
 var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
@@ -122,7 +123,7 @@ func item_tag_count(tag: String) -> int:
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
 	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
-	var mult := (1.0 + get_character().material_gain_pct / 100.0) * get_danger().material_multiplier
+	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus) * get_danger().material_multiplier
 	if mult > 1.0:
 		var extra := value * (mult - 1.0)
 		value += int(extra) + (1 if rng.randf() < fmod(extra, 1.0) else 0)

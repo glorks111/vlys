@@ -3,12 +3,20 @@
 [ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
 [ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
 
+[ext_resource type="Script" path="res://src/data_types/ultimates/ghost_ultimate.gd" id="ult_s"]
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 move_speed_pct = 35.0
 dodge = 15.0
 pickup_range = 50.0
 armor = -3.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_GHOST"
+color = Color(0.55, 0.85, 1, 1)
+duration = 4.0
 
 [resource]
 script = ExtResource("1_cd")
@@ -40,3 +48,4 @@ accessory_color = Color(0.9098, 0.2902, 0.3725, 1)
 unlocked_by_default = false
 unlock_type = 1
 unlock_value = 10
+ultimate = SubResource("ULT")

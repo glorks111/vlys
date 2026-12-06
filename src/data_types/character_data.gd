@@ -32,6 +32,8 @@ enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
 
 @export_group("Başlangıç")
 ## Run başında seçilebilecek silah aileleri (tier I)
+## Öfke yeteneği (ULTİ): src/data_types/ultimates
+@export var ultimate: UltimateAbility
 @export var starting_weapon_options: PackedStringArray = PackedStringArray(["pistol"])
 
 @export_group("Görünüm")

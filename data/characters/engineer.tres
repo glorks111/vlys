@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://src/data_types/abilities/turret_ability.gd" id="ab0"]
 [ext_resource type="Script" path="res://src/data_types/abilities/barricade_ability.gd" id="ab1"]
 
+[ext_resource type="Script" path="res://src/data_types/ultimates/airstrike_ultimate.gd" id="ult_s"]
+
 [sub_resource type="Resource" id="S"]
 script = ExtResource("2_sb")
 ranged_damage = 1.0
@@ -21,6 +23,12 @@ script = ExtResource("ab1")
 interval = 20.0
 hp = 60.0
 duration = 8.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_AIRSTRIKE"
+color = Color(1, 0.75, 0.25, 1)
+duration = 5.5
 
 [resource]
 script = ExtResource("1_cd")
@@ -53,3 +61,4 @@ accessory_color = Color(1, 0.6471, 0.2392, 1)
 unlocked_by_default = true
 unlock_type = 0
 unlock_value = 0
+ultimate = SubResource("ULT")
