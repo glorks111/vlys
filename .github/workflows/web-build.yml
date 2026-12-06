@@ -85,6 +85,7 @@ jobs:
           grep -q "\[Vlys\] Dalga 5 bitti" smoke.log || { echo "::error::5. dalgaya ulaşılamadı"; exit 1; }
           grep -q "level-up'lar otomatik" smoke.log || { echo "::error::Hiç seviye atlanmadı"; exit 1; }
           grep -q "\[Vlys\] Mağaza (otomatik)" smoke.log || { echo "::error::Mağaza çalışmadı"; exit 1; }
+          grep -q "\[Vlys\] Zombi dalgalanması" smoke.log || { echo "::error::Zombi dalgalanması olmadı"; exit 1; }
 
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |

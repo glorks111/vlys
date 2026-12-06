@@ -18,6 +18,17 @@ extends Resource
 @export var max_spawn_rate: float = 9.0
 @export var max_alive_enemies: int = 180       ## performans tavanı
 @export var spawn_telegraph_time: float = 1.0  ## kırmızı X uyarı süresi
+@export var wave_start_budget: float = 6.0     ## dalga başında hemen gelen düşman (+ dalga no / 2)
+## Grup büyüklüğü = türün group_size'ı × (1 + büyüme*(d-1)): ileri dalgalarda zombiler kalabalık gelir
+@export var group_growth_per_wave: float = 0.12
+@export var max_group_size: int = 14
+
+@export_group("Sürü dalgalanması")
+## Belirli aralıklarla tek yönden kalabalık bir grup gelir (tek tek gelme hissini kırar)
+@export var surge_interval: float = 11.0
+@export var surge_base: int = 6
+@export var surge_per_wave: float = 0.7
+@export var surge_max: int = 30
 
 @export_group("Güç artışı (dalga başına)")
 ## Can çarpanı = 1 + doğrusal*(d-1) + karesel*(d-1)^2
@@ -48,6 +59,16 @@ func wave_duration(wave: int) -> float:
 
 func is_boss_wave(wave: int) -> bool:
 	return wave in mini_boss_waves or wave == final_boss_wave   # sonsuz modda (21+) boss dalgası yok (Aşama: boss)
+
+
+func group_size(base: int, wave: int) -> int:
+	var g := roundi(float(maxi(base, 1)) * (1.0 + group_growth_per_wave * float(mini(wave, total_waves) - 1)))
+	return clampi(g, 1, max_group_size)
+
+
+func surge_size(wave: int, danger: int) -> int:
+	var n := float(surge_base) + surge_per_wave * float(wave - 1)
+	return mini(roundi(n * get_danger(danger).spawn_rate_multiplier), surge_max)
 
 
 func speed_multiplier(wave: int) -> float:

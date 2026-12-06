@@ -14,7 +14,7 @@ const WALL_THICKNESS := 200.0
 const CHUNKS := 4
 const SHADER := preload("res://src/game/arena/asphalt.gdshader")
 
-@export var size: Vector2 = Vector2(2400, 2400):
+@export var size: Vector2 = Vector2(3200, 2400):   # yatay ekrana uygun: yana geniş
 	set(v): size = v; _rebuild_visuals()
 @export var detail_seed: int = 1337:
 	set(v): detail_seed = v; _rebuild_visuals()

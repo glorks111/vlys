@@ -36,6 +36,7 @@ var _rules: Dictionary = {}
 var _pending_count: int = 0
 var _elite_wave: bool = false
 var _elite_queued: bool = false
+var _surge_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -50,7 +51,8 @@ func start_wave(p_wave: int) -> void:
 	_duration = config.wave_duration(wave)
 	time_left = _duration
 	_last_whole_second = -1
-	_spawn_budget = 2.0   # dalga başında küçük bir ilk grup
+	_spawn_budget = config.wave_start_budget + wave * 0.5   # dalga başında hemen bir kalabalık
+	_surge_timer = config.surge_interval * 0.6
 	_next_pick = null
 	clear_pending()
 	_danger = RunState.get_danger()
@@ -108,6 +110,7 @@ func _process(delta: float) -> void:
 		return
 	if time_left > 1.0:   # son saniyede yeni düşman doğmasın
 		_spawn_tick(delta)
+		_surge_tick(delta)
 	_tick_pending(delta)
 	# TODO Aşama 7: boss dalgalarında (10 ve 20) boss doğur
 	if _elite_wave and not _elite_queued and time_left <= _duration * 0.6:
@@ -135,11 +138,30 @@ func _spawn_tick(delta: float) -> void:
 		_next_pick = spawn_table.pick(wave, RunState.rng, _rules)
 	if _next_pick == null:
 		return
-	var group := maxi(_next_pick.group_size, 1)
+	var group := config.group_size(_next_pick.group_size, wave)
 	if _spawn_budget >= group:
 		_spawn_budget -= group
 		_queue_group(_next_pick, mini(group, config.max_alive_enemies - alive))
 		_next_pick = null
+
+
+## Aralıklarla tek noktadan kalabalık grup (dalganın türlerinden karışık değil: tek tür)
+func _surge_tick(delta: float) -> void:
+	if config.surge_interval <= 0.0 or time_left < 4.0:
+		return
+	_surge_timer -= delta
+	if _surge_timer > 0.0:
+		return
+	_surge_timer = config.surge_interval * RunState.rng.randf_range(0.85, 1.15)
+	var room := config.max_alive_enemies - Enemy.active.size() - _pending_count
+	var n := mini(config.surge_size(wave, RunState.danger), room)
+	if n < 3:
+		return
+	var data := spawn_table.pick(wave, RunState.rng, _rules)
+	if data and data.behavior != EnemyData.Behavior.CHASER:
+		data = find_enemy(&"runner")   # sürüler çoğunlukla koşucu
+	_queue_group(data, n)
+	DangerLog.once("surge", "[Vlys] Zombi dalgalanması | dalga: %d | %d düşman" % [wave, n])
 
 
 func _queue_group(data: EnemyData, count: int, hp_ratio: float = 1.0) -> void:
