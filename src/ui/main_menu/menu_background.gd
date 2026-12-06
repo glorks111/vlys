@@ -123,10 +123,16 @@ func _draw_city() -> void:
 	_city.draw_circle(moon + Vector2(mr * 0.12, mr * 0.1), mr * 0.92, Color(0.7, 0.24, 0.16))
 	for c in [Vector2(-0.3, -0.2), Vector2(0.25, 0.3), Vector2(0.35, -0.35), Vector2(-0.1, 0.45)]:
 		_city.draw_circle(moon + c * mr, mr * 0.13, Color(0.6, 0.2, 0.14, 0.7))
-	# ayın önünden geçen ince bulut şeritleri
-	for i in 3:
-		var y := moon.y - mr * 0.4 + i * mr * 0.45
-		_city.draw_rect(Rect2(moon.x - mr * 1.6 + i * 30.0, y, mr * 3.0, mr * 0.07), Color(0.08, 0.04, 0.05, 0.55))
+	# ayın önünden geçen yumuşak bulut (uçları saydam)
+	for i in 2:
+		var y := moon.y + mr * (0.15 + i * 0.4)
+		var x0 := moon.x - mr * 1.5 + i * 40.0
+		var w := mr * 2.8
+		var h := mr * 0.12
+		var cl := Color(0.06, 0.03, 0.04, 0.6)
+		var cz := Color(0.06, 0.03, 0.04, 0.0)
+		_city.draw_polygon(PackedVector2Array([Vector2(x0, y), Vector2(x0 + w * 0.5, y - h * 0.5), Vector2(x0 + w * 0.5, y + h * 0.5)]), PackedColorArray([cz, cl, cl]))
+		_city.draw_polygon(PackedVector2Array([Vector2(x0 + w, y), Vector2(x0 + w * 0.5, y + h * 0.5), Vector2(x0 + w * 0.5, y - h * 0.5)]), PackedColorArray([cz, cl, cl]))
 	# iki katman yıkık bina: uzak (kızıl sisli) + yakın (koyu)
 	for layer in 2:
 		var col := Color(0.16, 0.06, 0.06) if layer == 0 else Color(0.06, 0.035, 0.04)
@@ -231,11 +237,11 @@ func _draw_hero() -> void:
 	var mound := PackedVector2Array([Vector2(feet.x - 52 * k, s.y + 2), Vector2(feet.x - 30 * k, feet.y + 2 * k), Vector2(feet.x - 8 * k, feet.y - 3 * k),
 		Vector2(feet.x + 22 * k, feet.y + 1 * k), Vector2(feet.x + 48 * k, feet.y + 9 * k), Vector2(feet.x + 70 * k, s.y + 2)])
 	# moloz yığını: kenar ışığı + gövde
-	var rim_off := Vector2(-1.6, 1.2) * k
+	var rim_off := Vector2(-0.55, 0.4) * k
 	_hero.draw_colored_polygon(mound, Color(RIM, 0.5))
 	var m2 := mound.duplicate()
 	for i in m2.size():
-		m2[i] += Vector2(-1.0, 1.4) * k
+		m2[i] += Vector2(-0.4, 0.6) * k
 	_hero.draw_colored_polygon(m2, BODY)
 	# önce ay ışığı rengiyle, sonra biraz sola-aşağı kaydırılmış siyahla: sağ ve üst kenarlarda ince parlak hat kalır
 	_hero_parts(feet, k, RIM)

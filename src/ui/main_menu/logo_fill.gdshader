@@ -24,8 +24,8 @@ void fragment() {
 	col += vec3(1.0, 0.75, 0.6) * 0.35 * exp(-pow((t - 0.3) * 18.0, 2.0));
 	// aşınma: küçük koyu lekeler ve ince çizikler
 	float n = noise(lp * 0.09) * 0.6 + noise(lp * 0.35) * 0.4;
-	col *= 1.0 - smoothstep(0.62, 0.8, n) * 0.55;
+	col *= 1.0 - smoothstep(0.7, 0.85, n) * 0.3;
 	float scratch = smoothstep(0.985, 1.0, noise(vec2(lp.x * 0.02 + lp.y * 0.11, lp.y * 0.6)));
-	col = mix(col, vec3(0.12, 0.02, 0.02), scratch * 0.7);
+	col = mix(col, vec3(0.12, 0.02, 0.02), scratch * 0.4);
 	COLOR = vec4(col, a);
 }

@@ -119,25 +119,28 @@ func _chip(text_value: String, gem: bool) -> Control:
 	st.border_color = Color(0.55, 0.16, 0.12, 0.8)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(4)
-	st.content_margin_left = 40 if gem else 14
+	st.content_margin_left = 12
 	st.content_margin_right = 14
 	st.content_margin_top = 4
 	st.content_margin_bottom = 4
 	p.add_theme_stylebox_override("panel", st)
-	var l := UiKit.label(text_value, 20, Color("efe6dc"))
-	l.add_theme_font_override("font", UiFonts.spaced(UiFonts.UI, 2))
-	p.add_child(l)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(hb)
 	if gem:   # elmas ikonu
 		var ic := Control.new()
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ic.position = Vector2(8, 6)
+		ic.custom_minimum_size = Vector2(24, 26)
 		ic.draw.connect(func() -> void:
-			var c := Vector2(13, 12)
-			var pts := PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, -2), c + Vector2(0, 11), c + Vector2(-10, -2)])
-			ic.draw_colored_polygon(pts, Color("6fe0ff"))
+			var c := Vector2(12, 13)
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, -2), c + Vector2(0, 11), c + Vector2(-10, -2)]), Color("6fe0ff"))
 			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, -2), c + Vector2(0, -2)]), Color("c8f6ff"))
 			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2), c + Vector2(10, -2), c + Vector2(0, 11)]), Color("2fa8d8")))
-		p.add_child(ic)
+		hb.add_child(ic)
+	var l := UiKit.label(text_value, 20, Color("efe6dc"))
+	l.add_theme_font_override("font", UiFonts.spaced(UiFonts.UI, 2))
+	hb.add_child(l)
 	return p
 
 
