@@ -113,6 +113,8 @@ func _ready() -> void:
 	$World.move_child(run_events, $World/Actors.get_index())
 	run_events.setup(arena)
 
+	if "--new-enemies" in GameArgs.user():
+		get_tree().create_timer(4.0).timeout.connect(_test_riot_block)
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(_on_player_died)
@@ -366,3 +368,18 @@ func _emit_initial_hud_state() -> void:
 	Events.materials_changed.emit(RunState.materials)
 	Events.bank_changed.emit(RunState.banked_materials)
 	Events.xp_changed.emit(RunState.xp, RunState.xp_required(), RunState.level)
+
+
+## Test (--new-enemies): kalkanlı polisin önden gelen vuruşu engellemesi rastgeleliğe kalmasın
+func _test_riot_block() -> void:
+	var data := wave_manager.find_enemy(&"riot")
+	if data == null or player == null:
+		return
+	var e := wave_manager.spawn_enemy_now(data, player.global_position + Vector2(260, 0))
+	if e == null:
+		return
+	var info := HitInfo.new()
+	info.amount = 1
+	info.direction = (e.global_position - player.global_position).normalized()   # oyuncudan, önden
+	e.take_hit(info)
+
