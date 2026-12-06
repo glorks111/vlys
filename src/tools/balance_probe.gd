@@ -1,9 +1,10 @@
 class_name BalanceProbe
 extends Node
-## Denge ölçümü (CI): godot res://src/game/game.tscn -- --balance=still|kite [--character=x] [--danger=n]
-## Ölümsüzlük YOK. Seçimler/mağaza otomatik (açgözlü: parası yettiği her şeyi alır).
-##   still: oyuncu ortada sabit durur (otomatik nişan silahlar ateş eder)
-##   kite : oyuncu daire çizerek dolaşır
+## Denge ölçümü (CI): godot res://src/game/game.tscn -- --balance=<mod> [--character=x] [--danger=n]
+## Ölümsüzlük YOK. Modlar:
+##   still / kite           : basit bot (rastgele yükseltme, açgözlü mağaza); sabit durur / daire çizer
+##   still_smart / kite_smart: akıllı bot (insan gibi): yükseltmeyi değerine göre seçer ve beğenmezse yeniler,
+##                            mağazada silah birleştirir, eşyayı stat değerine göre alır; kite_smart kalabalıktan kaçar
 ## Her dalga sonunda tek satır "[Denge]" yazar; ölünce/zaferde özet yazıp oyunu kapatır.
 
 var mode := "still"
@@ -20,11 +21,26 @@ var _min_hp_ratio := 1.0
 var _peak_alive := 0
 var _total_earned := 0
 var _player: Player
+var smart := false
+var _units: Dictionary = {}   ## stat -> 1. kademe yükseltme miktarı (değer birimi)
+
+## Akıllı botun stat önemi (1 birim = o statın 1. kademe yükseltmesi)
+const WEIGHTS := {&"damage_pct": 3.0, &"attack_speed_pct": 3.0, &"max_hp": 2.5, &"life_steal": 2.2, &"armor": 2.2,
+	&"hp_regen": 2.0, &"crit_chance": 1.5, &"melee_damage": 1.5, &"ranged_damage": 1.5, &"dodge": 1.5,
+	&"move_speed_pct": 1.0, &"attack_range": 0.8, &"luck": 0.6, &"pickup_range": 0.4}
 
 
 func setup(p: Player, p_mode: String) -> void:
 	_player = p
 	mode = p_mode
+	smart = mode.ends_with("_smart")
+	var table := load(LevelUpScreen.TABLE_PATH) as UpgradeTable
+	for u: UpgradeData in table.upgrades:
+		_units[u.stat] = maxf(u.amount_for(0), 0.001)
+	_player.bot_abilities = smart
+	if mode.begins_with("kite"):
+		_player.auto_move = not smart
+		_player.bot_control = smart
 	_last_mat = RunState.materials
 	Events.materials_changed.connect(_on_materials)
 	Events.enemy_killed.connect(_on_kill)
@@ -54,6 +70,114 @@ func _reset() -> void:
 
 func _process(_delta: float) -> void:
 	_peak_alive = maxi(_peak_alive, Enemy.active.size())
+
+
+## kite_smart hareketi: yakındaki zombilerden uzaklaş (yakın olan daha çok iter), kenardan merkeze dön
+func _physics_process(_delta: float) -> void:
+	if _player == null or not _player.bot_control:
+		return
+	var p := _player.global_position
+	var push := Vector2.ZERO
+	for e in Enemy.active:
+		if not e.is_alive:
+			continue
+		var d := e.global_position - p
+		var l := d.length()
+		if l < 320.0 and l > 0.1:
+			push -= d / l * (320.0 - l) / 320.0
+	var arena := Game.get_arena()
+	if arena:
+		var to_c := arena.get_center() - p
+		var half := arena.get_rect().size * 0.5
+		var edge := maxf(absf(to_c.x) / half.x, absf(to_c.y) / half.y)
+		push += to_c.normalized() * clampf((edge - 0.55) * 3.0, 0.0, 2.0)
+	_player.bot_dir = push.limit_length(1.0) if push.length() > 0.15 else Vector2.ZERO
+
+
+func score_stats(values: Dictionary) -> float:
+	var sc := 0.0
+	for k in values:
+		var key := StringName(k)   # to_dict String anahtar verir
+		sc += float(values[k]) / float(_units.get(key, 1.0)) * float(WEIGHTS.get(key, 0.3))
+	return sc
+
+
+## Akıllı seviye seçimi: 4 seçenekten en değerlisi; tatmin etmezse (makul fiyattaysa) yenile
+func pick_level_ups(table: UpgradeTable) -> void:
+	var n := 0
+	var rerolls := 0
+	while RunState.pending_level_ups + RunState.pending_wave_rewards > 0:
+		var tries := 0
+		var best: Dictionary = {}
+		while true:
+			var opts := table.roll_options(4, RunState.wave, _player.stats.luck, RunState.rng)
+			var best_sc := -INF
+			for o in opts:
+				var sc := score_stats({o["stat"]: o["amount"]})
+				if sc > best_sc:
+					best_sc = sc
+					best = o
+			var cost := table.reroll_cost(RunState.wave, RunState.levelup_reroll_count)
+			if best_sc >= 4.0 or tries >= 4 or cost > RunState.materials * 0.3 or not RunState.spend_materials(cost):
+				break
+			RunState.levelup_reroll_count += 1
+			tries += 1
+			rerolls += 1
+		RunState.apply_upgrade(best["stat"], best["amount"])
+		if RunState.pending_level_ups > 0:
+			RunState.pending_level_ups -= 1
+		else:
+			RunState.pending_wave_rewards -= 1
+		n += 1
+	print("[Denge] seviye seçimi: %d seçim, %d yenileme" % [n, rerolls])
+
+
+func _offer_score(o: Dictionary) -> float:
+	if o["type"] == "weapon":
+		var fam: String = o["family"]
+		var tier := int(o["tier"])
+		if not ShopLogic.can_take_weapon(fam, tier):
+			return -1.0
+		var same := false
+		for w in RunState.weapons:
+			if w["family"] == fam:
+				same = true
+		if not RunState.has_weapon_slot():
+			return 8.0 + tier     # birleşip bir üst kademe
+		return (6.0 if same else 5.0) + tier
+	var item := ItemDB.get_item(str(o["id"]))
+	if item == null or item.stats == null:
+		return 1.0
+	return score_stats(item.stats.to_dict())
+
+
+## Akıllı mağaza: en değerli alınabilir teklifi al; kayda değer bir şey kalmayınca (paran yetiyorsa) yenile
+func smart_shop(offers: Array) -> Array:
+	var bought: PackedStringArray = []
+	var rerolls := 0
+	for _guard in 40:
+		var best: Dictionary = {}
+		var best_sc := 1.5
+		for o in offers:
+			if int(o["price"]) > RunState.materials:
+				continue
+			var sc := _offer_score(o)
+			if sc > best_sc:
+				best_sc = sc
+				best = o
+		if not best.is_empty() and ShopLogic.buy(best):
+			offers.erase(best)
+			bought.append(best.get("family", best.get("id", "?")))
+			continue
+		if rerolls < 4 and RunState.materials >= ShopLogic.reroll_cost() * 3:
+			RunState.spend_materials(ShopLogic.reroll_cost())
+			RunState.reroll_count += 1
+			rerolls += 1
+			offers = ShopLogic.refill([])
+			continue
+		break
+	print("[Denge] mağaza: %s | yenileme %d | kasa %d" % [", ".join(bought), rerolls, RunState.materials])
+	return offers
 
 
 func _on_materials(amount: int) -> void:

@@ -165,6 +165,11 @@ func _physics_process(delta: float) -> void:
 			try_ultimate()
 		if _dash_cd <= 0.0 and randf() < 0.01:
 			try_dash()
+	elif player.bot_abilities and player.controls_enabled:   # denge botu: ulti dolunca, sarılınca kaç
+		if rage >= RAGE_MAX:
+			try_ultimate()
+		if _dash_cd <= 0.0 and Combat.enemies_in_circle(player.global_position, 110.0).size() >= 4:
+			try_dash()
 	if _dash_t > 0.0:
 		_dash_t -= delta
 		_trail.append({"p": player.global_position, "a": 0.55})

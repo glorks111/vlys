@@ -22,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [still, kite]
-        character: [veteran, butcher, courier, medic]
+        mode: [still, kite, still_smart, kite_smart]
+        character: [veteran, butcher, courier]
     steps:
       - uses: actions/checkout@v4
 

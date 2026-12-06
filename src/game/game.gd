@@ -29,6 +29,7 @@ var state: State = State.WAVE
 @onready var shop: ShopScreen = $UI/ShopScreen
 
 var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
+var _probe: BalanceProbe = null   ## --balance: denge ölçüm botu
 var _auto_stats: bool = false  ## --auto-stats: yalnızca stat seçimlerini otomatik yap (mağaza görüntüsü için)
 var night_overlay: NightOverlay
 var achievements: AchievementTracker
@@ -207,14 +208,19 @@ func _on_wave_finished(finished_wave: int) -> void:
 ## Dalga arası: önce bekleyen level-up + dalga ödülü seçimleri, sonra mağaza.
 func _run_intermission() -> void:
 	if RunState.pending_level_ups > 0 or RunState.pending_wave_rewards > 0:
-		if _auto_test or _auto_stats:
+		if _probe and _probe.smart:
+			_probe.pick_level_ups(load(LevelUpScreen.TABLE_PATH) as UpgradeTable)
+		elif _auto_test or _auto_stats:
 			_auto_pick_level_ups()
 		else:
 			level_up_screen.open()
 			await level_up_screen.finished
 		RunState.save_to_disk()
 	if _auto_test:
-		RunState.shop_offers = ShopLogic.auto_shop(ShopLogic.refill(RunState.shop_offers))
+		if _probe and _probe.smart:
+			RunState.shop_offers = _probe.smart_shop(ShopLogic.refill(RunState.shop_offers))
+		else:
+			RunState.shop_offers = ShopLogic.auto_shop(ShopLogic.refill(RunState.shop_offers))
 		RunState.shop_wave = RunState.wave
 		_start_wave()
 		return
@@ -305,9 +311,9 @@ func _apply_test_args() -> void:
 			_auto_test = true   # seçimler + mağaza otomatik, ölümsüzlük yok
 			var mode := arg.get_slice("=", 1) if "=" in arg else "still"
 			player.auto_move = mode == "kite"
-			var probe := BalanceProbe.new()
-			add_child(probe)
-			probe.setup(player, mode)
+			_probe = BalanceProbe.new()
+			add_child(_probe)
+			_probe.setup(player, mode)
 		elif arg == "--auto-stats":
 			_auto_stats = true
 		elif arg == "--weak-bosses":

@@ -30,6 +30,9 @@ var is_dead: bool = false
 var controls_enabled: bool = true
 var god_mode: bool = false   ## yalnızca test (--god)
 var auto_move: bool = false  ## yalnızca test (--auto): daire çizerek dolaşır
+var bot_control: bool = false  ## denge botu (--balance=kite_smart) hareketi bot_dir'den alır
+var bot_dir: Vector2 = Vector2.ZERO
+var bot_abilities: bool = false  ## denge botu: ulti/kaçışı kendi kullanır
 var _auto_t: float = 0.0
 var joystick: VirtualJoystick
 
@@ -143,6 +146,8 @@ func _physics_process(delta: float) -> void:
 
 ## Joystick > klavye (masaüstü/web testi için). Uzunluk 0..1 (analog).
 func get_input_direction() -> Vector2:
+	if bot_control:
+		return bot_dir
 	if auto_move:
 		_auto_t += get_physics_process_delta_time()
 		# boss varken ona 200 px mesafede yörüngeye gir (menzilli silahlar erişsin)
