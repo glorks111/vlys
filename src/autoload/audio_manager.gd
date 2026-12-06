@@ -11,6 +11,9 @@ var _last_played: Dictionary = {}   # stream instance id -> msec
 var _music: AudioStreamPlayer
 var sfx_cache: Dictionary = {}   ## Sfx kayıt defterinin yüklenmiş sesleri (statik değil: kapanışta düğümle birlikte serbest kalır)
 var _hitstop_active: bool = false
+## Ekransız (CI) çalışmada ses donanımı yok: oynatmalar kapanışta serbest kalmayıp sızıntı uyarısı
+## verdiği için sesler yüklenir (doğrulanır) ama çalınmaz.
+var _silent: bool = DisplayServer.get_name() == "headless"
 
 
 func _ready() -> void:
@@ -37,7 +40,7 @@ func _exit_tree() -> void:
 
 
 func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variance: float = 0.08, pitch: float = 1.0) -> void:
-	if stream == null:
+	if stream == null or _silent:
 		return
 	var now := Time.get_ticks_msec()
 	var id := stream.get_instance_id()
@@ -53,7 +56,7 @@ func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variance: float
 
 
 func play_music(stream: AudioStream, fade_time: float = 0.6) -> void:
-	if stream == null or _music.stream == stream:
+	if stream == null or _music.stream == stream or _silent:
 		return
 	var tw := create_tween()
 	if _music.playing:
