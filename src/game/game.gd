@@ -258,7 +258,7 @@ func _apply_test_args() -> void:
 		elif arg == "--auto-stats":
 			_auto_stats = true
 		elif arg == "--weak-bosses":
-			WaveManager.test_boss_hp_scale = 0.03
+			WaveManager.test_boss_hp_scale = 0.012
 			print("[Vlys] Test: zayıf boss'lar")
 		elif arg == "--god":
 			player.god_mode = true

@@ -6,11 +6,25 @@ extends Control
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var stats_label: Label = %StatsLabel
 
+var _settings: SettingsPanel
+
 
 func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(close)
 	main_menu_button.pressed.connect(_on_main_menu)
+	var settings_button := main_menu_button.duplicate(0) as Button
+	settings_button.unique_name_in_owner = false
+	settings_button.text = tr("MENU_SETTINGS")
+	resume_button.add_sibling(settings_button)
+	settings_button.pressed.connect(_open_settings)
+
+
+func _open_settings() -> void:
+	if is_instance_valid(_settings):
+		return
+	_settings = SettingsPanel.new()
+	add_child(_settings)
 
 
 func open() -> void:
@@ -30,13 +44,13 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"pause"):
+	if visible and event.is_action_pressed(&"pause") and not is_instance_valid(_settings):
 		close()
 		get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and not is_instance_valid(_settings):
 		close()
 
 

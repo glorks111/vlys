@@ -1,34 +1,89 @@
 extends Control
-## Ana menü. Aşama 8'de karakter/zorluk seçimi, ayarlar, meta mağaza eklenecek.
+## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
+##   MenuBackground (sis, kızıl ay, yıkık şehir, ufukta zombiler, küller)
+##   TitleLogo (yıpranmış "VLYS" + alt başlık)
+##   ApocalypseButton'lar: [Devam Et] / OYNA / BAŞARIMLAR & KİLİTLER / AYARLAR / [Çıkış]
+## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 
-@onready var play_button: Button = %PlayButton
-@onready var continue_button: Button = %ContinueButton
-@onready var quit_button: Button = %QuitButton
-@onready var gems_label: Label = %GemsLabel
-@onready var version_label: Label = %VersionLabel
+var _buttons: VBoxContainer
+var _settings_open: bool = false
 
 
 func _ready() -> void:
 	get_tree().paused = false
-	continue_button.visible = SaveManager.has_run_save()
-	quit_button.visible = not (OS.has_feature("mobile") or OS.has_feature("web"))   # mobil ve web'de çıkış butonu gereksiz
-	gems_label.text = tr("MENU_GEMS").format({"n": int(SaveManager.meta.get("gems", 0))})
+	add_child(MenuBackground.new())
 
-	version_label.text = _version_text()
-	var mascot := get_node_or_null("Mascot") as AdventurerVisual
-	if mascot:
-		mascot.apply_character(CharacterDB.get_character(String(SaveManager.meta.get("last_character", CharacterDB.DEFAULT_ID))))
+	var margin := SafeAreaMargin.new()
+	margin.extra_margin = 4
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	var pad := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 12)
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(pad)
+	var root := VBoxContainer.new()
+	root.alignment = BoxContainer.ALIGNMENT_CENTER
+	root.add_theme_constant_override("separation", 10)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(root)
 
-	var ach_button := play_button.duplicate(0) as Button
-	ach_button.unique_name_in_owner = false
-	ach_button.text = tr("MENU_ACHIEVEMENTS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()})
-	play_button.add_sibling(ach_button)
-	ach_button.pressed.connect(SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
+	var logo := TitleLogo.new()
+	logo.font_size = 120
+	logo.subtitle = tr("MENU_SUBTITLE")
+	root.add_child(logo)
 
-	play_button.pressed.connect(_on_play)
-	continue_button.pressed.connect(_on_continue)
-	quit_button.pressed.connect(get_tree().quit)
-	(continue_button if continue_button.visible else play_button).grab_focus()
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(center)
+	_buttons = VBoxContainer.new()
+	_buttons.add_theme_constant_override("separation", 14)
+	center.add_child(_buttons)
+
+	if SaveManager.has_run_save():
+		_add_button(tr("MENU_CONTINUE").to_upper(), ApocalypseButton.Icon.CONTINUE, _on_continue)
+	_add_button(tr("MENU_PLAY").to_upper(), ApocalypseButton.Icon.PLAY, _on_play, true)
+	_add_button(tr("MENU_UNLOCKS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()}),
+			ApocalypseButton.Icon.TROPHY, SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
+	_add_button(tr("MENU_SETTINGS").to_upper(), ApocalypseButton.Icon.GEAR, _open_settings)
+	if not (OS.has_feature("mobile") or OS.has_feature("web")):   # mobilde/web'de çıkış gereksiz
+		_add_button(tr("MENU_QUIT").to_upper(), ApocalypseButton.Icon.EXIT, get_tree().quit)
+
+	var version := UiKit.label(_version_text(), 18, Color(1, 1, 1, 0.45), HORIZONTAL_ALIGNMENT_RIGHT)
+	version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	version.offset_left = -420
+	version.offset_top = -34
+	version.offset_right = -14
+	version.offset_bottom = -8
+	add_child(version)
+
+	_intro(logo)
+	if "--open-settings" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+		_open_settings()
+
+
+func _add_button(text_value: String, kind: ApocalypseButton.Icon, action: Callable, primary: bool = false) -> void:
+	var b := ApocalypseButton.make(text_value, kind, primary)
+	b.pressed.connect(action)
+	_buttons.add_child(b)
+
+
+## Açılış: logo yukarıdan süzülür, butonlar sırayla belirir
+func _intro(logo: Control) -> void:
+	logo.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(logo, "modulate:a", 1.0, 0.7)
+	var i := 0
+	for b in _buttons.get_children():
+		var c := b as Control
+		c.modulate.a = 0.0
+		var bt := create_tween()
+		bt.tween_interval(0.25 + i * 0.08)
+		bt.tween_property(c, "modulate:a", 1.0, 0.3)
+		i += 1
 
 
 func _on_play() -> void:
@@ -38,12 +93,19 @@ func _on_play() -> void:
 func _on_continue() -> void:
 	if RunState.load_from_disk():
 		SceneRouter.go_to(GameConst.SCENE_GAME)
-	else:
-		continue_button.visible = false
+
+
+func _open_settings() -> void:
+	if _settings_open:
+		return
+	_settings_open = true
+	var p := SettingsPanel.new()
+	p.closed.connect(func() -> void: _settings_open = false)
+	add_child(p)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _settings_open:
 		get_tree().quit()
 
 

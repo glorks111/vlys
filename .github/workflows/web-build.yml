@@ -100,9 +100,9 @@ jobs:
           grep -q "\[Vlys\] Taret kuruldu" smoke2.log || { echo "::error::Mühendis taret kurmadı"; exit 1; }
           grep -q "\[Vlys\] Barikat kuruldu" smoke2.log || { echo "::error::Mühendis barikat kurmadı"; exit 1; }
 
-      - name: Duman testi 3 (Tehlike 5, 20. dalga çift dev -> zafer -> Sonsuz Mod, Kasap)
+      - name: Duman testi 3 (Tehlike 5, 20. dalga çift boss -> zafer -> Sonsuz Mod)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5200 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --character=butcher 2>&1 | tee smoke3.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5600 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --character=veteran 2>&1 | tee smoke3.log || true
           grep "\[Vlys\]" smoke3.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke3.log; then
             echo "::error::Sonsuz mod testinde hata oluştu (yukarıya bakın)"
@@ -160,6 +160,14 @@ jobs:
             --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1340 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu.png@100 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --open-settings --shot=$S/settings.png@100 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --unlocks-tab --shot=$S/unlocks.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu_portrait.png@100 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --danger-step --shot=$S/danger.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
