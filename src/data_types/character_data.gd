@@ -2,7 +2,7 @@ class_name CharacterData
 extends Resource
 ## Oynanabilir karakter. data/characters/<id>.tres
 
-enum Accessory { NONE, HEADBAND, BEARD, GLASSES, GOGGLES, HELMET, APRON, CAP }
+enum Accessory { NONE, HEADBAND, BEARD, GLASSES, GOGGLES, HELMET, APRON, CAP, POLICE_CAP, GAS_MASK, HOOD, STRAW_HAT, SKATE_HELMET }
 enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
 
 @export var id: StringName = &""
@@ -29,6 +29,11 @@ enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
 @export var melee_hit_effects: Array[HitEffect] = []
 ## Özel yetenekler (taret, barikat, kanamadan iyileşme, kalkan...)
 @export var abilities: Array[CharacterAbility] = []
+## Tüm silah vuruşlarına eklenen efektler (Kimyager: zehir)
+@export var all_hit_effects: Array[HitEffect] = []
+@export var no_regen: bool = false            ## Tarikatçı: can yenilenmesi yok
+@export_range(0.0, 0.9) var front_guard: float = 0.0   ## Polis: önden gelen hasar azaltma oranı
+@export var dash_cooldown_multiplier: float = 1.0     ## Kaykaycı: 0.5
 
 @export_group("Başlangıç")
 ## Run başında seçilebilecek silah aileleri (tier I)

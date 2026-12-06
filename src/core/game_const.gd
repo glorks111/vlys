@@ -7,6 +7,9 @@ const SCENE_MAIN_MENU := "res://src/ui/main_menu/main_menu.tscn"
 const SCENE_GAME := "res://src/game/game.tscn"
 const SCENE_CHARACTER_SELECT := "res://src/ui/character_select/character_select.tscn"
 const SCENE_ACHIEVEMENTS := "res://src/ui/achievements/achievements_screen.tscn"
+const SCENE_DAILY := "res://src/ui/meta/daily_screen.tscn"
+const SCENE_CODEX := "res://src/ui/meta/codex_screen.tscn"
+const SCENE_SHELTER := "res://src/ui/meta/shelter_screen.tscn"
 
 # ---------------- Fizik katmanları (bit maskeleri) ----------------
 # project.godot > layer_names ile aynı sırada.

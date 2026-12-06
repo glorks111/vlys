@@ -3,7 +3,7 @@ extends Button
 ## Ana menü butonu: koyu metal panel, pas kenar, solda ikon. Üzerine gelince/dokununca
 ## hafif büyür, zehir yeşili vurgu yanar ve ses çıkar. Parmakla rahat basılacak büyüklükte.
 
-enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT }
+enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK }
 
 const ACCENT := Color("8fe03a")
 const RUST := Color("8a3a24")
@@ -11,6 +11,8 @@ const RUST := Color("8a3a24")
 var icon_kind: Icon = Icon.NONE
 var accent: Color = ACCENT
 var _hover_k: float = 0.0
+var min_size: Vector2 = Vector2(440, 76)
+var font_px: int = 30
 var _icon: Control
 
 
@@ -25,8 +27,8 @@ static func make(text_value: String, kind: Icon, primary: bool = false) -> Apoca
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(440, 76)
-	add_theme_font_size_override("font_size", 30)
+	custom_minimum_size = min_size
+	add_theme_font_size_override("font_size", font_px)
 	add_theme_color_override("font_color", Color("e8e2da"))
 	add_theme_color_override("font_hover_color", Color.WHITE)
 	add_theme_color_override("font_pressed_color", accent)
@@ -120,6 +122,20 @@ func _draw_icon() -> void:
 				_icon.draw_line(c + Vector2.from_angle(a) * 9.0, c + Vector2.from_angle(a) * 17.0, col, 6.0)
 			_icon.draw_circle(c, 12.0, col)
 			_icon.draw_circle(c, 5.0, Color("1e1c1f"))
+		Icon.DAILY:   # takvim
+			_icon.draw_rect(Rect2(c + Vector2(-14, -12), Vector2(28, 26)), col)
+			_icon.draw_rect(Rect2(c + Vector2(-14, -12), Vector2(28, 8)), accent.darkened(0.2))
+			for k in 2:
+				_icon.draw_line(c + Vector2(-7 + k * 14, -17), c + Vector2(-7 + k * 14, -8), ol, 3.0)
+			_icon.draw_rect(Rect2(c + Vector2(-4, 0), Vector2(8, 8)), ol)
+		Icon.SHELTER:   # ev / sığınak
+			_poly(PackedVector2Array([c + Vector2(-16, -2), c + Vector2(0, -16), c + Vector2(16, -2)]), col, ol)
+			_icon.draw_rect(Rect2(c + Vector2(-11, -2), Vector2(22, 17)), col)
+			_icon.draw_rect(Rect2(c + Vector2(-4, 5), Vector2(8, 10)), ol)
+		Icon.BOOK:   # kod defteri
+			_poly(PackedVector2Array([c + Vector2(-15, -13), c + Vector2(-1, -10), c + Vector2(-1, 15), c + Vector2(-15, 12)]), col, ol)
+			_poly(PackedVector2Array([c + Vector2(1, -10), c + Vector2(15, -13), c + Vector2(15, 12), c + Vector2(1, 15)]), col, ol)
+			_icon.draw_circle(c + Vector2(-8, 0), 3.0, accent.darkened(0.2))
 		Icon.EXIT:
 			_icon.draw_rect(Rect2(c + Vector2(-14, -15), Vector2(16, 30)), col, false, 3.5)
 			_icon.draw_line(c + Vector2(-2, 0), c + Vector2(16, 0), col, 4.0)

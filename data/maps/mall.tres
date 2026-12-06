@@ -16,4 +16,4 @@ barrels = 5
 cars = 7
 lights = 8
 manholes = 3
-spawn_rules = {"weight_runner": 1.6, "weight_fatty": 1.4}
+spawn_rules = {"weight_runner": 1.6, "weight_fatty": 1.4, "weight_screamer": 1.5}

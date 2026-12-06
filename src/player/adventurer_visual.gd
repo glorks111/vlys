@@ -163,6 +163,34 @@ func _draw_accessory() -> void:
 			_shape(PackedVector2Array([Vector2(-16, -24), Vector2(-12, -34), Vector2(0, -38), Vector2(12, -35),
 					Vector2(17, -26), Vector2(14, -23), Vector2(-14, -22)]), col)
 			_shape(PackedVector2Array([Vector2(-15, -26), Vector2(-27, -24), Vector2(-26, -20), Vector2(-14, -22)]), col.darkened(0.2))
+		CharacterData.Accessory.POLICE_CAP:   # siperlikli polis şapkası + rozet
+			_shape(PackedVector2Array([Vector2(-17, -24), Vector2(-15, -36), Vector2(16, -37), Vector2(19, -25)]), col)
+			_shape(PackedVector2Array([Vector2(-17, -26), Vector2(19, -26), Vector2(20, -22), Vector2(-17, -22)]), Color("15151a"))
+			_shape(PackedVector2Array([Vector2(10, -24), Vector2(26, -22), Vector2(25, -19), Vector2(10, -21)]), Color("15151a"))
+			_circle(Vector2(2, -31), 3.0, Color("f0c95a"))
+		CharacterData.Accessory.GAS_MASK:   # gaz maskesi
+			_shape(PackedVector2Array([Vector2(-1, -20), Vector2(17, -20), Vector2(18, -6), Vector2(8, -1), Vector2(0, -6)]), col)
+			for ex in [5.0, 12.5]:
+				_circle(Vector2(ex, -15), 3.6, Color("9ad8c8"))
+			_circle(Vector2(12, -4), 5.0, Color("3a3d42"))
+			draw_line(Vector2(-1, -16), Vector2(-14, -18), outline_color, 2.0)
+		CharacterData.Accessory.HOOD:   # tarikat kukuletası
+			var hood := PackedVector2Array([Vector2(-20, -6), Vector2(-21, -26), Vector2(-12, -40), Vector2(4, -44),
+				Vector2(16, -36), Vector2(20, -22), Vector2(14, -22), Vector2(10, -32), Vector2(-4, -32), Vector2(-10, -20), Vector2(-10, -4)])
+			_shape(hood, col)
+			draw_line(Vector2(-6, -38), Vector2(6, -40), _c(col.lightened(0.2)), 2.0)
+		CharacterData.Accessory.STRAW_HAT:   # geniş kenarlı hasır şapka
+			_shape(PackedVector2Array([Vector2(-28, -25), Vector2(30, -25), Vector2(26, -20), Vector2(-24, -20)]), col)
+			_shape(PackedVector2Array([Vector2(-13, -25), Vector2(-10, -37), Vector2(12, -38), Vector2(15, -25)]), col)
+			_shape(PackedVector2Array([Vector2(-13, -28), Vector2(15, -28), Vector2(15, -25), Vector2(-13, -25)]), Color("b8402e"), false)
+		CharacterData.Accessory.SKATE_HELMET:   # kaykay kaskı + çıkartma
+			var dome := PackedVector2Array()
+			for i in 13:
+				var ang := PI + PI * i / 12.0
+				dome.append(Vector2(1, -24) + Vector2(cos(ang) * 17.0, sin(ang) * 15.0))
+			_shape(dome, col)
+			_circle(Vector2(-6, -32), 3.0, Color("ffd84a"))
+			_shape(PackedVector2Array([Vector2(4, -36), Vector2(10, -34), Vector2(7, -30)]), Color("ffffff"))
 
 
 # ---------------- Çizim yardımcıları ----------------

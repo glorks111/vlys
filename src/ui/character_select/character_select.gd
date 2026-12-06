@@ -2,7 +2,7 @@ extends Control
 ## Run başlangıcı: 1) karakter  2) tehlike kademesi  3) harita  4) başlangıç silahı  -> oyun.
 ## Arayüz koddan kurulur (UiKit).
 
-const CARD_SIZE := Vector2(226, 236)
+const CARD_SIZE := Vector2(214, 204)
 const DANGER_CARD_SIZE := Vector2(388, 196)
 
 var _selected: CharacterData
@@ -111,12 +111,12 @@ func _character_card(c: CharacterData) -> Control:
 	b.add_theme_stylebox_override("hover", UiKit.card_style(border, 0.1, 7 if sel else 4))
 	b.add_theme_stylebox_override("pressed", UiKit.card_style(UiKit.GOLD, 0.18, 7))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var icon := UiKit.icon_box(UiKit.character_icon(c, 2.0), CARD_SIZE, Vector2(0, -12))
+	var icon := UiKit.icon_box(UiKit.character_icon(c, 1.7), CARD_SIZE, Vector2(0, -14))
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	if not unlocked:
 		icon.modulate = Color(0.15, 0.12, 0.2)
 	b.add_child(icon)
-	var name_label := UiKit.label(tr(c.name_key), 26)
+	var name_label := UiKit.label(tr(c.name_key), 23)
 	name_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	name_label.offset_top = -44
 	name_label.offset_bottom = -8

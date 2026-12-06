@@ -84,7 +84,7 @@ func _tick_eruptions(delta: float) -> void:
 			var n := clampi(3 + RunState.wave / 3, 3, 10)
 			var data := wm.spawn_table.pick(RunState.wave, RunState.rng, RunState.danger_rules())
 			if data == null or data.behavior == EnemyData.Behavior.ELITE:
-				data = wm.find_enemy(&"crawler")
+				data = wm.find_enemy(&"runner")
 			for k in n:
 				wm.spawn_enemy_now(data, points[_warn] + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 30.0))
 			Fx.explosion(points[_warn], 50.0)

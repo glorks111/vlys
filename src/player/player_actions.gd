@@ -88,7 +88,7 @@ func try_dash() -> void:
 		dir = player.velocity.normalized() if player.velocity.length() > 20.0 else Vector2(player.visual.facing, 0.0)
 	_dash_dir = dir.normalized()
 	_dash_t = DASH_TIME
-	_dash_cd = DASH_COOLDOWN
+	_dash_cd = DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
 	player.grant_invulnerability(DASH_INVULN)
 	UiSound.dash()
 	DangerLog.once("dash", "[Vlys] Kaçış manevrası")
@@ -100,7 +100,8 @@ func dash_velocity() -> Vector2:
 
 
 func dash_ratio() -> float:
-	return 1.0 - _dash_cd / DASH_COOLDOWN
+	var full := DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
+	return 1.0 - _dash_cd / full
 
 
 # ---------------- Kombo ----------------

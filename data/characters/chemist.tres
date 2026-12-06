@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/ultimates/toxic_cloud_ultimate.gd" id="ult_s"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="he"]
+[ext_resource type="Script" path="res://src/data_types/effects/poison_effect.gd" id="fx0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+ranged_damage = 2.0
+max_hp = -2.0
+
+[sub_resource type="Resource" id="FX0"]
+script = ExtResource("fx0")
+chance = 0.6
+dps = 2.5
+duration = 4.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_TOXIC"
+color = Color(0.55, 0.95, 0.3, 1)
+duration = 6.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"chemist"
+name_key = "CHAR_CHEMIST"
+desc_key = "CHAR_CHEMIST_DESC"
+color = Color(0.35, 0.7, 0.25, 1)
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+max_weapon_slots = 6
+all_hit_effects = Array[ExtResource("he")]([SubResource("FX0")])
+ultimate = SubResource("ULT")
+starting_weapon_options = PackedStringArray("dart", "pistol", "molotov")
+hair_color = Color(0.85, 0.85, 0.8, 1)
+jacket_color = Color(0.88, 0.9, 0.86, 1)
+shirt_color = Color(0.35, 0.6, 0.3, 1)
+pants_color = Color(0.25, 0.28, 0.25, 1)
+skin_color = Color(1, 0.85, 0.72, 1)
+accessory = 9
+accessory_color = Color(0.3, 0.33, 0.3, 1)
+unlocked_by_default = false
+unlock_type = 2
+unlock_value = 2000

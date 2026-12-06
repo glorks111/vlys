@@ -78,7 +78,7 @@ func effective_cooldown() -> float:
 func base_damage() -> float:
 	var stat := player.stats.melee_damage if data.is_melee() else player.stats.ranged_damage
 	var mult := player.melee_multiplier if data.is_melee() else player.ranged_multiplier
-	var dmg := (data.base_damage + stat * data.stat_scaling) * (1.0 + player.stats.damage_pct / 100.0) * mult
+	var dmg := (data.base_damage + stat * data.stat_scaling) * (1.0 + (player.stats.damage_pct + player.kill_stack_pct) / 100.0) * mult * player.damage_mult_bonus
 	return maxf(dmg, 1.0)
 
 
@@ -107,9 +107,13 @@ func _make_hit(direction: Vector2, knockback: float) -> HitInfo:
 
 ## Silahın efektleri + (yakın dövüşse) karakterin yakın dövüş efektleri
 func _hit_effects() -> Array:
-	if data.is_melee() and player.character and not player.character.melee_hit_effects.is_empty():
-		return data.effects + player.character.melee_hit_effects
-	return data.effects
+	var out: Array = data.effects
+	if player.character:
+		if data.is_melee() and not player.character.melee_hit_effects.is_empty():
+			out = out + player.character.melee_hit_effects
+		if not player.character.all_hit_effects.is_empty():
+			out = out + player.character.all_hit_effects
+	return out
 
 
 # ---------------- Saldırı ----------------

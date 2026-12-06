@@ -54,6 +54,17 @@ var _burn_t: float = 0.0
 var _slow: float = 0.0
 var _slow_t: float = 0.0
 var _dot_timer: float = 0.0
+var _poison_dps: float = 0.0
+var _poison_t: float = 0.0
+# Yeni türler: çığlıkçı hızlandırması, hayalet fazı, sülük yapışması
+var _haste: float = 0.0
+var _haste_t: float = 0.0
+var phased: bool = false          ## hayalet: içinden geçilir, hasar almaz
+var _phase_t: float = 0.0
+var attached: bool = false        ## sülük: oyuncuya yapıştı
+var _attach_offset: Vector2 = Vector2.ZERO
+var _leech_t: float = 0.0
+var _block_ms: int = 0
 
 @onready var visual: ZombieVisual = $Visual
 @onready var shape: CollisionShape2D = $CollisionShape2D
@@ -82,6 +93,11 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	visual.scale = Vector2.ONE
 	visual.flash = 0.0
 	(shape.shape as CircleShape2D).radius = radius
+	_haste_t = 0.0
+	phased = false
+	_phase_t = randf_range(1.5, 3.0)
+	attached = false
+	visual.scream = 0.0
 	brain = BossBrain.create(data.boss_kind, self) if data.behavior == EnemyData.Behavior.BOSS else null
 	queue_redraw()
 
@@ -92,6 +108,7 @@ func on_spawn() -> void:
 	_bleed_t = 0.0
 	_burn_t = 0.0
 	_slow_t = 0.0
+	_poison_t = 0.0
 	_dot_timer = 0.0
 	visual.modulate = Color.WHITE
 	separation = Vector2.ZERO
@@ -100,6 +117,7 @@ func on_spawn() -> void:
 
 
 func on_despawn() -> void:
+	_detach()
 	is_alive = false
 	active.erase(self)
 
@@ -143,13 +161,23 @@ func _physics_process(delta: float) -> void:
 			if dl < radius + 34.0:
 				lure.call(&"take_damage", contact_damage * 1.5 * delta)
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
-	if _bleed_t > 0.0 or _burn_t > 0.0 or _slow_t > 0.0:
+	if _bleed_t > 0.0 or _burn_t > 0.0 or _slow_t > 0.0 or _poison_t > 0.0:
 		_tick_status(delta)
 		if not is_alive:
 			return
 
+	if attached:
+		_tick_leech(delta, player)
+		return
 	var move: Vector2
 	match data.behavior:
+		EnemyData.Behavior.SCREAMER:
+			move = _ai_screamer(delta, dir, dist)
+		EnemyData.Behavior.DOG:
+			move = _ai_dog(delta, dir, dist)
+		EnemyData.Behavior.GHOST:
+			_tick_ghost(delta)
+			move = dir * speed
 		EnemyData.Behavior.SHOOTER:
 			move = _ai_shooter(delta, dir, dist)
 		EnemyData.Behavior.KAMIKAZE:
@@ -167,16 +195,117 @@ func _physics_process(delta: float) -> void:
 		move *= 1.0 - _slow
 	if light_slow != null and light_slow.is_lit(global_position):
 		move *= 0.5
+	if _haste_t > 0.0:
+		_haste_t -= delta
+		move *= 1.0 + _haste
 	global_position += (move + _knockback + separation) * delta
-	if not MapProp.active.is_empty():
+	if not MapProp.active.is_empty() and not phased:
 		global_position = MapProp.resolve(global_position, radius)
-	if not Barricade.active.is_empty():
+	if not Barricade.active.is_empty() and not phased:
 		_resolve_barricades(delta)
 	global_position = arena.clamp_inside(global_position, radius)
 	if absf(move.x) > 1.0:
 		visual.set_facing(move.x)
 
-	if contact_damage > 0.0 and dist < radius + player.hit_radius and not (brain and brain.is_airborne()):
+	if contact_damage > 0.0 and dist < radius + player.hit_radius and not (brain and brain.is_airborne()) and not phased:
+		if data.behavior == EnemyData.Behavior.LEECH:
+			_attach(player)
+		else:
+			player.take_damage_from(contact_damage, global_position)
+
+
+# ---------------- Yeni türler ----------------
+
+## Çığlıkçı: mesafe korur, aralıklarla bağırıp çevresindeki zombileri hızlandırır
+func _ai_screamer(delta: float, dir: Vector2, dist: float) -> Vector2:
+	var pref := data.preferred_distance if data.preferred_distance > 0.0 else 300.0
+	if _state == AiState.WINDUP:
+		_state_timer -= delta
+		visual.scream = clampf(1.0 - _state_timer / 0.8, 0.0, 1.0)
+		visual.queue_redraw()
+		if _state_timer <= 0.0:
+			_state = AiState.MOVE
+			visual.scream = 0.0
+			for e in Combat.enemies_in_circle(global_position, 290.0):
+				if e != self and not e.is_boss():
+					e.add_haste(0.45, 4.0)
+			RingFx.spawn(global_position, 290.0, Color("ff6ad8"))
+			DangerLog.once("scream", "[Vlys] Çığlıkçı bağırdı")
+		return Vector2.ZERO
+	_attack_timer -= delta
+	if _attack_timer <= 0.0 and dist < 750.0:
+		_state = AiState.WINDUP
+		_state_timer = 0.8
+		_attack_timer = data.attack_cooldown * randf_range(0.85, 1.15)
+	if dist > pref + 50.0:
+		return dir * speed
+	if dist < pref - 50.0:
+		return -dir * speed * 0.8
+	return dir.orthogonal() * _strafe_sign * speed * 0.4
+
+
+## Zombi köpek: yaklaşınca kısa sıçrama (atılma)
+func _ai_dog(delta: float, dir: Vector2, dist: float) -> Vector2:
+	_attack_timer -= delta
+	if _state == AiState.CHARGE:
+		_state_timer -= delta
+		if _state_timer <= 0.0:
+			_state = AiState.MOVE
+			_attack_timer = data.attack_cooldown
+		return _charge_dir * speed * 2.3
+	if _attack_timer <= 0.0 and dist < 170.0:
+		_state = AiState.CHARGE
+		_state_timer = 0.28
+		_charge_dir = dir
+		DangerLog.once("dog", "[Vlys] Köpek atıldı")
+	return dir * speed
+
+
+## Hayalet: görünür / faz (içinden geçilir, hasar almaz) arasında gidip gelir
+func _tick_ghost(delta: float) -> void:
+	_phase_t -= delta
+	if _phase_t <= 0.0:
+		phased = not phased
+		_phase_t = 1.4 if phased else randf_range(2.2, 3.0)
+		_update_tint()
+		if phased:
+			DangerLog.once("ghost", "[Vlys] Hayalet faza geçti")
+
+
+func add_haste(amount: float, duration: float) -> void:
+	_haste = maxf(_haste if _haste_t > 0.0 else 0.0, amount)
+	_haste_t = maxf(_haste_t, duration)
+
+
+## Sülük: oyuncuya yapışır, yavaşlatır ve saniyede bir hasar verir. Yakın dövüş veya kaçış söker.
+func _attach(player: Player) -> void:
+	if attached:
+		return
+	attached = true
+	_attach_offset = (global_position - player.global_position).limit_length(22.0)
+	_leech_t = 0.0
+	player.leeches += 1
+	DangerLog.once("leech", "[Vlys] Sülük yapıştı")
+
+
+func _detach() -> void:
+	if not attached:
+		return
+	attached = false
+	var p := Game.get_player()
+	if p:
+		p.leeches = maxi(p.leeches - 1, 0)
+		_knockback = (global_position - p.global_position).normalized() * 160.0
+
+
+func _tick_leech(delta: float, player: Player) -> void:
+	if player.is_dead or (player.actions and player.actions.dash_velocity() != Vector2.ZERO):
+		_detach()
+		return
+	global_position = player.global_position + _attach_offset
+	_leech_t += delta
+	if _leech_t >= 1.0:
+		_leech_t = 0.0
 		player.take_damage(contact_damage)
 
 
@@ -264,6 +393,12 @@ func _resolve_barricades(delta: float) -> void:
 
 # ---------------- Durum etkileri ----------------
 
+func add_poison(dps: float, duration: float) -> void:
+	_poison_dps = maxf(_poison_dps if _poison_t > 0.0 else 0.0, dps)
+	_poison_t = maxf(_poison_t, duration)
+	_update_tint()
+
+
 func add_bleed(dps: float, duration: float) -> void:
 	dps *= Synergy.bleed_multiplier()   # Kasaphane sinerjisi
 	_bleed_dps = maxf(_bleed_dps if _bleed_t > 0.0 else 0.0, dps)
@@ -291,10 +426,11 @@ func _tick_status(delta: float) -> void:
 	_bleed_t = maxf(_bleed_t - delta, 0.0)
 	_burn_t = maxf(_burn_t - delta, 0.0)
 	_slow_t = maxf(_slow_t - delta, 0.0)
+	_poison_t = maxf(_poison_t - delta, 0.0)
 	_dot_timer += delta
 	if _dot_timer >= 0.5:
 		_dot_timer -= 0.5
-		var dmg := (_bleed_dps if _bleed_t > 0.0 else 0.0) + (_burn_dps if _burn_t > 0.0 else 0.0)
+		var dmg := (_bleed_dps if _bleed_t > 0.0 else 0.0) + (_burn_dps if _burn_t > 0.0 else 0.0) + (_poison_dps if _poison_t > 0.0 else 0.0)
 		if dmg > 0.0:
 			var info := HitInfo.new()
 			info.amount = maxi(1, roundi(dmg * 0.5))
@@ -305,12 +441,16 @@ func _tick_status(delta: float) -> void:
 
 func _update_tint() -> void:
 	var c := Color.WHITE
+	if _poison_t > 0.0:
+		c = Color(0.65, 1.0, 0.55)
 	if _burn_t > 0.0:
 		c = Color(1.0, 0.72, 0.5)
 	elif _bleed_t > 0.0:
 		c = Color(1.0, 0.65, 0.65)
 	if _slow_t > 0.0:
 		c = c * Color(0.7, 0.85, 1.0)
+	if phased:
+		c.a = 0.28
 	visual.modulate = c
 
 
@@ -360,8 +500,21 @@ func _explode(player: Player) -> void:
 
 ## Vuruş al. Öldüyse true.
 func take_hit(info: HitInfo, flash: bool = true) -> bool:
-	if not is_alive:
+	if not is_alive or phased:
 		return false
+	if data.behavior == EnemyData.Behavior.SHIELD and info.direction != Vector2.ZERO:
+		var p := Game.get_player()
+		if p and info.direction.dot((p.global_position - global_position).normalized()) < -0.35:
+			info.amount = maxi(1, roundi(info.amount * 0.25))   # kalkan önden gelen hasarı keser
+			if Time.get_ticks_msec() - _block_ms > 600:
+				_block_ms = Time.get_ticks_msec()
+				Fx.text(global_position + Vector2(0, -50), tr("HUD_BLOCK"), Color("a8c8e8"))
+				DangerLog.once("riot", "[Vlys] Kalkan engelledi")
+	if attached:
+		if info.source == &"melee":
+			_detach()
+		else:
+			info.amount = maxi(1, roundi(info.amount * 0.5))
 	hp -= info.amount
 	if info.source != &"":
 		last_hit_source = info.source
@@ -386,14 +539,33 @@ func die() -> void:
 		return
 	is_alive = false
 	RunState.kills += 1
+	RunState.kills_by_type[String(data.id)] = int(RunState.kills_by_type.get(String(data.id), 0)) + 1
 	if data.split_into != null:
 		# Fizik geri çağrısı (mermi isabeti) içinde yeni Area2D eklenemez: ertele
 		_spawn_splits.call_deferred(data.split_into, data.split_count, global_position)
 	Events.enemy_killed.emit(self, global_position)
 	Synergy.on_enemy_died(self, _burn_t > 0.0)
+	if _poison_t > 0.0:
+		_spread_poison.call_deferred(global_position, _poison_dps, _poison_t + 1.0)
 	if Game.current and randf() < data.drop_chance:
 		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)
+
+
+## Kimyager zinciri: zehirli zombi ölünce zehir en yakın 2 zombiye sıçrar
+static func _spread_poison(at: Vector2, dps: float, duration: float) -> void:
+	var near := Combat.enemies_in_circle(at, 170.0)
+	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	var n := 0
+	for e in near:
+		if e._poison_t > 0.0:
+			continue
+		e.add_poison(dps * 0.8, minf(duration, 4.0))
+		n += 1
+		if n >= 2:
+			break
+	if n > 0:
+		DangerLog.once("poison_chain", "[Vlys] Zehir sıçradı")
 
 
 static func _spawn_splits(split_data: EnemyData, count: int, at: Vector2) -> void:

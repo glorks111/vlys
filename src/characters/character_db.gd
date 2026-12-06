@@ -2,7 +2,7 @@ class_name CharacterDB
 extends RefCounted
 ## Karakter kataloğu. Dosyalar: res://data/characters/<id>.tres
 
-const IDS := ["butcher", "engineer", "veteran", "courier", "medic"]
+const IDS := ["butcher", "engineer", "veteran", "courier", "medic", "police", "chemist", "cultist", "farmer", "skater"]
 const DEFAULT_ID := "veteran"
 const PATH_FORMAT := "res://data/characters/%s.tres"
 

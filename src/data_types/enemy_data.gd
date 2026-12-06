@@ -3,7 +3,7 @@ extends Resource
 ## Düşman türü. Değerler 1. dalga / normal zorluk içindir;
 ## dalga ve zorluk çarpanları WaveConfig'ten uygulanır.
 
-enum Behavior { CHASER, TANK, SHOOTER, SPLITTER, KAMIKAZE, ELITE, BOSS }
+enum Behavior { CHASER, TANK, SHOOTER, SPLITTER, KAMIKAZE, ELITE, BOSS, SCREAMER, SHIELD, DIGGER, LEECH, GHOST, DOG }
 
 @export var id: StringName = &""
 @export var name_key: String = ""

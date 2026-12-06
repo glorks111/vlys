@@ -51,6 +51,8 @@ var event_spawn_mult: float = 1.0
 static var test_boss_hp_scale: float = 1.0
 ## Test: boss dalgasında normal düşman doğmasın (otomatik oyuncu boss'a ulaşabilsin)
 static var test_boss_only: bool = false
+## Test: yalnızca bu türler doğsun (--new-enemies)
+static var test_pool: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -202,6 +204,8 @@ func _spawn_tick(delta: float) -> void:
 	if _boss_wave and not bosses.is_empty():
 		rate *= config.boss_wave_spawn_multiplier
 	_spawn_budget += delta * rate
+	if _next_pick == null and not test_pool.is_empty():
+		_next_pick = find_enemy(test_pool[RunState.rng.randi() % test_pool.size()])
 	if _next_pick == null:
 		_next_pick = spawn_table.pick(wave, RunState.rng, _rules)
 	if _next_pick == null:
@@ -238,9 +242,13 @@ func _queue_group(data: EnemyData, count: int, hp_ratio: float = 1.0) -> void:
 	if player == null or arena == null or data == null or count <= 0:
 		return
 	var pos := arena.random_edge_point(RunState.rng, player.global_position, 380.0, 80.0)
+	var telegraph := telegraph_time()
+	if data.behavior == EnemyData.Behavior.DIGGER:   # kazıcı: oyuncunun yakınında yerden çıkar
+		pos = arena.clamp_inside(player.global_position + Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf_range(210.0, 320.0), 60.0)
+		telegraph *= 1.5
 	var marker := Pools.spawn(MARKER_SCENE, markers_root if markers_root else enemies_root) as SpawnMarker
 	marker.global_position = pos
-	_pending.append({"marker": marker, "data": data, "count": count, "timer": telegraph_time(), "hp": hp_ratio})
+	_pending.append({"marker": marker, "data": data, "count": count, "timer": telegraph, "hp": hp_ratio})
 	_pending_count += count
 
 
@@ -261,6 +269,9 @@ func _tick_pending(delta: float) -> void:
 			if e and hp_ratio != 1.0:
 				e.max_hp *= hp_ratio
 				e.hp = e.max_hp
+			if e and data.behavior == EnemyData.Behavior.DIGGER and j == 0:
+				RingFx.spawn(marker.global_position, 70.0, Color("8a6a3a"))
+				DangerLog.once("digger", "[Vlys] Kazıcı yerden çıktı")
 			if e and data.behavior == EnemyData.Behavior.ELITE:
 				print("[Vlys] Elit doğdu | dalga: %d" % wave)
 			if e and e.is_boss():

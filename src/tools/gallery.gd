@@ -2,7 +2,8 @@ extends Node2D
 ## Görsel kontrol sahnesi: 5 hayatta kalan + tüm zombi türleri, adlarıyla.
 ## CI ekran görüntüsü için kullanılır; editörde F6 ile de açılabilir.
 
-const ENEMIES := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute", "crusher", "patient_zero"]
+const ENEMIES := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute", "crusher",
+	"patient_zero", "screamer", "riot", "digger", "leech", "ghost", "dog"]
 
 
 func _ready() -> void:
@@ -11,33 +12,36 @@ func _ready() -> void:
 	bg.size = Vector2(1280, 720)
 	add_child(bg)
 
-	var x := 130.0
+	var n_chars := CharacterDB.IDS.size()
+	var step := minf(250.0, 1240.0 / n_chars)
+	var x := 640.0 - step * (n_chars - 1) * 0.5
 	for id in CharacterDB.IDS:
 		var c := CharacterDB.get_character(id)
-		var v := UiKit.character_icon(c, 2.1)
-		v.position = Vector2(x, 140)
+		var v := UiKit.character_icon(c, 1.6 if n_chars > 6 else 2.1)
+		v.position = Vector2(x, 110)
 		add_child(v)
-		_label(tr(c.name_key), Vector2(x, 225))
-		x += 250.0
+		_label(tr(c.name_key), Vector2(x, 175), 18)
+		x += step
 
-	x = 75.0
-	for id in ENEMIES:
+	for i in ENEMIES.size():
+		var id: String = ENEMIES[i]
+		var row := i / 8
+		x = 85.0 + (i % 8) * 158.0
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var holder := Node2D.new()   # görsel kendi y konumunu salınım için kullanır
-		holder.position = Vector2(x, 470)
+		holder.position = Vector2(x, 330 + row * 230)
 		add_child(holder)
 		var v := ZombieVisual.new()
 		v.species = data.species
 		v.main_color = data.color
-		v.radius = clampf(data.radius * 2.0, 34.0, 56.0) * (1.25 if data.behavior == EnemyData.Behavior.BOSS else 1.0)
+		v.radius = clampf(data.radius * 1.7, 28.0, 46.0) * (1.25 if data.behavior == EnemyData.Behavior.BOSS else 1.0)
 		v.outline_width = 4.0
 		holder.add_child(v)
-		_label(tr(data.name_key), Vector2(x, 610))
-		x += 141.0
+		_label(tr(data.name_key), Vector2(x, 330 + row * 230 + 75), 18)
 
 
-func _label(text: String, pos: Vector2) -> void:
-	var l := UiKit.label(text, 22)
+func _label(text: String, pos: Vector2, size: int = 22) -> void:
+	var l := UiKit.label(text, size)
 	l.position = pos - Vector2(110, 0)
 	l.size = Vector2(220, 40)
 	add_child(l)

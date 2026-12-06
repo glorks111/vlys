@@ -292,3 +292,74 @@ ITEM_CURSED_SKULL,Cursed Skull,Lanetli Kafatası
 ITEM_CURSED_SKULL_DESC,CURSED: huge damage for a fragile body.,LANETLİ: büyük hasar ama kırılgan beden.
 ITEM_ROTTEN_HEART,Rotten Heart,Çürük Kalp
 ITEM_ROTTEN_HEART_DESC,CURSED: health regeneration stops completely.,LANETLİ: can yenilenmesi tamamen durur.
+ENEMY_SCREAMER,Screamer,Çığlıkçı
+ENEMY_RIOT,Riot Cop,Kalkanlı Polis
+ENEMY_DIGGER,Digger,Kazıcı
+ENEMY_LEECH,Leech,Sülük
+ENEMY_GHOST,Ghost,Hayalet
+ENEMY_DOG,Zombie Dog,Zombi Köpek
+HUD_BLOCK,BLOCK,BLOK
+CHAR_POLICE,Police Officer,Polis
+CHAR_POLICE_DESC,"Riot shield: 40% less damage from the front. +4 armor.","Çevik kuvvet kalkanı: önden gelen hasar %40 az. +4 zırh."
+CHAR_CHEMIST,Chemist,Kimyager
+CHAR_CHEMIST_DESC,"Hits poison zombies; poison jumps to 2 nearby zombies when they die.","Vuruşlar zehirler; zehirli zombi ölünce zehir yakındaki 2 zombiye sıçrar."
+CHAR_CULTIST,Cultist,Tarikatçı
+CHAR_CULTIST_DESC,"Every kill in a wave adds damage (up to +80%). No health regeneration.","Dalgadaki her öldürme hasarı artırır (en fazla +%80). Can yenilenmesi yok."
+CHAR_FARMER,Farmer,Çiftçi
+CHAR_FARMER_DESC,"Harvest: earns interest on held materials at the end of each wave.","Hasat: her dalga sonunda elindeki malzemeye faiz kazanır."
+CHAR_SKATER,Skater,Kaykaycı
+CHAR_SKATER_DESC,"Very fast, dash recharges twice as fast, but only 1 weapon slot (double damage). Hard!","Çok hızlı, kaçış 2 kat hızlı dolar ama tek silah yuvası (2 kat hasar). Zor!"
+ULT_FLASHBANG,FLASHBANG!,ŞOK BOMBASI!
+ULT_TOXIC,TOXIC CLOUD!,ZEHİR BULUTU!
+ULT_BLOOD_RITE,BLOOD RITE!,KAN AYİNİ!
+ULT_HARVEST,HARVEST TIME!,HASAT ZAMANI!
+ULT_KICKFLIP,KICKFLIP!,KICKFLIP!
+ABILITY_HARVEST,Harvest +{n},Hasat +{n}
+GEMS,Gems: {n},Elmas: {n}
+RUN_GEMS,+{n} gems,+{n} elmas
+MENU_DAILY,DAILY CHALLENGE,GÜNLÜK MEYDAN OKUMA
+MENU_SHELTER,SHELTER,SIĞINAK
+MENU_CODEX,ZOMBIE CODEX,ZOMBİ KOD DEFTERİ
+DAILY_TITLE,Daily Challenge,Günlük Meydan Okuma
+DAILY_CHARACTER,Survivor,Hayatta kalan
+DAILY_WEAPON,Weapon,Silah
+DAILY_MAP,Map,Harita
+DAILY_DANGER,Danger,Tehlike
+DAILY_START,START,BAŞLA
+DAILY_BOARD,Scoreboard (last 14 days),Skor tablosu (son 14 gün)
+DAILY_EMPTY,No score yet. Be the first today!,Henüz skor yok. Bugün ilk sen ol!
+DAILY_SCORE,Score,Skor
+DAILY_WAVE,Wave,Dalga
+DAILY_KILLS,Kills,Öldürme
+DAILY_INFO,"Same setup for everyone today. Score = wave × 1000 + kills. First run of the day: +5 gems.","Bugün herkes için aynı kurgu. Skor = dalga × 1000 + öldürme. Günün ilk run'ı: +5 elmas."
+CODEX_TITLE,Zombie Codex,Zombi Kod Defteri
+CODEX_INFO,"Kill 25 to discover a card, 250 to master it. Mastered: {n} (permanent +{pct}% damage).","25 öldürmede kart açılır, 250'de ustalaşılır. Ustalık: {n} (kalıcı +%{pct} hasar)."
+CODEX_LOCKED,Kill {n} to discover,Keşfetmek için {n} öldür
+CODEX_RUNNER,"Fast and endless. Comes in groups.","Hızlı ve bitmek bilmez. Gruplar halinde gelir."
+CODEX_CRAWLER,"Born from bloaters. Low and sneaky.","Kokuşmuşlardan doğar. Alçak ve sinsi."
+CODEX_BLOATER,"Splits into crawlers when killed.","Ölünce sürünenlere bölünür."
+CODEX_SPITTER,"Keeps distance and spits acid.","Mesafe korur, asit tükürür."
+CODEX_ARMORED,"Slow, tough and hard to push back.","Yavaş, dayanıklı ve geri itilmesi zor."
+CODEX_FATTY,"Swells up and explodes next to you.","Yanında şişip patlar."
+CODEX_BRUTE,"Elite giant: acid rings and charges.","Elit dev: asit halkası ve hücum."
+CODEX_SCREAMER,"Its scream makes nearby zombies faster. Kill it first!","Çığlığı yakındaki zombileri hızlandırır. Önce onu öldür!"
+CODEX_RIOT,"Its shield blocks frontal hits. Flank it or use explosions.","Kalkanı önden gelen vuruşları keser. Yandan vur ya da patlat."
+CODEX_DIGGER,"Digs underground and pops up right next to you.","Yerin altından kazıp tam yanında çıkar."
+CODEX_LEECH,"Sticks to you and slows you. Melee or dash rips it off.","Sana yapışıp yavaşlatır. Yakın dövüş ya da kaçış söker."
+CODEX_GHOST,"Phases out: bullets pass through it while transparent.","Faza geçer: saydamken mermiler içinden geçer."
+CODEX_DOG,"Hunts in packs and lunges at you.","Sürü halinde avlanır ve üstüne atılır."
+CODEX_CRUSHER,"Wave 10 boss. Charges and slams the ground.","10. dalga boss'u. Hücum eder, yeri döver."
+CODEX_PATIENT_ZERO,"Wave 20 final boss. Where it all began.","20. dalga final boss'u. Her şeyin başladığı yer."
+SHELTER_TITLE,Shelter,Sığınak
+SHELTER_INFO,"Earn gems by surviving waves. Buildings give permanent bonuses to every run.","Dalgalarda hayatta kalarak elmas kazan. Yapılar her run'a kalıcı bonus verir."
+SHELTER_LEVEL,Level {n}/{m},Seviye {n}/{m}
+SHELTER_BUILD,Build ({c} gems),Kur ({c} elmas)
+SHELTER_MAXED,MAX,MAKS
+SHELTER_WORKSHOP,Workshop,Atölye
+SHELTER_WORKSHOP_DESC,+1 weapon slot (up to 6).,+1 silah yuvası (en fazla 6).
+SHELTER_INFIRMARY,Infirmary,Revir
+SHELTER_INFIRMARY_DESC,+2 max health per level.,Seviye başına +2 maks can.
+SHELTER_ARMORY,Armory,Cephanelik
+SHELTER_ARMORY_DESC,+10 starting materials per level.,Seviye başına +10 başlangıç malzemesi.
+SHELTER_GARDEN,Garden,Bahçe
+SHELTER_GARDEN_DESC,+1 health regeneration per level.,Seviye başına +1 can yenilenmesi.

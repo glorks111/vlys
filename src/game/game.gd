@@ -54,6 +54,10 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
+	if not RunState.is_active and "--daily" in OS.get_cmdline_user_args():
+		MetaProgress.start_daily_run()
+		RunEvents.no_offers = true
+		_apply_test_args()
 	if not RunState.is_active:
 		RunEvents.no_offers = true   # sahne doğrudan açıldı (test): teklif penceresi akışı bekletmesin
 		RunState.start_new_run(StringName(_test_character()), _test_danger())
@@ -174,6 +178,10 @@ func _on_wave_finished(finished_wave: int) -> void:
 		RunState.materials, leftover, RunState.level])
 	RunState.bank_leftovers(leftover)
 	achievements.on_wave_finished(finished_wave, player)
+	if "--end-after-wave" in OS.get_cmdline_user_args():   # CI: run sonu (elmas, kod defteri, günlük skor)
+		_clear_battlefield()
+		_end_run(false)
+		return
 	_clear_battlefield()
 	if RunState.is_final_wave():
 		_on_victory()
@@ -266,7 +274,10 @@ func _end_run(victory: bool) -> void:
 	player.set_controls_enabled(false)
 	RunState.end_run(victory)
 	Events.run_ended.emit(victory)
-	intermission.show_message(tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT"), tr("BTN_OK"))
+	var msg := tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT")
+	if RunState.last_gem_reward > 0:
+		msg += "\n" + tr("RUN_GEMS").format({"n": RunState.last_gem_reward})
+	intermission.show_message(msg, tr("BTN_OK"))
 
 
 ## Test / CI için: godot res://src/game/game.tscn -- --test-wave=7
@@ -287,6 +298,8 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: zayıf boss'lar")
 		elif arg.begins_with("--map="):
 			RunState.map_id = arg.get_slice("=", 1)
+		elif arg == "--new-enemies":
+			WaveManager.test_pool = [&"screamer", &"riot", &"digger", &"leech", &"ghost", &"dog"]
 		elif arg == "--synergy-test":
 			Synergy.test_force = true
 		elif arg == "--events-test":

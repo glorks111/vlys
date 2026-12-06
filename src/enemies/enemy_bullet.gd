@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 			return
 	var player := Game.get_player()
 	if player and not player.is_dead and global_position.distance_to(player.global_position) < RADIUS + player.hit_radius:
-		player.take_damage(damage)
+		player.take_damage_from(damage, global_position)
 		if _land_dist > 0.0:
 			AcidPool.spawn(global_position, RunState.danger_rules())
 		_finish()

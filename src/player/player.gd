@@ -41,6 +41,10 @@ var _regen_timer: float = 0.0
 var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
 var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
 var actions: PlayerActions           ## öfke/ulti, kaçış, kombo
+var leeches: int = 0                 ## üstüne yapışmış sülük sayısı (yavaşlatır)
+var kill_stack_pct: float = 0.0      ## Tarikatçı: dalga içi öldürme hasar bonusu
+var damage_mult_bonus: float = 1.0   ## Kan Ayini ultisi: ×2
+var kill_heal: float = 0.0           ## Kan Ayini: öldürme başına iyileşme
 
 @onready var visual: EntityVisual = $Visual
 @onready var weapon_ring: WeaponRing = $WeaponRing
@@ -80,6 +84,9 @@ func refresh_stats() -> void:
 	if character:
 		stats.add_block(character.stat_modifiers)
 	stats.add_block(RunState.item_stats())
+	stats.max_hp += MetaProgress.bonus_max_hp()          # Sığınak: Revir
+	stats.hp_regen += MetaProgress.bonus_regen()         # Sığınak: Bahçe
+	stats.damage_pct += MetaProgress.codex_damage_pct()  # Kod defteri ustalığı
 	var old_max := max_hp
 	var hp_mult := character.max_hp_multiplier if character else 1.0
 	hp_mult *= pow(0.75, RunState.item_tag_count("max_hp_075"))   # Kanlı Çanta (lanetli)
@@ -110,7 +117,7 @@ func _physics_process(delta: float) -> void:
 			a.tick(self, delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
-	var target_velocity := dir * max_speed * speed_mult
+	var target_velocity := dir * max_speed * speed_mult * maxf(0.4, 1.0 - 0.18 * leeches)
 	var rate := acceleration if dir != Vector2.ZERO else deceleration
 	var dash := actions.dash_velocity() if actions else Vector2.ZERO
 	if dash != Vector2.ZERO:
@@ -166,7 +173,7 @@ func _recalculate_speed() -> void:
 ## Can Yenileme: N puanda her (5 / (1 + (N-1)*0.45)) saniyede 1 can
 func _tick_regen(delta: float) -> void:
 	var regen := stats.hp_regen
-	if regen <= 0.0 or is_dead or hp >= max_hp or RunState.item_tag_count("no_regen") > 0:
+	if regen <= 0.0 or is_dead or hp >= max_hp or RunState.item_tag_count("no_regen") > 0 or (character and character.no_regen):
 		_regen_timer = 0.0
 		return
 	_regen_timer += delta
@@ -193,6 +200,8 @@ func on_wave_end() -> void:
 
 
 func _on_enemy_killed(enemy: Enemy, _pos: Vector2) -> void:
+	if kill_heal > 0.0 and not is_dead:
+		heal(kill_heal)
 	if character and not is_dead:
 		for a in character.abilities:
 			a.on_enemy_killed(self, enemy)
@@ -214,8 +223,17 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 	refresh_stats()
 	hp = max_hp if start_hp < 0.0 else minf(start_hp, max_hp)
 	is_dead = false
+	leeches = 0
 	_invuln_timer = 0.0
 	Events.player_health_changed.emit(hp, max_hp)
+
+
+## Düşmandan gelen hasar (temas / mermi): Polis kalkanı önden geleni azaltır
+func take_damage_from(amount: float, from: Vector2) -> void:
+	if character and character.front_guard > 0.0 and (from.x - global_position.x) * visual.facing > 0.0:
+		amount *= 1.0 - character.front_guard
+		DangerLog.once("guard", "[Vlys] Polis kalkanı hasarı azalttı")
+	take_damage(amount)
 
 
 func grant_invulnerability(t: float) -> void:

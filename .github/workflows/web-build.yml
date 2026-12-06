@@ -116,6 +116,50 @@ jobs:
             grep -q "\[Vlys\] $m" smoke7.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
+      - name: Duman testi 8 (yeni zombiler)
+        run: |
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 2000 res://src/game/game.tscn -- --test-wave=9 --auto --god --new-enemies --character=veteran --map=forest 2>&1 | tee smoke8.log || true
+          grep "\[Vlys\]" smoke8.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke8.log; then
+            echo "::error::Yeni zombi testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Çığlıkçı bağırdı" "Kalkan engelledi" "Kazıcı yerden çıktı" "Sülük yapıştı" "Hayalet faza geçti" "Köpek atıldı"; do
+            grep -q "\[Vlys\] $m" smoke8.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+
+      - name: Duman testi 9 (yeni karakterler ve ultileri)
+        run: |
+          : > smoke9.log
+          for c in police chemist cultist skater; do
+            timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 900 res://src/game/game.tscn -- --test-wave=6 --auto --god --full-rage --character=$c 2>&1 | tee -a smoke9.log || true
+          done
+          timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 1500 res://src/game/game.tscn -- --test-wave=1 --auto --god --full-rage --character=farmer 2>&1 | tee -a smoke9.log || true
+          grep "\[Vlys\]" smoke9.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke9.log; then
+            echo "::error::Karakter testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Ulti: ULT_FLASHBANG" "Ulti: ULT_TOXIC" "Ulti: ULT_BLOOD_RITE" "Ulti: ULT_KICKFLIP" "Ulti: ULT_HARVEST" "Zehir sıçradı" "Hasat: +"; do
+            grep -q "\[Vlys\] $m" smoke9.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+          grep -q "\[Vlys\] Tarikatçı güçlendi" smoke9.log && echo "Tarikatçı güçlendi" || echo "::warning::Tarikatçı güçlenmedi"
+
+      - name: Duman testi 10 (günlük meydan okuma, elmas, kod defteri, Sığınak)
+        run: |
+          timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 1500 res://src/game/game.tscn -- --daily --auto --god --end-after-wave 2>&1 | tee smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/shelter_screen.tscn -- --shelter-test 2>&1 | tee -a smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/codex_screen.tscn 2>&1 | tee -a smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/daily_screen.tscn 2>&1 | tee -a smoke10.log || true
+          grep "\[Vlys\]" smoke10.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke10.log; then
+            echo "::error::Meta testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Günlük meydan okuma:" "Günlük skor:" "Elmas kazanıldı:" "Sığınak: workshop seviye 1" "Sığınak: infirmary seviye 1"; do
+            grep -q "\[Vlys\] $m" smoke10.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |
           timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer 2>&1 | tee smoke2.log || true
@@ -212,6 +256,16 @@ jobs:
             --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1360 res://src/game/game.tscn -- --god --auto-stats --test-t4 --character=butcher --shot=$S/shop_t4.png@1340 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 620 res://src/game/game.tscn -- --test-wave=9 --god --new-enemies --map=highway --shot=$S/new_enemies.png@600 2>&1 | grep "\[Vlys\]" || true
+          for c in police chemist cultist farmer skater; do
+            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+              --fixed-fps 60 --quit-after 200 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@40 2>&1 | grep "\[Vlys\]" || true
+          done
+          for scr in daily codex shelter; do
+            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+              --fixed-fps 60 --quit-after 50 res://src/ui/meta/${scr}_screen.tscn -- --shot=$S/meta_$scr.png@40 2>&1 | grep "\[Vlys\]" || true
+          done
           for m in city hospital mall forest highway; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 260 res://src/game/game.tscn -- --test-wave=4 --god --map=$m --shot=$S/map_$m.png@240 2>&1 | grep "\[Vlys\]" || true

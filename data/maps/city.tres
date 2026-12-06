@@ -16,4 +16,4 @@ barrels = 7
 cars = 5
 lights = 6
 manholes = 5
-spawn_rules = {}
+spawn_rules = {"weight_riot": 1.2}

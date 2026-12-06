@@ -35,6 +35,9 @@ var run_seed: int = 0
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
 var event_material_bonus: float = 0.0   ## kan ayı / lanetli dalga (RunEvents yazar)
 var combo_bonus: float = 0.0   ## kombo 50+: malzeme +%20 (PlayerActions yazar)
+var kills_by_type: Dictionary = {}   ## kod defteri için tür başına öldürme (run sonunda meta'ya eklenir)
+var daily_date: String = ""          ## günlük meydan okuma run'ı ise tarih
+var last_gem_reward: int = 0
 var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
@@ -51,7 +54,7 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	_rules_level = -1
 	wave = 1
 	endless = false
-	materials = 0
+	materials = MetaProgress.starting_materials()   # Sığınak: Cephanelik
 	banked_materials = 0
 	xp = 0.0
 	level = 0
@@ -66,6 +69,8 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	win_recorded = false
 	resumed = false
 	ach = {}
+	kills_by_type = {}
+	daily_date = ""
 	reroll_count = 0
 	levelup_reroll_count = 0
 	revive_used = false
@@ -188,7 +193,7 @@ func xp_required() -> float:
 # ---------------- Silahlar ----------------
 
 func max_weapon_slots() -> int:
-	return mini(get_character().max_weapon_slots, GameConst.MAX_WEAPONS)
+	return mini(get_character().max_weapon_slots + MetaProgress.extra_weapon_slots(), GameConst.MAX_WEAPONS)
 
 
 func has_weapon_slot() -> bool:
@@ -305,6 +310,15 @@ func start_endless() -> void:
 
 ## Kalıcı istatistikler (karakter kilitleri bunlara bakar)
 func _record_meta(victory: bool) -> void:
+	MetaProgress.add_codex_kills(kills_by_type)
+	kills_by_type = {}
+	var daily_first := false
+	if daily_date != "":
+		daily_first = MetaProgress.record_daily(daily_date, wave, kills)
+	last_gem_reward = MetaProgress.run_gem_reward(wave, victory or win_recorded, get_danger(), daily_first)
+	if last_gem_reward > 0:
+		SaveManager.meta["gems"] = int(SaveManager.meta.get("gems", 0)) + last_gem_reward
+		print("[Vlys] Elmas kazanıldı: %d" % last_gem_reward)
 	var stats: Dictionary = SaveManager.meta.get("stats", {})
 	stats["runs"] = int(stats.get("runs", 0)) + 1
 	stats["kills"] = int(stats.get("kills", 0)) + kills
@@ -335,6 +349,8 @@ func to_dict() -> Dictionary:
 		"shop_wave": shop_wave,
 		"win_recorded": win_recorded,
 		"ach": ach,
+		"kills_by_type": kills_by_type,
+		"daily_date": daily_date,
 		"revive_used": revive_used,
 		"kills": kills,
 		"run_seed": run_seed,
@@ -347,6 +363,8 @@ func from_dict(d: Dictionary) -> void:
 	character_id = StringName(str(d.get("character_id", "")))
 	danger = int(d.get("danger", d.get("difficulty", 0)))
 	map_id = str(d.get("map_id", "city"))
+	kills_by_type = d.get("kills_by_type", {})
+	daily_date = str(d.get("daily_date", ""))
 	_rules_level = -1
 	wave = int(d.get("wave", 1))
 	endless = bool(d.get("endless", false))

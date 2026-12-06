@@ -30,7 +30,7 @@ func _ready() -> void:
 	pad.add_child(root)
 
 	var logo := TitleLogo.new()
-	logo.font_size = 120
+	logo.font_size = 100
 	logo.subtitle = tr("MENU_SUBTITLE")
 	root.add_child(logo)
 
@@ -44,11 +44,20 @@ func _ready() -> void:
 	if SaveManager.has_run_save():
 		_add_button(tr("MENU_CONTINUE").to_upper(), ApocalypseButton.Icon.CONTINUE, _on_continue)
 	_add_button(tr("MENU_PLAY").to_upper(), ApocalypseButton.Icon.PLAY, _on_play, true)
-	_add_button(tr("MENU_UNLOCKS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()}),
+	# ikinci sıra: iki sütunlu küçük butonlar
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 12)
+	_buttons.add_child(grid)
+	_add_small(grid, tr("MENU_DAILY"), ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
+	_add_small(grid, tr("MENU_SHELTER"), ApocalypseButton.Icon.SHELTER, SceneRouter.go_to.bind(GameConst.SCENE_SHELTER))
+	_add_small(grid, tr("MENU_CODEX"), ApocalypseButton.Icon.BOOK, SceneRouter.go_to.bind(GameConst.SCENE_CODEX))
+	_add_small(grid, tr("MENU_UNLOCKS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()}),
 			ApocalypseButton.Icon.TROPHY, SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
-	_add_button(tr("MENU_SETTINGS").to_upper(), ApocalypseButton.Icon.GEAR, _open_settings)
+	_add_small(grid, tr("MENU_SETTINGS").to_upper(), ApocalypseButton.Icon.GEAR, _open_settings)
 	if not (OS.has_feature("mobile") or OS.has_feature("web")):   # mobilde/web'de çıkış gereksiz
-		_add_button(tr("MENU_QUIT").to_upper(), ApocalypseButton.Icon.EXIT, get_tree().quit)
+		_add_small(grid, tr("MENU_QUIT").to_upper(), ApocalypseButton.Icon.EXIT, get_tree().quit)
 
 	var version := UiKit.label(_version_text(), 18, Color(1, 1, 1, 0.45), HORIZONTAL_ALIGNMENT_RIGHT)
 	version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -69,6 +78,14 @@ func _add_button(text_value: String, kind: ApocalypseButton.Icon, action: Callab
 	var b := ApocalypseButton.make(text_value, kind, primary)
 	b.pressed.connect(action)
 	_buttons.add_child(b)
+
+
+func _add_small(parent: Container, text_value: String, kind: ApocalypseButton.Icon, action: Callable) -> void:
+	var b := ApocalypseButton.make(text_value, kind)
+	b.min_size = Vector2(420, 62)
+	b.font_px = 24
+	b.pressed.connect(action)
+	parent.add_child(b)
 
 
 ## Açılış: logo yukarıdan süzülür, butonlar sırayla belirir

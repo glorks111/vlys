@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/ultimates/harvest_ultimate.gd" id="ult_s"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/harvest_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+max_hp = 8.0
+pickup_range = 30.0
+damage_pct = -10.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+pct = 10.0
+base_cap = 20
+cap_per_wave = 3
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_HARVEST"
+color = Color(0.95, 0.85, 0.4, 1)
+duration = 1.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"farmer"
+name_key = "CHAR_FARMER"
+desc_key = "CHAR_FARMER_DESC"
+color = Color(0.75, 0.6, 0.25, 1)
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 1.0
+max_weapon_slots = 6
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+ultimate = SubResource("ULT")
+starting_weapon_options = PackedStringArray("scythe", "spear", "shotgun")
+hair_color = Color(0.55, 0.35, 0.18, 1)
+jacket_color = Color(0.3, 0.42, 0.62, 1)
+shirt_color = Color(0.75, 0.25, 0.2, 1)
+pants_color = Color(0.3, 0.42, 0.62, 1)
+skin_color = Color(0.95, 0.75, 0.58, 1)
+accessory = 11
+accessory_color = Color(0.9, 0.78, 0.42, 1)
+unlocked_by_default = false
+unlock_type = 1
+unlock_value = 15

@@ -9,7 +9,7 @@ static func nearest_enemy(from: Vector2, max_range: float) -> Enemy:
 	var best: Enemy = null
 	var best_d := INF
 	for e in Enemy.active:
-		if not e.is_alive:
+		if not e.is_alive or e.phased:
 			continue
 		var reach := max_range + e.radius
 		var d := from.distance_squared_to(e.global_position)

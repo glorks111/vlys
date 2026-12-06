@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/ultimates/blood_rite_ultimate.gd" id="ult_s"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/kill_stack_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+damage_pct = 5.0
+life_steal = 2.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+per_kill_pct = 0.6
+max_pct = 80.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_BLOOD_RITE"
+color = Color(0.9, 0.15, 0.2, 1)
+duration = 6.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"cultist"
+name_key = "CHAR_CULTIST"
+desc_key = "CHAR_CULTIST_DESC"
+color = Color(0.55, 0.08, 0.12, 1)
+stat_modifiers = SubResource("S")
+max_hp_multiplier = 0.9
+max_weapon_slots = 6
+no_regen = true
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+ultimate = SubResource("ULT")
+starting_weapon_options = PackedStringArray("knife", "scythe", "whip")
+hair_color = Color(0.1, 0.08, 0.08, 1)
+jacket_color = Color(0.4, 0.06, 0.1, 1)
+shirt_color = Color(0.2, 0.05, 0.07, 1)
+pants_color = Color(0.15, 0.1, 0.1, 1)
+skin_color = Color(0.92, 0.84, 0.8, 1)
+accessory = 10
+accessory_color = Color(0.45, 0.06, 0.1, 1)
+unlocked_by_default = false
+unlock_type = 2
+unlock_value = 5000

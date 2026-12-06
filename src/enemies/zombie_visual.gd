@@ -6,7 +6,8 @@ extends EntityVisual
 ## Performans: animasyon 2 kare; yalnızca kare değişince yeniden çizilir, salınım düğüm konumuyla yapılır.
 ## (Görsel kendi position.y'sini kullandığı için bir taşıyıcı düğümün çocuğu olmalıdır.)
 
-enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE, CRUSHER, PATIENT_ZERO }
+enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE, CRUSHER, PATIENT_ZERO,
+	SCREAMER, RIOT, DIGGER, LEECH, GHOST, DOG }
 
 const SKIN := Color("9db38a")
 const SKIN_DARK := Color("7d9470")
@@ -24,6 +25,7 @@ const MOUTH := Color("3a1418")
 	set(v): outline_width = v; queue_redraw()
 
 var lift: float = 0.0   ## boss sıçraması: görseli yukarı kaldırır
+var scream: float = 0.0   ## çığlıkçı: ağız açıklığı / ses halkası (0..1)
 var _frame: int = 0
 var _anim_t: float = 0.0
 var _bob_t: float = 0.0
@@ -38,15 +40,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_anim_t += delta
-	var interval := 0.14 if species == Species.RUNNER else (0.26 if species == Species.CRAWLER else 0.2)
+	var interval := 0.14 if species in [Species.RUNNER, Species.DOG, Species.LEECH] else (0.26 if species == Species.CRAWLER else 0.2)
 	if _anim_t >= interval:
 		_anim_t -= interval
 		_frame = 1 - _frame
 		queue_redraw()
 	_bob_t += delta * 7.0
 	match species:
-		Species.CRAWLER:
+		Species.CRAWLER, Species.LEECH:
 			position.y = 0.0
+		Species.GHOST:
+			position.y = sin(_bob_t * 0.5) * 4.0 - 4.0
 		Species.FATTY, Species.BLOATER:
 			position.y = sin(_bob_t * 0.6) * 1.2
 		_:
@@ -70,10 +74,118 @@ func _draw() -> void:
 		Species.BRUTE: _draw_brute()
 		Species.CRUSHER: _draw_crusher()
 		Species.PATIENT_ZERO: _draw_patient_zero()
+		Species.SCREAMER: _draw_screamer()
+		Species.RIOT: _draw_riot()
+		Species.DIGGER: _draw_digger()
+		Species.LEECH: _draw_leech()
+		Species.GHOST: _draw_ghost()
+		Species.DOG: _draw_dog()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ---------------- Türler ----------------
+
+## Çığlıkçı: sıska, uzun boyunlu, kocaman açık ağız; bağırırken ses halkaları
+func _draw_screamer() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	_legs(f, main_color.darkened(0.45), 0.85)
+	_arm(Vector2(-3, -4), Vector2(12, -18 + f), 4.5)
+	_torso(Rect2(-7, -8, 13, 19), main_color, true)
+	draw_line(Vector2(1, -8), Vector2(4, -16), _ol, 6.0 + _w)
+	_head(Vector2(4, -21), 9.0, -0.15, true, Color("ff6ad8"))
+	_ell(Vector2(9, -18), 4.0, 3.0 + scream * 4.0, MOUTH)
+	_arm(Vector2(1, -4), Vector2(16, -20 - f), 4.5)
+	if scream > 0.0:
+		for i in 3:
+			var rr := 14.0 + i * 9.0 + scream * 10.0
+			draw_arc(Vector2(10, -18), rr, -0.7, 0.7, 10, Color(1, 0.4, 0.85, 0.8 * scream), 2.0)
+
+
+## Kalkanlı polis: çevik kuvvet kalkanı + kask
+func _draw_riot() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	_legs(f * 0.7, Color("1e2430"), 1.1)
+	_arm(Vector2(-5, -5), Vector2(-12, 4 + f), 6.0)
+	_torso(Rect2(-10, -9, 19, 21), Color("27324a"), false)
+	_shape(PackedVector2Array([Vector2(-8, -2), Vector2(7, -2), Vector2(7, 2), Vector2(-8, 2)]), Color("c8b040"), false)
+	_head(Vector2(3, -18), 9.5, 0.0)
+	_shape(PackedVector2Array([Vector2(-7, -22), Vector2(-4, -29), Vector2(9, -29), Vector2(13, -22), Vector2(13, -18), Vector2(-7, -18)]), Color("1e2638"))
+	_shape(PackedVector2Array([Vector2(6, -22), Vector2(13, -22), Vector2(13, -16), Vector2(6, -16)]), Color(0.6, 0.75, 0.9, 0.6))
+	# kalkan (önde)
+	_shape(PackedVector2Array([Vector2(13, -26), Vector2(22, -24), Vector2(23, 14), Vector2(14, 17)]), Color(0.55, 0.65, 0.75, 0.85))
+	draw_line(Vector2(15, -18), Vector2(21, -17), _c(Color(1, 1, 1, 0.7)), 2.0)
+	draw_line(Vector2(15, -6), Vector2(21, -5), _c(Color(0.1, 0.1, 0.1, 0.6)), 2.0)
+
+
+## Kazıcı: toprağa bulanmış, pençe elli, sırtında kazma
+func _draw_digger() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	_legs(f, Color("4a3424"), 1.0)
+	draw_line(Vector2(-12, -18), Vector2(4, 4), _ol, 5.0 + _w)
+	draw_line(Vector2(-12, -18), Vector2(4, 4), _c(Color("6a4a2a")), 3.5)
+	_shape(PackedVector2Array([Vector2(-17, -20), Vector2(-7, -16), Vector2(-9, -12)]), Color("8a8a90"))
+	_torso(Rect2(-9, -8, 17, 19), main_color, true)
+	for p in [Vector2(-4, -2), Vector2(4, 4), Vector2(-2, 7)]:
+		_circ(p, 2.4, Color("5a4028"))
+	_head(Vector2(4, -17), 9.5, 0.1)
+	_circ(Vector2(0, -22), 3.0, Color("5a4028"))
+	_arm(Vector2(2, -4), Vector2(20, 2 - f * 2.0), 6.0)
+	for k in 3:
+		draw_line(Vector2(20, 2 - f * 2.0), Vector2(25, -2 + k * 3.0 - f * 2.0), _c(Color("e0d8c0")), 2.0)
+
+
+## Sülük zombi: yerde sürünen, yapışkan, kırmızı ağızlı küçük yaratık
+func _draw_leech() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var pts := PackedVector2Array()
+	for i in 12:
+		var a := TAU * i / 12.0
+		var r := 12.0 + sin(a * 3.0 + f) * 2.0
+		pts.append(Vector2(cos(a) * r * 1.3, 8.0 + sin(a) * r * 0.7))
+	_shape(pts, main_color)
+	for x in [-8.0, -2.0, 4.0]:
+		draw_line(Vector2(x, 2), Vector2(x + 2, 14), _c(main_color.darkened(0.35)), 2.0)
+	_circ(Vector2(14, 7), 6.0, Color("b02a3a"))
+	for k in 5:
+		var a := TAU * k / 5.0
+		draw_line(Vector2(14, 7) + Vector2.from_angle(a) * 2.0, Vector2(14, 7) + Vector2.from_angle(a) * 5.0, _c(Color("f0e0d0")), 1.4)
+	_circ(Vector2(8, 1), 2.0, EYE_GLOW)
+
+
+## Hayalet zombi: yarı saydam, yerden süzülen, alt kısmı dalgalı
+func _draw_ghost() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var pts := PackedVector2Array([Vector2(-11, -10), Vector2(10, -10), Vector2(12, 8)])
+	for i in 6:
+		pts.append(Vector2(12 - i * 4.6, 14 + (3.0 if (i + int(f > 0)) % 2 == 0 else -1.0)))
+	pts.append(Vector2(-13, 8))
+	draw_colored_polygon(pts, Color(main_color, 0.55))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.85, 0.95, 1.0, 0.7), 2.0, true)
+	_arm(Vector2(2, -6), Vector2(20, -8 + f * 2.0), 4.5)
+	draw_circle(Vector2(3, -19), 10.0, Color(0.85, 0.92, 1.0, 0.6))
+	draw_circle(Vector2(0, -20), 2.6, Color(0.5, 0.9, 1.0))
+	draw_circle(Vector2(7, -20), 2.6, Color(0.5, 0.9, 1.0))
+	draw_line(Vector2(0, -13), Vector2(8, -13), Color(0.2, 0.25, 0.3, 0.7), 2.0)
+
+
+## Zombi köpek: dört ayaklı, alçak, hızlı
+func _draw_dog() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	for lx in [-11.0, -6.0, 6.0, 11.0]:
+		var sw := f * (2.5 if lx < 0 else -2.5)
+		draw_line(Vector2(lx, 6), Vector2(lx + sw, 16), _ol, 4.0 + _w)
+		draw_line(Vector2(lx, 6), Vector2(lx + sw, 16), _c(main_color.darkened(0.2)), 4.0)
+	_ell(Vector2(0, 4), 15.0, 7.5, main_color)
+	draw_line(Vector2(-14, 2), Vector2(-21, -4 + f * 2.0), _ol, 3.0 + _w)
+	draw_line(Vector2(-14, 2), Vector2(-21, -4 + f * 2.0), _c(main_color), 3.0)
+	_blood_spots([Vector2(-4, 3), Vector2(4, 6)])
+	for k in 3:
+		draw_line(Vector2(-6 + k * 4, -1), Vector2(-5 + k * 4, 6), _c(Color(0.95, 0.85, 0.85, 0.7)), 1.2)   # kaburga
+	_shape(PackedVector2Array([Vector2(10, -6), Vector2(16, -9), Vector2(25, -4), Vector2(25, 1), Vector2(14, 3)]), main_color.lightened(0.05))
+	_shape(PackedVector2Array([Vector2(12, -7), Vector2(13, -14), Vector2(17, -9)]), main_color.darkened(0.2))
+	draw_circle(Vector2(18, -5), 1.8, _c(EYE_GLOW))
+	draw_line(Vector2(19, 0), Vector2(25, 0), _c(MOUTH), 2.0)
+
 
 func _draw_runner() -> void:
 	var f := 1.0 if _frame == 0 else -1.0

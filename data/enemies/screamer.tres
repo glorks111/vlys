@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"screamer"
+name_key = "ENEMY_SCREAMER"
+behavior = 7
+scene = ExtResource("2_scene")
+max_hp = 10.0
+speed = 120.0
+contact_damage = 1.0
+knockback_resistance = 0.0
+first_wave = 6
+spawn_weight = 2.5
+group_size = 1
+material_drop = 2
+preferred_distance = 300.0
+attack_cooldown = 5.0
+species = 9
+color = Color(0.55, 0.3, 0.5, 1)
+radius = 20.0

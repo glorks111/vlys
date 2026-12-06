@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"digger"
+name_key = "ENEMY_DIGGER"
+behavior = 9
+scene = ExtResource("2_scene")
+max_hp = 16.0
+speed = 150.0
+contact_damage = 1.5
+knockback_resistance = 0.0
+first_wave = 9
+spawn_weight = 2.5
+group_size = 2
+material_drop = 2
+
+species = 11
+color = Color(0.42, 0.33, 0.22, 1)
+radius = 21.0

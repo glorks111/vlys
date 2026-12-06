@@ -38,6 +38,13 @@ static func total_value() -> int:
 	return sum
 
 
+## Tümünü oyuncuya çeker (Hasat Zamanı ultisi)
+static func collect_all_to(_player: Node2D) -> void:
+	for m in all:
+		m._attracted = true
+		m._scatter = Vector2.ZERO
+
+
 static func clear_all() -> void:
 	for m in all.duplicate():
 		Pools.despawn(m)
