@@ -30,9 +30,9 @@ static func is_done() -> bool:
 	return bool(SaveManager.meta.get("tutorial_done", false))
 
 
-## Eğitim run'ı: Eski Asker + tabanca (otomatik ateş, yaklaşmak gerekmez), şehir, Tehlike 0
+## Eğitim run'ı: Eski Asker + tabanca (otomatik ateş, yaklaşmak gerekmez), şehir, en düşük tehlike
 static func start_run() -> void:
-	RunState.start_new_run(&"veteran", 0)
+	RunState.start_new_run(&"veteran", RunState.get_config().min_danger())
 	RunState.map_id = &"city"
 	RunState.add_weapon("pistol", 1)
 	RunState.tutorial = true

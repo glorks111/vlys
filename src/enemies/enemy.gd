@@ -556,7 +556,7 @@ func die() -> void:
 	if _poison_t > 0.0:
 		_spread_poison.call_deferred(global_position, _poison_dps, _poison_t + 1.0)
 	var drop := data.drop_chance
-	if data.material_drop <= 3:   # sıradan zombi: kalabalık çok, her biri düşürmesin
+	if data.material_drop <= 3 and not (RunState.tutorial and RunState.wave == 1):   # sıradan zombi: kalabalık çok, her biri düşürmesin (eğitimde hepsi düşürür)
 		drop *= RunState.get_config().material_drop_chance
 	if Game.current and randf() < drop:
 		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
