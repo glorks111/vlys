@@ -14,7 +14,12 @@ const SKIN_DARK := Color("7d9470")
 const BLOOD := Color("7a1f22")
 const EYE_GLOW := Color("ffe45c")
 const MOUTH := Color("3a1418")
-const BAKE := 2.0   ## atlas çözünürlük katı (yakınlaştırmada keskin kalsın)
+const BAKE := 2.0   ## atlas çözünürlük katı (yakınlaştırmada keskin kalsın); büyük zombilerde azalır
+
+
+## Atlas hücresi piksel boyutu sınırlı kalsın: küçük zombiler 2x, büyükler (boss) ~1x
+static func bake_scale(r: float) -> float:
+	return clampf(64.0 / maxf(r, 1.0), 1.0, BAKE)
 const PREMULT := preload("res://src/core/premult_material.tres")
 
 @export var species: Species = Species.RUNNER:
@@ -54,8 +59,8 @@ func _ready() -> void:
 	# yalnızca atlas bölgesi gösterilir. Tüm zombiler aynı dokuyu paylaştığı için toplu çizilir.
 	_sprite = Sprite2D.new()
 	_sprite.use_parent_material = true
-	_sprite.scale = Vector2(facing, 1.0) / BAKE
 	add_child(_sprite)
+	SpriteBaker.atlas_reset.connect(refresh)
 	refresh()
 
 
@@ -65,7 +70,8 @@ func refresh() -> void:
 		queue_redraw()
 		return
 	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(radius * 10.0), outline_width, int(DrawUtil.shading)]
-	var half := Vector2(radius * 2.2 + 8.0, radius * 2.4 + 8.0) * BAKE
+	var bs := bake_scale(radius)
+	var half := Vector2(radius * 2.2 + 8.0, radius * 2.4 + 8.0) * bs
 	_cells.clear()
 	for i in 2:
 		var k := key + "|%d" % i
@@ -77,9 +83,10 @@ func refresh() -> void:
 			painter.main_color = main_color
 			painter.radius = radius
 			painter.outline_width = outline_width
-			c = SpriteBaker.cell(k, half, painter.bake_paint.bind(i), painter)
+			c = SpriteBaker.cell(k, half, painter.bake_paint.bind(i, bs), painter)
 		_cells.append(c)
 	SpriteBaker.apply(_sprite, _cells[_frame])
+	_sprite.scale = Vector2(facing, 1.0) / bs
 	queue_redraw()
 
 
@@ -88,17 +95,17 @@ func set_facing(dir_x: float) -> void:
 	if dir_x != 0.0 and signf(dir_x) != facing:
 		facing = signf(dir_x)
 		if _sprite:
-			_sprite.scale.x = facing / BAKE
+			_sprite.scale.x = facing * absf(_sprite.scale.y)
 		if scream > 0.0:
 			queue_redraw()
 
 
 ## Atlas hücresine çizim (SpriteBaker çağırır): gölge + gövde, BAKE kat çözünürlükte
-func bake_paint(ci: Node2D, frame: int) -> void:
+func bake_paint(ci: Node2D, frame: int, bs: float) -> void:
 	_ci = ci
 	_frame = frame
-	_bake = BAKE
-	var k := radius / 20.0 * BAKE
+	_bake = bs
+	var k := radius / 20.0 * bs
 	var sh := 1.0 if species != Species.GHOST else 0.5
 	DrawUtil.soft_shadow(ci, Vector2(0, 19) * k, (16.0 if species != Species.CRAWLER else 19.0) * k, 4.8 * k, sh)
 	_render_body()

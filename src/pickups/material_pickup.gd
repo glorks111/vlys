@@ -37,6 +37,12 @@ func _ready() -> void:
 	_gem.use_parent_material = true
 	_gem.scale = Vector2.ONE / BAKE
 	add_child(_gem)
+	SpriteBaker.atlas_reset.connect(_on_atlas_reset)
+	_apply_cells()
+
+
+func _on_atlas_reset() -> void:
+	_bucket = -1
 	_apply_cells()
 
 

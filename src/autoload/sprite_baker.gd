@@ -7,9 +7,12 @@ extends Node
 ## Atlas sayfası = SubViewport (şeffaf, yalnızca yeni hücre eklenince bir kez yeniden çizilir).
 ## Renkler önçarpımlı (premultiplied) saklanır: sprite'lar PREMULT_MATERIAL ile çizilmeli.
 
-const PAGE_SIZE := 2048
+const PAGE_SIZE := 3072   ## tek sayfa yeterli olmalı (çok sayfada doku karışması görüldü)
 const PAD := 2
 const PREMULT_MATERIAL := preload("res://src/core/premult_material.tres")
+
+## Atlas temizlendi: hücre kullanan herkes yeniden istemeli
+signal atlas_reset
 
 var _pages: Array[SubViewport] = []
 var _cursor := Vector2i.ZERO     # sıradaki hücrenin sol üstü (raf paketleme)
@@ -26,8 +29,10 @@ func cell(key: String, half: Vector2, painter: Callable, painter_owner: Node = n
 			painter_owner.free()
 		return _cells[key]
 	var sz := Vector2i(ceili(half.x * 2.0) + PAD * 2, ceili(half.y * 2.0) + PAD * 2)
-	if _pages.is_empty() or not _fits(sz):
+	if _pages.is_empty():
 		_new_page()
+	elif not _fits(sz):
+		_reset()
 	if _cursor.x + sz.x > PAGE_SIZE:
 		_cursor = Vector2i(0, _cursor.y + _shelf_h)
 		_shelf_h = 0
@@ -64,6 +69,17 @@ func _fits(sz: Vector2i) -> bool:
 	if x + sz.x > PAGE_SIZE:
 		y += _shelf_h
 	return y + sz.y <= PAGE_SIZE and sz.x <= PAGE_SIZE
+
+
+## Sayfa doldu: tek sayfayı temizle, görseller hücrelerini yeniden istesin (atlas_reset)
+func _reset() -> void:
+	print("[Vlys] Sprite atlası doldu, yeniden kuruluyor (%d hücre)" % _cells.size())
+	for c in _pages[0].get_children():
+		c.queue_free()
+	_cells.clear()
+	_cursor = Vector2i.ZERO
+	_shelf_h = 0
+	atlas_reset.emit.call_deferred()
 
 
 func _new_page() -> void:
