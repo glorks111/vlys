@@ -98,7 +98,7 @@ func _physics_process(_delta: float) -> void:
 			nearest = e.global_position
 		if l < flee and l > 0.1:
 			push -= d / l * pow((flee - l) / flee, 0.7) * 2.2
-	if push.length() < 0.6:
+	if nearest_d > flee * 0.8:   # tehlike yokken malzeme topla
 		var gem_d := INF
 		var gem := Vector2.ZERO
 		for g in MaterialPickup.all:
@@ -107,8 +107,8 @@ func _physics_process(_delta: float) -> void:
 				if gd < gem_d:
 					gem_d = gd
 					gem = g.global_position
-		if gem_d < 700.0:
-			push += (gem - p).normalized() * 0.9
+		if gem_d < 900.0:
+			push += (gem - p).normalized() * 1.2
 		elif nearest_d > flee + 140.0 and nearest_d < INF:
 			push += (nearest - p).normalized() * 0.7
 	var arena := Game.get_arena()

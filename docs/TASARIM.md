@@ -219,7 +219,7 @@ Tüm sayılar dalga (d) ile tek formülden büyür; Tehlike 1-5 bunların üstü
 - **Zombi gücü:** can ×(1 + 0.22(d-1) + 0.02(d-1)²) (d7 ×3, d14 ×7.2, d20 ×12.4), hasar ×(1 + 0.15(d-1)).
 - **Ekonomi:** sıradan zombinin malzeme düşürme ihtimali `0.7 - 0.03×(d-1)`, en az %30 (d1 %70, d7 %52, d14+ %31).
   XP ihtimalden bağımsız (1 malzeme = 1/ihtimal XP): seviye hızı sabit, para kıt. Mağaza fiyatı ×(1 + 0.12(d-1)).
-  Yerde kalan malzemenin %25'i sonraki dalgaya aktarılır.
+  Yerde kalan malzemenin tamamı bankaya aktarılır (sonraki dalgada toplananı ikiye katlar).
 - **Yenileme:** seviye yenileme (3 + 0.8d) × (n+1)²; mağaza (2 + 0.75d) + (2 + 0.5d)×n. Dalga sonunda sayaç sıfırlanır.
 - **Savunma sınırları:** can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %50; darbe sonrası dokunulmazlık 0.22 sn (mermi/patlama).
 - **Yetenekler:** ulti ~220 öldürme (dalga başına ~1), kaçış 3.2 sn bekleme / 0.2 sn dokunulmazlık.
