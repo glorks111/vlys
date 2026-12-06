@@ -15,6 +15,7 @@ const OUTAGE_TIME := 12.0
 
 static var current: RunEvents
 static var test_all: bool = false
+static var no_offers: bool = false   ## test koşusu: lanetli dalga teklifi gösterme (--events-test hariç)
 
 var arena: Arena
 var lights: StreetLights
@@ -81,6 +82,8 @@ func setup(p_arena: Arena) -> void:
 func wants_curse_offer(wave: int) -> bool:
 	if test_all:
 		return wave == RunState.wave
+	if no_offers:
+		return false
 	var cfg := RunState.get_config()
 	return wave >= 3 and not cfg.is_boss_wave(wave) and RunState.rng.randf() < 0.22
 

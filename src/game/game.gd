@@ -55,6 +55,7 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
 	if not RunState.is_active:
+		RunEvents.no_offers = true   # sahne doğrudan açıldı (test): teklif penceresi akışı bekletmesin
 		RunState.start_new_run(StringName(_test_character()), _test_danger())
 		_apply_test_args()
 	if RunState.weapons.is_empty():
