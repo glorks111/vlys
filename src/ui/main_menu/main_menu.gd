@@ -17,6 +17,9 @@ func _ready() -> void:
 			and int(SaveManager.meta["stats"]["runs"]) == 0 and not SaveManager.has_run_save():
 		Tutorial.start_run.call_deferred()
 		return
+	if GameArgs.has("--play"):   # Web ölçümü: ?play&test-wave=8&perf doğrudan oyuna girer
+		get_tree().change_scene_to_file.call_deferred(GameConst.SCENE_GAME)
+		return
 	Sfx.music(&"menu")
 	add_child(MenuBackground.new())
 
