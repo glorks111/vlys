@@ -41,6 +41,10 @@ extends Resource
 @export var max_speed_multiplier: float = 1.4
 ## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
 @export var endless_growth: float = 1.10
+## Boss can çarpanı = 1 + boss_hp_growth*(d-1)
+@export var boss_hp_growth: float = 0.12
+## Boss dalgasında boss yaşarken normal doğma hızı bu oranla çarpılır
+@export var boss_wave_spawn_multiplier: float = 0.55
 
 @export_group("Tehlike kademeleri (0-5)")
 @export var danger_levels: Array[DangerLevelData] = []
@@ -58,7 +62,17 @@ func wave_duration(wave: int) -> float:
 
 
 func is_boss_wave(wave: int) -> bool:
-	return wave in mini_boss_waves or wave == final_boss_wave   # sonsuz modda (21+) boss dalgası yok (Aşama: boss)
+	return wave in mini_boss_waves or wave == final_boss_wave or (wave > total_waves and wave % 10 == 0)
+
+
+## Final boss mu (20. dalga; sonsuz modda her 10 dalgada bir)? Değilse ara boss.
+func is_final_boss_wave(wave: int) -> bool:
+	return wave == final_boss_wave or (wave > total_waves and wave % 10 == 0)
+
+
+## Boss canı dalga ile doğrusal artar (normal düşmanların karesel eğrisi boss'u aşırı şişirirdi)
+func boss_hp_multiplier(wave: int, danger: int) -> float:
+	return (1.0 + boss_hp_growth * float(wave - 1)) * get_danger(danger).enemy_hp_multiplier * _endless_factor(wave)
 
 
 func group_size(base: int, wave: int) -> int:

@@ -6,6 +6,9 @@ extends Resource
 
 @export var enemies: Array[EnemyData] = []
 @export var elite: EnemyData
+## Boss'lar: ara boss (mini_boss_waves) ve final boss (final_boss_wave, sonsuz modda her 10 dalgada)
+@export var mini_boss: EnemyData
+@export var final_boss: EnemyData
 ## Elit kesin çıkan dalgalar
 @export var elite_waves: PackedInt32Array = PackedInt32Array([7, 14, 18])
 ## Bu dalgadan itibaren zorluğa bağlı ek elit ihtimali (DangerLevelData.elite_wave_chance)

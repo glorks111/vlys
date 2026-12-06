@@ -6,7 +6,7 @@ extends EntityVisual
 ## Performans: animasyon 2 kare; yalnızca kare değişince yeniden çizilir, salınım düğüm konumuyla yapılır.
 ## (Görsel kendi position.y'sini kullandığı için bir taşıyıcı düğümün çocuğu olmalıdır.)
 
-enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE }
+enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE, CRUSHER, PATIENT_ZERO }
 
 const SKIN := Color("9db38a")
 const SKIN_DARK := Color("7d9470")
@@ -23,6 +23,7 @@ const MOUTH := Color("3a1418")
 @export var outline_width: float = 3.0:
 	set(v): outline_width = v; queue_redraw()
 
+var lift: float = 0.0   ## boss sıçraması: görseli yukarı kaldırır
 var _frame: int = 0
 var _anim_t: float = 0.0
 var _bob_t: float = 0.0
@@ -50,6 +51,7 @@ func _process(delta: float) -> void:
 			position.y = sin(_bob_t * 0.6) * 1.2
 		_:
 			position.y = -absf(sin(_bob_t)) * 1.6
+	position.y -= lift
 
 
 func _draw() -> void:
@@ -66,6 +68,8 @@ func _draw() -> void:
 		Species.ARMORED: _draw_armored()
 		Species.FATTY: _draw_fatty()
 		Species.BRUTE: _draw_brute()
+		Species.CRUSHER: _draw_crusher()
+		Species.PATIENT_ZERO: _draw_patient_zero()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -174,6 +178,68 @@ func _draw_brute() -> void:
 	# dev kol + yumruk
 	_arm(Vector2(4, -7), Vector2(22, 2 - f * 2.0), 10.0)
 	_circ(Vector2(23, 3 - f * 2.0), 7.0, SKIN_DARK)
+
+
+## Boss: Ezici — beton bloklu yumruklar, zincirler, inşaat bareti parçası, sırtında demir çubuklar
+func _draw_crusher() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	# sırttan çıkan inşaat demirleri
+	for rb in [[Vector2(-10, -10), Vector2(-17, -27)], [Vector2(-5, -12), Vector2(-8, -31)], [Vector2(-13, -4), Vector2(-24, -16)]]:
+		draw_line(rb[0], rb[1], _ol, 3.6 + _w, true)
+		draw_line(rb[0], rb[1], _c(Color("8a5a3a")), 2.6, true)
+	_legs(f * 0.6, main_color.darkened(0.35), 1.4)
+	# arka kol + beton yumruk
+	_arm(Vector2(-9, -8), Vector2(-17, 6 + f * 2.0), 10.0)
+	_shape(PackedVector2Array([Vector2(-24, 2 + f * 2.0), Vector2(-11, 1 + f * 2.0), Vector2(-10, 13 + f * 2.0), Vector2(-25, 14 + f * 2.0)]), Color("8d8f92"))
+	# kambur dev gövde
+	_shape(PackedVector2Array([Vector2(-15, -14), Vector2(8, -17), Vector2(16, -8), Vector2(15, 10), Vector2(-14, 12), Vector2(-18, -2)]), SKIN_DARK)
+	_shape(PackedVector2Array([Vector2(-14, 4), Vector2(15, 3), Vector2(15, 12), Vector2(-14, 12)]), main_color)   # parçalanmış tulum
+	# göğüste zincir
+	for i in 6:
+		var p := Vector2(-12, -12).lerp(Vector2(14, 4), float(i) / 5.0)
+		draw_arc(p, 2.4, 0.0, TAU, 8, _c(Color("b9bcc0")), 1.6, true)
+	draw_line(Vector2(-4, -4), Vector2(6, -10), _c(MOUTH), 1.6)   # dikiş
+	_blood_spots([Vector2(9, -2), Vector2(-7, 6), Vector2(2, 9)])
+	# küçük kafa (gövdeye gömülü) + baret parçası
+	_head(Vector2(6, -18), 7.5, 0.0, true, Color("ff4040"))
+	_shape(PackedVector2Array([Vector2(-1, -23), Vector2(11, -26), Vector2(14, -21), Vector2(0, -20)]), Color("e0b02e"))
+	# ön kol: kocaman beton blok yumruk
+	_arm(Vector2(8, -8), Vector2(20, 2 - f * 2.0), 11.0)
+	_shape(PackedVector2Array([Vector2(15, -5 - f * 2.0), Vector2(31, -6 - f * 2.0), Vector2(32, 10 - f * 2.0), Vector2(14, 11 - f * 2.0)]), Color("9a9c9f"))
+	draw_line(Vector2(18, 2 - f * 2.0), Vector2(29, 0 - f * 2.0), _c(Color("6e7073")), 1.4)
+	draw_line(Vector2(22, -5 - f * 2.0), Vector2(20, 10 - f * 2.0), _c(Color("8a5a3a")), 1.6)   # demir
+
+
+## Final boss: Sıfır Hasta — hastane önlüğü, serum hortumları, yeşil parlayan irinli kabarcıklar, açık beyin
+func _draw_patient_zero() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var toxic := Color("8fe03a")
+	# arkada sürüklenen serum askısı
+	draw_line(Vector2(-16, 18), Vector2(-16, -30), _ol, 3.0 + _w, true)
+	draw_line(Vector2(-16, 18), Vector2(-16, -30), _c(Color("b9bcc0")), 2.0, true)
+	_shape(PackedVector2Array([Vector2(-21, -30), Vector2(-11, -30), Vector2(-12, -21), Vector2(-20, -21)]), Color(0.55, 0.95, 0.35, 0.9))
+	_legs(f * 0.5, Color("6d7a63"), 1.1)
+	_arm(Vector2(-8, -8), Vector2(-14, 6 + f * 1.5), 6.5)
+	# hastane önlüğü (açık mavi, lekeli, yırtık)
+	_torso(Rect2(-12, -13, 24, 27), Color("8fb0bf"), true)
+	for sp in [Vector2(-5, -4), Vector2(5, 6), Vector2(-2, 9)]:
+		draw_circle(sp, 3.2, _c(Color(0.45, 0.6, 0.2)))
+	# irinli kabarcıklar
+	for b in [Vector2(7, -8), Vector2(-8, 2), Vector2(9, 3), Vector2(-3, -10)]:
+		_circ(b, 3.0, toxic)
+		draw_circle(b + Vector2(-0.8, -0.8), 1.0, Color(1, 1, 1, 0.7))
+	# serum hortumu koldan askıya
+	draw_polyline(PackedVector2Array([Vector2(10, -4), Vector2(2, -24), Vector2(-8, -28), Vector2(-15, -24)]), _c(Color(0.75, 0.9, 0.6, 0.8)), 1.6, true)
+	# kafa: açık kafatası, yeşil parlayan beyin
+	_head(Vector2(2, -21), 8.5, 0.15, true, toxic)
+	_ell(Vector2(0, -28), 6.5, 3.6, Color("d98aa0"))
+	draw_line(Vector2(-3, -29), Vector2(1, -27), _c(Color("a85a70")), 1.2)
+	draw_line(Vector2(2, -30), Vector2(4, -27), _c(Color("a85a70")), 1.2)
+	_arm(Vector2(8, -7), Vector2(18, -1 - f * 1.5), 6.5)
+	# uzun parmaklı pençe
+	for k in 3:
+		draw_line(Vector2(18, -1 - f * 1.5), Vector2(24, -4 + k * 3.0 - f * 1.5), _ol, 2.2 + _w, true)
+		draw_line(Vector2(18, -1 - f * 1.5), Vector2(24, -4 + k * 3.0 - f * 1.5), _c(SKIN), 2.0, true)
 
 
 # ---------------- Parçalar ----------------

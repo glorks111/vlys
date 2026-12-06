@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"crusher"
+name_key = "ENEMY_CRUSHER"
+behavior = 6
+scene = ExtResource("2_scene")
+max_hp = 1800.0
+speed = 105.0
+contact_damage = 4.0
+knockback_resistance = 1.0
+first_wave = 99
+spawn_weight = 0.0
+group_size = 1
+material_drop = 80
+species = 7
+color = Color(0.33, 0.38, 0.48, 1)
+radius = 64.0
+outline_width = 4.0
+projectile_damage = 3
+projectile_speed = 330.0
+attack_cooldown = 2.5
+boss_kind = &"crusher"

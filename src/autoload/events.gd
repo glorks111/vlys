@@ -26,6 +26,7 @@ signal bank_changed(amount: int)
 
 # --- Savaş ---
 signal enemy_killed(enemy: Node2D, at_position: Vector2)
+signal boss_spawned(enemy: Node2D)
 signal damage_dealt(at_position: Vector2, amount: int, is_crit: bool)
 
 # --- Hissiyat (juice) ---

@@ -5,6 +5,8 @@ extends Node
 ## - Düşman doğurma: SpawnTable'dan ağırlıklı tür seçimi, gruplar, kenarlardan
 ## - Doğmadan önce spawn_telegraph_time (1 sn) boyunca kırmızı X uyarısı
 ## - Elit dalgaları (SpawnTable.elite_waves + tehlike kademesine bağlı ihtimal / ek elit dalgaları)
+## - Boss dalgaları (10: Ezici, 20: Sıfır Hasta, Tehlike 5: ikisi birden): süre bitse de boss ölene kadar sürer,
+##   boss ölünce dalga hemen biter
 ## - Tehlike kademesi mekanikleri (DangerModifier): sürüler, çift boss, doğan düşmana etki
 ## - Düşman ayrışması (üst üste binmesin): ızgara tabanlı, her fizik karesinde
 ## Can/hasar/yoğunluk artış formülleri: data/difficulty/wave_config.tres
@@ -37,11 +39,18 @@ var _pending_count: int = 0
 var _elite_wave: bool = false
 var _elite_queued: bool = false
 var _surge_timer: float = 0.0
+var _boss_wave: bool = false
+var _boss_pending: int = 0           ## planlanmış/uyarısı süren ama henüz doğmamış boss
+var bosses: Array[Enemy] = []        ## canlı boss'lar (HUD can barları buradan)
+
+## Test: --weak-bosses (CI'da boss canını düşürür)
+static var test_boss_hp_scale: float = 1.0
 
 
 func _ready() -> void:
 	# preload yerine load: düşman sahneleri <-> bu script arasındaki döngüsel bağımlılığı önler
 	spawn_table = load(SPAWN_TABLE_PATH) as SpawnTable
+	Events.enemy_killed.connect(_on_enemy_killed)
 
 
 func start_wave(p_wave: int) -> void:
@@ -63,6 +72,48 @@ func start_wave(p_wave: int) -> void:
 	running = true
 	for m in _danger.modifiers:
 		m.wave_start(self, wave)
+	bosses.clear()
+	_boss_pending = 0
+	_boss_wave = config.is_boss_wave(wave)
+	if _boss_wave:
+		_schedule_bosses()
+
+
+## Boss dalgası: dalga başlar başlamaz boss gelir (Tehlike 5 final dalgasında iki farklı boss)
+func _schedule_bosses() -> void:
+	var final := config.is_final_boss_wave(wave)
+	var main_boss := spawn_table.final_boss if final else spawn_table.mini_boss
+	var hp_ratio := 1.0
+	var double := final and _rules.has("double_boss")
+	if double:
+		hp_ratio = float(_rules["double_boss"])
+	schedule_group(main_boss, 1, 0.97, "", hp_ratio)
+	_boss_pending += 1
+	if double:
+		schedule_group(spawn_table.mini_boss, 1, 0.95, "", hp_ratio)
+		_boss_pending += 1
+
+
+func is_boss_wave() -> bool:
+	return _boss_wave
+
+
+func _alive_bosses() -> int:
+	for i in range(bosses.size() - 1, -1, -1):
+		if not is_instance_valid(bosses[i]) or not bosses[i].is_alive or not bosses[i].is_boss():
+			bosses.remove_at(i)
+	return bosses.size()
+
+
+func _on_enemy_killed(enemy: Node2D, pos: Vector2) -> void:
+	var e := enemy as Enemy
+	if e == null or not e.is_boss():
+		return
+	print("[Vlys] Boss yenildi: %s | dalga: %d" % [e.data.id, wave])
+	Fx.explosion(pos, e.radius * 3.0)
+	Fx.text(pos + Vector2(0, -e.radius * 2.0), tr("BOSS_DEFEATED"), Color("ffd84a"), true)
+	Events.screen_shake_requested.emit(0.7, 0.5)
+	bosses.erase(e)
 	Events.wave_started.emit(wave, time_left)
 
 
@@ -102,17 +153,17 @@ func _process(delta: float) -> void:
 	if whole != _last_whole_second:   # HUD'u her karede değil, saniyede bir güncelle
 		_last_whole_second = whole
 		Events.wave_timer_changed.emit(time_left)
-	if time_left <= 0.0:
-		running = false
-		clear_pending()
-		Events.wave_finished.emit(wave)
-		wave_finished.emit(wave)
+	var boss_alive := _boss_wave and (_boss_pending > 0 or _alive_bosses() > 0)
+	if _boss_wave and not boss_alive:
+		_finish()   # boss(lar) yenildi: dalga hemen biter
+		return
+	if time_left <= 0.0 and not boss_alive:
+		_finish()
 		return
 	if time_left > 1.0:   # son saniyede yeni düşman doğmasın
 		_spawn_tick(delta)
 		_surge_tick(delta)
 	_tick_pending(delta)
-	# TODO Aşama 7: boss dalgalarında (10 ve 20) boss doğur
 	if _elite_wave and not _elite_queued and time_left <= _duration * 0.6:
 		_elite_queued = true
 		_queue_group(spawn_table.elite, 1)
@@ -127,13 +178,24 @@ func _process(delta: float) -> void:
 
 # ---------------- Doğurma ----------------
 
+func _finish() -> void:
+	running = false
+	clear_pending()
+	bosses.clear()
+	Events.wave_finished.emit(wave)
+	wave_finished.emit(wave)
+
+
 func _spawn_tick(delta: float) -> void:
 	if enemies_root == null or spawn_table == null:
 		return
 	var alive := Enemy.active.size() + _pending_count
 	if alive >= config.max_alive_enemies:
 		return
-	_spawn_budget += delta * config.spawn_rate(wave, RunState.danger)
+	var rate := config.spawn_rate(wave, RunState.danger)
+	if _boss_wave and not bosses.is_empty():
+		rate *= config.boss_wave_spawn_multiplier
+	_spawn_budget += delta * rate
 	if _next_pick == null:
 		_next_pick = spawn_table.pick(wave, RunState.rng, _rules)
 	if _next_pick == null:
@@ -195,6 +257,11 @@ func _tick_pending(delta: float) -> void:
 				e.hp = e.max_hp
 			if e and data.behavior == EnemyData.Behavior.ELITE:
 				print("[Vlys] Elit doğdu | dalga: %d" % wave)
+			if e and e.is_boss():
+				_boss_pending = maxi(_boss_pending - 1, 0)
+				bosses.append(e)
+				print("[Vlys] Boss doğdu: %s | dalga: %d | can: %d" % [data.id, wave, e.max_hp])
+				Events.boss_spawned.emit(e)
 		Pools.despawn(marker)
 		_pending_count -= count
 		_pending.remove_at(i)
@@ -210,8 +277,10 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 	if enemies_root == null or data == null or data.scene == null:
 		return null
 	var e := Pools.spawn(data.scene, enemies_root) as Enemy
-	e.setup(data, config.hp_multiplier(wave, RunState.danger), config.damage_multiplier(wave, RunState.danger),
-			config.speed_multiplier(wave))
+	var hp_mult := config.hp_multiplier(wave, RunState.danger)
+	if data.behavior == EnemyData.Behavior.BOSS:
+		hp_mult = config.boss_hp_multiplier(wave, RunState.danger) * test_boss_hp_scale
+	e.setup(data, hp_mult, config.damage_multiplier(wave, RunState.danger), config.speed_multiplier(wave))
 	if _danger:
 		for m in _danger.modifiers:
 			m.enemy_spawned(e)

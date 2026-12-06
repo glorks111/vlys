@@ -2,7 +2,7 @@ extends Node2D
 ## Görsel kontrol sahnesi: 5 hayatta kalan + tüm zombi türleri, adlarıyla.
 ## CI ekran görüntüsü için kullanılır; editörde F6 ile de açılabilir.
 
-const ENEMIES := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute"]
+const ENEMIES := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute", "crusher", "patient_zero"]
 
 
 func _ready() -> void:
@@ -20,7 +20,7 @@ func _ready() -> void:
 		_label(tr(c.name_key), Vector2(x, 225))
 		x += 250.0
 
-	x = 100.0
+	x = 75.0
 	for id in ENEMIES:
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var holder := Node2D.new()   # görsel kendi y konumunu salınım için kullanır
@@ -29,11 +29,11 @@ func _ready() -> void:
 		var v := ZombieVisual.new()
 		v.species = data.species
 		v.main_color = data.color
-		v.radius = clampf(data.radius * 2.0, 36.0, 62.0)
+		v.radius = clampf(data.radius * 2.0, 34.0, 56.0) * (1.25 if data.behavior == EnemyData.Behavior.BOSS else 1.0)
 		v.outline_width = 4.0
 		holder.add_child(v)
-		_label(tr(data.name_key), Vector2(x, 600))
-		x += 180.0
+		_label(tr(data.name_key), Vector2(x, 610))
+		x += 141.0
 
 
 func _label(text: String, pos: Vector2) -> void:

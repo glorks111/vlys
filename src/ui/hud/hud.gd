@@ -18,6 +18,9 @@ signal pause_pressed
 var _wave: int = 1
 var _danger_label: Label   ## "Tehlike 3" rozeti (+ gece dalgasında ay simgesi)
 var _night: bool = false
+var _boss_box: VBoxContainer   ## alt ortada boss can barları
+var _boss_bars: Array = []     ## [{enemy, bar, label}]
+var _banner: Label             ## "EZİCİ GELİYOR!" duyurusu
 
 
 func _ready() -> void:
@@ -38,6 +41,85 @@ func _ready() -> void:
 	_danger_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	timer_label.add_sibling(_danger_label)
 	_refresh_danger()
+	_build_boss_ui()
+	Events.boss_spawned.connect(_on_boss_spawned)
+
+
+# ---------------- Boss ----------------
+
+func _build_boss_ui() -> void:
+	_boss_box = VBoxContainer.new()
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boss_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_boss_box.offset_bottom = -18
+	_boss_box.custom_minimum_size = Vector2(620, 0)
+	_boss_box.offset_left = -310
+	_boss_box.offset_right = 310
+	_boss_box.add_theme_constant_override("separation", 4)
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_boss_box)
+	_banner = UiKit.label("", 54, Color("ff4f5e"))
+	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_banner.offset_top = -140
+	_banner.offset_bottom = -60
+	_banner.offset_left = -500
+	_banner.offset_right = 500
+	_banner.add_theme_constant_override("outline_size", 12)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.visible = false
+	add_child(_banner)
+
+
+func _on_boss_spawned(enemy: Node2D) -> void:
+	var e := enemy as Enemy
+	if e == null:
+		return
+	var name_text := tr(e.data.name_key)
+	var label := UiKit.label(name_text.to_upper(), 22, Color("ffd84a"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(620, 22)
+	bar.max_value = e.max_hp
+	bar.value = e.hp
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("2b1d2e")
+	bg.set_corner_radius_all(6)
+	bg.set_border_width_all(3)
+	bg.border_color = Color("1a1418")
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("c8323c")
+	fill.set_corner_radius_all(5)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.add_child(label)
+	_boss_box.add_child(bar)
+	_boss_bars.append({"enemy": e, "bar": bar, "label": label, "id": e.get_instance_id()})
+	_banner.text = tr("BOSS_INCOMING").format({"name": name_text.to_upper()})
+	_banner.visible = true
+	_banner.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(1.8)
+	tw.tween_property(_banner, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(_banner.hide)
+
+
+func _process(_delta: float) -> void:
+	for i in range(_boss_bars.size() - 1, -1, -1):
+		var b: Dictionary = _boss_bars[i]
+		var e: Enemy = b["enemy"]
+		if not is_instance_valid(e) or not e.is_alive or not e.is_boss():
+			(b["bar"] as Node).queue_free()
+			(b["label"] as Node).queue_free()
+			_boss_bars.remove_at(i)
+			continue
+		var bar: ProgressBar = b["bar"]
+		bar.max_value = e.max_hp
+		bar.value = e.hp
 
 
 func set_night(on: bool) -> void:
@@ -88,6 +170,8 @@ func _on_wave_started(wave: int, duration: float) -> void:
 func _on_timer_changed(time_left: float) -> void:
 	var secs := ceili(time_left)
 	timer_label.text = str(secs)
+	if secs <= 0 and not _boss_bars.is_empty():
+		timer_label.text = tr("HUD_BOSS")
 	timer_label.modulate = Color("ff4f5e") if secs <= 5 else Color.WHITE
 
 

@@ -197,7 +197,7 @@ ACH_MIRACLE_DESC,Finish a wave with 3 HP or less.,Canın 3 veya altındayken bir
 ACH_ARCHITECT,Architect,Mimar
 ACH_ARCHITECT_DESC,Kill 300 zombies with turrets as the Engineer in a single run.,Mühendis ile tek run'da taretlerle 300 zombi öldür.
 ACH_BOSS_HUNTER,Boss Hunter,Boss Avcısı
-ACH_BOSS_HUNTER_DESC,Win wave 20 on any danger level.,Herhangi bir tehlike kademesinde 20. dalgayı kazan.
+ACH_BOSS_HUNTER_DESC,Defeat the wave 20 final boss (Patient Zero).,20. dalganın final boss'u Sıfır Hasta'yı yen.
 ACH_APOCALYPSE_NIGHT,Apocalypse Night,Kıyamet Gecesi
 ACH_APOCALYPSE_NIGHT_DESC,Win on Danger 5.,Tehlike 5'te kazan.
 ITEM_RABBIT_FOOT,Rabbit's Foot,Tavşan Ayağı
@@ -205,3 +205,10 @@ ITEM_WEAPON_BELT,Weapon Belt,Silah Kemeri
 ITEM_TOOL_KIT,Tool Kit,Takım Çantası
 ITEM_TOOL_KIT_DESC,Turret damage +25%,Taret hasarı +%25
 ITEM_APOCALYPSE_CROWN,Apocalypse Crown,Kıyamet Tacı
+ENEMY_CRUSHER,The Crusher,Ezici
+ENEMY_PATIENT_ZERO,Patient Zero,Sıfır Hasta
+BOSS_INCOMING,{name} IS COMING!,{name} GELİYOR!
+BOSS_DEFEATED,BOSS DEFEATED!,BOSS YENİLDİ!
+BOSS_ENRAGED,ENRAGED!,ÖFKELENDİ!
+BOSS_PHASE,PHASE {n}!,FAZ {n}!
+HUD_BOSS,BOSS,BOSS

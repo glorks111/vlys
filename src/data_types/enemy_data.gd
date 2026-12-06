@@ -38,6 +38,7 @@ enum Behavior { CHASER, TANK, SHOOTER, SPLITTER, KAMIKAZE, ELITE, BOSS }
 @export var explode_damage: float = 0.0
 @export var burst_count: int = 10              ## ELITE: halka saldırısındaki mermi sayısı
 @export var charge_speed_multiplier: float = 4.5  ## ELITE: hücum hızı çarpanı
+@export var boss_kind: StringName = &""        ## BOSS: hangi BossBrain (crusher, patient_zero)
 
 @export_group("Görsel")
 @export var species: ZombieVisual.Species = ZombieVisual.Species.RUNNER

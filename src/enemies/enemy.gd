@@ -7,6 +7,7 @@ extends Area2D
 ##   SPLITTER Kokuşmuş Zombi        : ölünce sürünen zombilere ayrılır (CHASER hareketi)
 ##   KAMIKAZE Patlayan Şişko        : yaklaşır, şişip yanıp söner ve patlar
 ##   ELITE    Dev Zombi (elit)      : halka asit saldırısı + uyarılı hücum, can barı
+##   BOSS     Ezici / Sıfır Hasta   : saldırı kalıpları BossBrain alt sınıflarında (src/enemies/bosses)
 ## Durum etkileri: kanama, yanma (0,5 sn'de bir hasar), yavaşlatma.
 ##
 ## Performans: CharacterBody2D yerine Area2D + elle hareket; duvar yerine arenaya sıkıştırma.
@@ -30,6 +31,7 @@ var mass: float = 1.0
 var is_alive: bool = false
 var separation: Vector2 = Vector2.ZERO   ## WaveManager her fizik karesinde yazar
 var revived: bool = false   ## Tehlike 5: bir kez yeniden kalktı
+var brain: BossBrain   ## yalnızca boss'larda
 var last_hit_source: StringName = &""   ## son vuran kaynak (öldürme sayaçları: yakın/ateşli/taret)
 
 var _damage_mult: float = 1.0
@@ -56,6 +58,7 @@ var _dot_timer: float = 0.0
 func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, speed_multiplier: float = 1.0) -> void:
 	data = p_data
 	revived = false
+	visual.lift = 0.0
 	last_hit_source = &""
 	max_hp = maxf(1.0, data.max_hp * hp_multiplier)
 	hp = max_hp
@@ -75,6 +78,7 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	visual.scale = Vector2.ONE
 	visual.flash = 0.0
 	(shape.shape as CircleShape2D).radius = radius
+	brain = BossBrain.create(data.boss_kind, self) if data.behavior == EnemyData.Behavior.BOSS else null
 	queue_redraw()
 
 
@@ -100,8 +104,17 @@ func _exit_tree() -> void:
 	active.erase(self)
 
 
+## Elit ya da boss (ölüm patlaması, yeniden kalkmama vb. için)
 func is_elite() -> bool:
-	return data != null and data.behavior == EnemyData.Behavior.ELITE
+	return data != null and (data.behavior == EnemyData.Behavior.ELITE or data.behavior == EnemyData.Behavior.BOSS)
+
+
+func is_boss() -> bool:
+	return data != null and data.behavior == EnemyData.Behavior.BOSS
+
+
+func damage_multiplier() -> float:
+	return _damage_mult
 
 
 # ---------------- Hareket / yapay zekâ ----------------
@@ -130,6 +143,8 @@ func _physics_process(delta: float) -> void:
 			move = _ai_kamikaze(delta, dir, dist, player)
 		EnemyData.Behavior.ELITE:
 			move = _ai_elite(delta, dir, dist)
+		EnemyData.Behavior.BOSS:
+			move = brain.tick(delta, dir, dist, player)
 		_:
 			move = dir * speed
 
@@ -144,7 +159,7 @@ func _physics_process(delta: float) -> void:
 	if absf(move.x) > 1.0:
 		visual.set_facing(move.x)
 
-	if contact_damage > 0.0 and dist < radius + player.hit_radius:
+	if contact_damage > 0.0 and dist < radius + player.hit_radius and not (brain and brain.is_airborne()):
 		player.take_damage(contact_damage)
 
 
@@ -294,6 +309,14 @@ func _burst() -> void:
 		_spawn_bullet(Vector2.from_angle(offset + TAU * float(i) / float(n)))
 
 
+## Boss saldırıları için: yön + hız çarpanı
+func fire_bullet(dir: Vector2, speed_mult: float = 1.0) -> void:
+	if Game.current == null:
+		return
+	var b := Pools.spawn(BULLET_SCENE, Game.current.projectiles_root) as EnemyBullet
+	b.fire(global_position + dir * (radius * 0.8), dir, data.projectile_speed * speed_mult, data.projectile_damage * _damage_mult)
+
+
 func _spawn_bullet(dir: Vector2) -> void:
 	if Game.current == null:
 		return
@@ -374,6 +397,9 @@ func remove_silently() -> void:
 # ---------------- Çizim (elit can barı, hücum uyarısı) ----------------
 
 func _draw() -> void:
+	if brain:
+		brain.draw(self)   # boss uyarıları (can barı HUD'da)
+		return
 	if not is_elite():
 		return
 	if _state == AiState.WINDUP:

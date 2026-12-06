@@ -102,7 +102,7 @@ jobs:
 
       - name: Duman testi 3 (Tehlike 5, 20. dalga çift dev -> zafer -> Sonsuz Mod, Kasap)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 4100 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --character=butcher 2>&1 | tee smoke3.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5200 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --character=butcher 2>&1 | tee smoke3.log || true
           grep "\[Vlys\]" smoke3.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke3.log; then
             echo "::error::Sonsuz mod testinde hata oluştu (yukarıya bakın)"
@@ -110,7 +110,9 @@ jobs:
           fi
           grep -q "\[Vlys\] Dalga 20 bitti" smoke3.log || { echo "::error::20. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sonsuz mod başladı" smoke3.log || { echo "::error::Sonsuz mod başlamadı"; exit 1; }
-          grep -q "\[Vlys\] Çift boss geldi" smoke3.log || { echo "::error::Tehlike 5 çift dev gelmedi"; exit 1; }
+          grep -q "\[Vlys\] Boss doğdu: patient_zero" smoke3.log || { echo "::error::Final boss doğmadı"; exit 1; }
+          grep -q "\[Vlys\] Boss doğdu: crusher" smoke3.log || { echo "::error::Tehlike 5 ikinci boss doğmadı"; exit 1; }
+          grep -q "\[Vlys\] Boss yenildi: patient_zero" smoke3.log || { echo "::error::Final boss yenilmedi"; exit 1; }
           grep -q "\[Vlys\] Başarım açıldı: survivor" smoke3.log || { echo "::error::Hayatta Kalan başarımı açılmadı"; exit 1; }
           grep -q "\[Vlys\] Başarım açıldı: apocalypse_night" smoke3.log || { echo "::error::Kıyamet Gecesi başarımı açılmadı"; exit 1; }
 
@@ -129,6 +131,18 @@ jobs:
           grep -q "\[Vlys\] Zombi yeniden kalktı" smoke4.log || { echo "::error::Zombi yeniden kalkmadı"; exit 1; }
           grep -q "\[Vlys\] Dalga 11 bitti" smoke4.log || { echo "::error::11. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sürü geldi" smoke4.log || { echo "::error::Koşucu sürüsü gelmedi"; exit 1; }
+
+      - name: Duman testi 5 (10. dalga ara boss Ezici, Eski Asker)
+        run: |
+          timeout 400 ~/godot/godot --headless --fixed-fps 60 --quit-after 4600 res://src/game/game.tscn -- --test-wave=10 --auto --god --weak-bosses 2>&1 | tee smoke5.log || true
+          grep "\[Vlys\]" smoke5.log | grep -v "Test: level-up" || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke5.log; then
+            echo "::error::Boss testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          grep -q "\[Vlys\] Boss doğdu: crusher" smoke5.log || { echo "::error::Ara boss doğmadı"; exit 1; }
+          grep -q "\[Vlys\] Boss yenildi: crusher" smoke5.log || { echo "::error::Ara boss yenilmedi"; exit 1; }
+          grep -q "\[Vlys\] Dalga 10 bitti" smoke5.log || { echo "::error::10. dalga tamamlanamadı"; exit 1; }
 
       - name: Ekran görüntüleri (gerçek render, sanal ekran)
         # Görselleri kontrol etmek için: build/web/screens/*.png olarak yayınlanır
@@ -152,6 +166,10 @@ jobs:
             --fixed-fps 60 --quit-after 1000 res://src/game/game.tscn -- --test-wave=11 --danger=4 --god --shot=$S/night.png@900 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --shot=$S/achievements.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=10 --god --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
           # Telefon dik tutulmuş gibi (portre): uyarı görünmeli, karakter devleşmemeli
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/portrait.png@300 2>&1 | grep "\[Vlys\]" || true
