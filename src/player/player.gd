@@ -116,6 +116,14 @@ func _physics_process(delta: float) -> void:
 func get_input_direction() -> Vector2:
 	if auto_move:
 		_auto_t += get_physics_process_delta_time()
+		# boss varken ona 200 px mesafede yörüngeye gir (menzilli silahlar erişsin)
+		if Game.current and not Game.current.wave_manager.bosses.is_empty():
+			var b: Enemy = Game.current.wave_manager.bosses[0]
+			if is_instance_valid(b) and b.is_alive:
+				var to_b := b.global_position - global_position
+				var d := to_b.length()
+				var orbit := to_b.orthogonal().normalized()
+				return (to_b.normalized() * clampf((d - 220.0) / 120.0, -1.0, 1.0) + orbit * 0.6).limit_length(1.0)
 		return Vector2.from_angle(_auto_t * 0.7)
 	var dir := Vector2.ZERO
 	if joystick != null:
