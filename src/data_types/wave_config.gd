@@ -87,7 +87,7 @@ extends Resource
 @export var director_max_boost: float = 0.8      ## oyuncu ezerken baskı en fazla +%80
 @export var director_max_relief: float = 0.3     ## oyuncu zorlanırken en fazla -%30
 @export var director_full_wave: int = 8          ## yukarı ayar bu dalgaya kadar kademeli açılır
-@export var director_rise_per_sec: float = 0.02
+@export var director_rise_per_sec: float = 0.03
 @export var director_fall_per_sec: float = 0.08
 @export var director_wave_reset: float = 0.4     ## dalga başında 1'e doğru toparlanma oranı
 @export var director_hp_smoothing: float = 6.0   ## can oranı yumuşatma (sn)

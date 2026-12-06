@@ -213,13 +213,24 @@ enum Type { CHARACTER, WEAPON, ITEM, DANGER }
 Değerler `data/difficulty/wave_config.tres` içinde (bracket_* alanları).
 
 ## Zorluk eğrisi (denge kuralları — data/difficulty/wave_config.tres)
-Tüm sayılar dalga (d) ile tek formülden büyür; Tehlike 1-5 bunların üstüne çarpan ekler.
-- **Kalabalık sınırı:** her zombi kendi 1 sn aralığıyla vurur, ama oyuncu saniyede en fazla `2 + 0.25×(d-1)` temas vuruşu alır
-  (d1: 2, d8: 3.75, d14: 5.25, d20: 6.75). Erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
-- **Zombi gücü:** can ×(1 + 0.22(d-1) + 0.02(d-1)²) (d7 ×3, d14 ×7.2, d20 ×12.4), hasar ×(1 + 0.15(d-1)).
-- **Ekonomi:** sıradan zombinin malzeme düşürme ihtimali `0.7 - 0.03×(d-1)`, en az %30 (d1 %70, d7 %52, d14+ %31).
-  XP ihtimalden bağımsız (1 malzeme = 1/ihtimal XP): seviye hızı sabit, para kıt. Mağaza fiyatı ×(1 + 0.12(d-1)).
-  Yerde kalan malzemenin tamamı bankaya aktarılır (sonraki dalgada toplananı ikiye katlar).
-- **Yenileme:** seviye yenileme (3 + 0.8d) × (n+1)²; mağaza (2 + 0.75d) + (2 + 0.5d)×n. Dalga sonunda sayaç sıfırlanır.
-- **Savunma sınırları:** can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %50; darbe sonrası dokunulmazlık 0.22 sn (mermi/patlama).
-- **Yetenekler:** ulti ~220 öldürme (dalga başına ~1), kaçış 3.2 sn bekleme / 0.2 sn dokunulmazlık.
+İki katman: **sabit eğri** (dalga d ile büyüyen taban) + **Yönetmen** (oyuncunun o anki performansına göre ayar).
+Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyun tarzı × 3 karakter, ölümsüzlük yok).
+
+**Sabit eğri**
+- Zombi canı ×(1 + 0.22(d-1) + 0.07(d-1)²) (d7 ×3.8, d10 ×8.6, d20 ×30); hasar ×(1 + 0.1(d-1)); hız +%2/dalga (en çok ×1.5).
+- Doğma hızı 1.2 + 0.7(d-1) zombi/sn; bir kısmı oyuncunun çevresinde (420-650 px, X uyarılı) doğar: %10 + %2.5/dalga, en çok %55.
+- Kalabalık sınırı: her zombi ~1 sn'de bir vurur, oyuncu saniyede en fazla `0.5 + 0.32(d-1)` temas vuruşu alır
+  (d1 0.5, d10 3.4, d20 6.6): erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
+- Ekonomi: sıradan zombinin malzeme düşürme ihtimali %100 − %6/dalga, en az %12. XP bundan bağımsız (seviye hızı sabit),
+  para geç dalgada kıt: her şeyi alıp yenilemek mümkün değil. Mağaza fiyatı ×(1 + 0.1(d-1)); yerde kalan malzeme bankaya.
+- Yenileme karesel artar: seviye (3 + 0.8d)(n+1)², mağaza (2 + 0.75d) + (2 + 0.5d)n.
+- Savunma sınırları: can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %40; darbe sonrası dokunulmazlık 0.22 sn.
+
+**Yönetmen (src/wave/director.gd)** — sabit sayılar tek başına iki uçtaki oyuncuyu dengeleyemez
+(zayıf başlangıçla orta dalgada boğulan vs. build'i oturup geç dalgada ölümsüz gezen).
+- Ölçer: yumuşatılmış can oranı (6 sn) + zombilerin doğduktan sonra kaç saniyede öldüğü (~25 öldürmelik ortalama).
+- Üstünlük = 0.65 × can puanı + 0.35 × hız puanı (can %55 altıysa yalnız "zorlanıyor" sayılır).
+- Yoğunluk 0.7 – 1.8: ezen oyuncuya yeni zombi canı ve (az) doğma hızı artar; zorlanana %30'a kadar nefes.
+  Yükselirken yavaş (0.03/sn), düşerken hızlı (0.08/sn); her dalga başında 1'e doğru %40 toparlanır.
+- İlk dalgalarda yukarı ayar kapalı, 8. dalgaya kadar kademeli açılır (yeni oyuncu cezalanmaz).
+- Doğma artışı malzeme düşme ihtimaliyle dengelenir: daha çok zombi daha çok para (kartopu) demek değil.

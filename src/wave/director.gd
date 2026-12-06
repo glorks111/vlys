@@ -62,7 +62,7 @@ func dominance() -> float:
 	if _ttk_ema < 0.0:
 		return minf(hp_s, 0.0)
 	var ttk_s := clampf((_cfg.director_ttk_target - _ttk_ema) / _cfg.director_ttk_span, -1.0, 1.0)
-	var avg := (hp_s + ttk_s) * 0.5
+	var avg := hp_s * 0.65 + ttk_s * 0.35   # uzun süre dolu can = rahat (kaçarak oynayan yakın dövüşçüde TTK yanıltır)
 	return minf(hp_s, avg) if hp_s < 0.0 else avg
 
 
