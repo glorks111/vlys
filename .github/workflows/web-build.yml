@@ -105,7 +105,7 @@ jobs:
 
       - name: Duman testi 3 (Tehlike 5, 20. dalga çift boss -> zafer -> Sonsuz Mod)
         run: |
-          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5600 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --character=butcher 2>&1 | tee smoke3.log || true
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 5600 res://src/game/game.tscn -- --test-wave=20 --danger=5 --auto --god --weak-bosses --full-rage --character=butcher 2>&1 | tee smoke3.log || true
           grep "\[Vlys\]" smoke3.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke3.log; then
             echo "::error::Sonsuz mod testinde hata oluştu (yukarıya bakın)"
