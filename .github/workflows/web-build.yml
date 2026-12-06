@@ -90,6 +90,20 @@ jobs:
           grep -q "\[Vlys\] Kaçış manevrası" smoke.log || { echo "::error::Kaçış manevrası çalışmadı"; exit 1; }
           grep -q "\[Vlys\] Kombo" smoke.log && echo "Kombo 100 görüldü" || echo "::warning::100 kombo görülmedi"
 
+      - name: Duman testi 6 (run olayları, harita etkileşimi, AVM haritası)
+        run: |
+          timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3100 res://src/game/game.tscn -- --test-wave=6 --auto --god --events-test --map=mall --character=veteran 2>&1 | tee smoke6.log || true
+          grep "\[Vlys\]" smoke6.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke6.log; then
+            echo "::error::Olay testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Harita: mall" "Lanetli dalga kabul edildi" "Kan ayı" "İkmal paraşütü" "İkmal açıldı" "Yaralı hayatta kalan" "İşaret fişeği ateşlendi" "Kurtarma helikopteri geldi" "Elektrik kesintisi" "Kanalizasyondan zombi çıktı" "Lanetli dalga ödülü"; do
+            grep -q "\[Vlys\] $m" smoke6.log || { echo "::error::Olay görülmedi: $m"; exit 1; }
+          done
+          grep -q "\[Vlys\] Varil patladı" smoke6.log && echo "Varil patladı" || echo "::warning::Varil patlamadı"
+          grep -q "\[Vlys\] Araba parçalandı" smoke6.log && echo "Araba parçalandı" || echo "::warning::Araba parçalanmadı"
+
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |
           timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer 2>&1 | tee smoke2.log || true
@@ -182,6 +196,18 @@ jobs:
             --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=10 --god --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
+          for m in city hospital mall forest highway; do
+            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+              --fixed-fps 60 --quit-after 260 res://src/game/game.tscn -- --test-wave=4 --god --map=$m --shot=$S/map_$m.png@240 2>&1 | grep "\[Vlys\]" || true
+          done
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --map-step --shot=$S/map_select.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 80 res://src/game/game.tscn -- --test-wave=5 --god --events-test --shot=$S/curse.png@60 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 640 res://src/game/game.tscn -- --test-wave=5 --god --auto --events-test --map=hospital --shot=$S/outage.png@620 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 330 res://src/game/game.tscn -- --test-wave=5 --god --auto --events-test --map=forest --shot=$S/events.png@300 2>&1 | grep "\[Vlys\]" || true
           for c in butcher engineer veteran courier medic; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 360 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@170 2>&1 | grep "\[Vlys\]" || true

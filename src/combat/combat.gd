@@ -92,3 +92,5 @@ static func explode(center: Vector2, radius: float, base_amount: float, crit_cha
 		apply_hit(e, info)
 	Fx.explosion(center, radius)
 	Events.screen_shake_requested.emit(0.25, 0.2)
+	if source != &"barrel":
+		MapProp.hit_circle(center, radius)

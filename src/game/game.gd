@@ -32,6 +32,7 @@ var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinde
 var _auto_stats: bool = false  ## --auto-stats: yalnızca stat seçimlerini otomatik yap (mağaza görüntüsü için)
 var night_overlay: NightOverlay
 var achievements: AchievementTracker
+var run_events: RunEvents
 
 
 static func get_player() -> Player:
@@ -63,6 +64,8 @@ func _ready() -> void:
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
+	arena.apply_theme(MapDB.get_map(RunState.map_id))
+	print("[Vlys] Harita: %s" % RunState.map_id)
 	player.apply_character()
 	player.refresh_stats()
 	player.rebuild_weapons()
@@ -86,6 +89,10 @@ func _ready() -> void:
 
 	achievements = AchievementTracker.new()
 	add_child(achievements)
+	run_events = RunEvents.new()
+	$World.add_child(run_events)
+	$World.move_child(run_events, $World/Actors.get_index())
+	run_events.setup(arena)
 
 	wave_manager.wave_finished.connect(_on_wave_finished)
 	Events.enemy_killed.connect(_on_enemy_killed)
@@ -125,6 +132,11 @@ func _notification(what: int) -> void:
 # ---------------- Akış ----------------
 
 func _start_wave() -> void:
+	var curse := false
+	if run_events.wants_curse_offer(RunState.wave):
+		curse = await run_events.ask_curse($UI, _auto_test)
+		if state != State.INTERMISSION and state != State.WAVE:
+			return
 	state = State.WAVE
 	player.reset_for_wave(RunState.current_hp)
 	player.set_controls_enabled(true)
@@ -134,6 +146,7 @@ func _start_wave() -> void:
 	hud.set_night(night)
 	if night:
 		print("[Vlys] Gece dalgası | dalga: %d" % RunState.wave)
+	run_events.on_wave_start(RunState.wave, curse)
 	wave_manager.start_wave(RunState.wave)
 
 
@@ -265,6 +278,10 @@ func _apply_test_args() -> void:
 			WaveManager.test_boss_hp_scale = 0.03
 			WaveManager.test_boss_only = true
 			print("[Vlys] Test: zayıf boss'lar")
+		elif arg.begins_with("--map="):
+			RunState.map_id = arg.get_slice("=", 1)
+		elif arg == "--events-test":
+			RunEvents.test_all = true
 		elif arg == "--full-rage":
 			player.actions.add_rage(PlayerActions.RAGE_MAX)
 		elif arg == "--god":
@@ -290,6 +307,7 @@ func _test_character() -> String:
 
 func _clear_battlefield() -> void:
 	player.on_wave_end()
+	run_events.on_wave_end()
 	Hazard.clear_all(get_tree())
 	night_overlay.set_night(false)
 	hud.set_night(false)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapTheme" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/map_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hospital"
+name_key = "MAP_HOSPITAL"
+desc_key = "MAP_HOSPITAL_DESC"
+style = 1
+accent = Color(0.85, 0.25, 0.25, 1)
+ground_a = Color(0.16, 0.17, 0.175, 1)
+ground_b = Color(0.2, 0.21, 0.215, 1)
+stain_strength = 0.35
+barrels = 6
+cars = 3
+lights = 8
+manholes = 3
+spawn_rules = {"weight_spitter": 1.8, "weight_bloater": 1.5}

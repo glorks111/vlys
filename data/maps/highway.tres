@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapTheme" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/map_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"highway"
+name_key = "MAP_HIGHWAY"
+desc_key = "MAP_HIGHWAY_DESC"
+style = 4
+accent = Color(0.95, 0.85, 0.3, 1)
+ground_a = Color(0.105, 0.11, 0.12, 1)
+ground_b = Color(0.135, 0.14, 0.15, 1)
+stain_strength = 0.45
+barrels = 8
+cars = 10
+lights = 7
+manholes = 2
+spawn_rules = {"weight_armored": 1.8, "weight_bloater": 1.3}

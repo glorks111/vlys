@@ -42,6 +42,10 @@ var _surge_timer: float = 0.0
 var _boss_wave: bool = false
 var _boss_pending: int = 0           ## planlanmış/uyarısı süren ama henüz doğmamış boss
 var bosses: Array[Enemy] = []        ## canlı boss'lar (HUD can barları buradan)
+## Run olayları (kan ayı, lanetli dalga) her dalga başında yazar
+var event_hp_mult: float = 1.0
+var event_speed_mult: float = 1.0
+var event_spawn_mult: float = 1.0
 
 ## Test: --weak-bosses (CI'da boss canını düşürür)
 static var test_boss_hp_scale: float = 1.0
@@ -194,7 +198,7 @@ func _spawn_tick(delta: float) -> void:
 	var alive := Enemy.active.size() + _pending_count
 	if alive >= config.max_alive_enemies:
 		return
-	var rate := config.spawn_rate(wave, RunState.danger)
+	var rate := config.spawn_rate(wave, RunState.danger) * event_spawn_mult
 	if _boss_wave and not bosses.is_empty():
 		rate *= config.boss_wave_spawn_multiplier
 	_spawn_budget += delta * rate
@@ -282,7 +286,9 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 	var hp_mult := config.hp_multiplier(wave, RunState.danger)
 	if data.behavior == EnemyData.Behavior.BOSS:
 		hp_mult = config.boss_hp_multiplier(wave, RunState.danger) * test_boss_hp_scale
-	e.setup(data, hp_mult, config.damage_multiplier(wave, RunState.danger), config.speed_multiplier(wave))
+	if data.behavior != EnemyData.Behavior.BOSS:
+		hp_mult *= event_hp_mult
+	e.setup(data, hp_mult, config.damage_multiplier(wave, RunState.danger), config.speed_multiplier(wave) * event_speed_mult)
 	if _danger:
 		for m in _danger.modifiers:
 			m.enemy_spawned(e)

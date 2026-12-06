@@ -5,6 +5,9 @@ extends CanvasLayer
 const SHADER := preload("res://src/hazards/night.gdshader")
 
 var vision_radius: float = 420.0
+var lights: Array[Vector2] = []     ## dünya konumları (elektrik kesintisi: sokak lambaları)
+var light_radius: float = 230.0
+var radius_override: float = 0.0    ## >0: fener yarıçapı (kesintide daha dar)
 var _rect: ColorRect
 var _mat: ShaderMaterial
 var _strength: float = 0.0
@@ -47,6 +50,19 @@ func _process(delta: float) -> void:
 	var xf := player.get_global_transform_with_canvas()
 	var zoom := player.get_viewport().get_canvas_transform().get_scale().x
 	_mat.set_shader_parameter("center", xf.origin)
-	_mat.set_shader_parameter("radius", vision_radius * zoom)
+	_mat.set_shader_parameter("radius", (radius_override if radius_override > 0.0 else vision_radius) * zoom)
+	var arr := PackedVector4Array()
+	var canvas := player.get_viewport().get_canvas_transform()
+	for w in lights:
+		if arr.size() >= 8:
+			break
+		var sp := canvas * w
+		if sp.x > -400 and sp.y > -400 and sp.x < _rect.size.x + 400 and sp.y < _rect.size.y + 400:
+			arr.append(Vector4(sp.x, sp.y, light_radius * zoom, 0.0))
+	var n := arr.size()
+	while arr.size() < 8:
+		arr.append(Vector4.ZERO)
+	_mat.set_shader_parameter("lights", arr)
+	_mat.set_shader_parameter("light_count", n)
 	_mat.set_shader_parameter("rect_size", _rect.size)
 	_mat.set_shader_parameter("strength", _strength)

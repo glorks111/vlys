@@ -20,6 +20,20 @@ const SHADER := preload("res://src/game/arena/asphalt.gdshader")
 	set(v): detail_seed = v; _rebuild_visuals()
 
 var _visual_root: Node2D
+var theme: MapTheme                      ## null = şehir (varsayılan)
+var manhole_points: Array[Vector2] = []  ## rögar kapakları (kanalizasyon olayları)
+var light_points: Array[Vector2] = []    ## sokak lambaları (elektrik kesintisi)
+var free_points: Array[Vector2] = []     ## sahne nesneleri için boş noktalar
+
+
+## Haritanın temasını uygular (Game, run başında)
+func apply_theme(t: MapTheme) -> void:
+	theme = t
+	_rebuild_visuals()
+
+
+func style() -> int:
+	return theme.style if theme else MapTheme.Style.CITY
 
 
 func _ready() -> void:
@@ -92,6 +106,19 @@ func _rebuild_visuals() -> void:
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	if theme:
+		mat.set_shader_parameter("color_a", theme.ground_a)
+		mat.set_shader_parameter("color_b", theme.ground_b)
+		mat.set_shader_parameter("stain_strength", theme.stain_strength)
+	match style():
+		MapTheme.Style.HOSPITAL:
+			mat.set_shader_parameter("tile_size", 80.0)
+			mat.set_shader_parameter("checker", 0.1)
+		MapTheme.Style.MALL:
+			mat.set_shader_parameter("tile_size", 120.0)
+			mat.set_shader_parameter("checker", 0.22)
+		MapTheme.Style.FOREST:
+			mat.set_shader_parameter("grass", 1.0)
 	ground.material = mat
 	_visual_root.add_child(ground)
 
@@ -119,6 +146,58 @@ func _generate_details() -> Dictionary:
 			chunks[key] = []
 		chunks[key].append(item)
 	var area := size.x * size.y / (2400.0 * 2400.0)
+	var st := style()
+	var urban := st != MapTheme.Style.FOREST
+	manhole_points.clear()
+	light_points.clear()
+	free_points.clear()
+	# Sahne nesneleri (varil, araba) için boş noktalar: merkezden uzak, birbirinden ayrık
+	var center := size * 0.5
+	for i in 200:
+		if free_points.size() >= 40:
+			break
+		var fp := _rand_point(rng, 180.0)
+		if fp.distance_to(center) < 330.0:
+			continue
+		var ok := true
+		for q in free_points:
+			if q.distance_to(fp) < 230.0:
+				ok = false
+				break
+		if ok:
+			free_points.append(fp)
+	# Sokak lambaları (orman: kamp fenerleri)
+	var n_lights := theme.lights if theme else 6
+	for i in n_lights:
+		light_points.append(Vector2(size.x * (0.15 + 0.7 * fmod(i * 0.618 + 0.1, 1.0)), size.y * (0.2 + 0.6 * fmod(i * 0.382 + 0.3, 1.0))))
+	# Temaya özel süsler
+	match st:
+		MapTheme.Style.FOREST:
+			for i in int(26 * area):
+				var c := _rand_point(rng, 120.0)
+				if c.distance_to(center) < 300.0:
+					continue
+				add.call(c, {"t": "tree", "c": c, "r": rng.randf_range(38.0, 70.0), "s": rng.randi()})
+			for i in int(40 * area):
+				var c := _rand_point(rng, 30.0)
+				add.call(c, {"t": "leaves", "c": c, "s": rng.randi()})
+			for i in int(8 * area):
+				var c := _rand_point(rng, 100.0)
+				add.call(c, {"t": "log", "c": c, "a": rng.randf() * PI, "l": rng.randf_range(70.0, 130.0)})
+		MapTheme.Style.HOSPITAL:
+			for i in int(14 * area):
+				var c := _rand_point(rng, 80.0)
+				add.call(c, {"t": "stretcher", "c": c, "a": rng.randf_range(-0.6, 0.6)})
+			for i in int(30 * area):
+				var c := _rand_point(rng, 30.0)
+				add.call(c, {"t": "paper", "c": c, "a": rng.randf() * TAU})
+		MapTheme.Style.MALL:
+			for i in int(12 * area):
+				var c := _rand_point(rng, 80.0)
+				add.call(c, {"t": "cart", "c": c, "a": rng.randf() * TAU})
+			for i in int(60 * area):
+				var c := _rand_point(rng, 20.0)
+				add.call(c, {"t": "glass", "pts": _rock_points(rng, c, rng.randf_range(3.0, 7.0), 3)})
 
 	# Lastik izleri
 	for i in int(8 * area):
@@ -133,12 +212,16 @@ func _generate_details() -> Dictionary:
 		for d in 6:
 			drops.append([c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(14.0, 42.0), rng.randf_range(2.0, 6.0)])
 		add.call(c, {"t": "blood", "c": c, "r": rng.randf_range(10.0, 22.0), "drops": drops})
-	# Rögar kapakları
-	for i in int(5 * area):
+	# Rögar kapakları (kanalizasyon olayları bu noktaları kullanır)
+	var n_manholes := theme.manholes if theme else 5
+	for i in int(n_manholes * area):
 		var c := _rand_point(rng, 150.0)
-		add.call(c, {"t": "manhole", "c": c})
+		if c.distance_to(center) < 380.0:
+			c = center + (c - center).normalized() * 420.0
+		manhole_points.append(c)
+		add.call(c, {"t": "manhole", "c": c, "grate": not urban})
 	# Çatlaklar
-	for i in int(95 * area):
+	for i in int((95 if st in [MapTheme.Style.CITY, MapTheme.Style.HIGHWAY] else 25) * area):
 		var p := _rand_point(rng, 20.0)
 		var pts := _crack_points(rng, p, rng.randi_range(5, 9), 14.0, 40.0)
 		var branch := PackedVector2Array()
@@ -151,7 +234,7 @@ func _generate_details() -> Dictionary:
 		var v := rng.randf_range(0.34, 0.46)
 		add.call(c, {"t": "rubble", "pts": _rock_points(rng, c, rng.randf_range(6.0, 14.0), 6), "col": Color(v, v, v * 0.98)})
 	# Çakıl taşları
-	for i in int(520 * area):
+	for i in int((520 if urban else 260) * area):
 		var c := _rand_point(rng, 10.0)
 		var v := rng.randf_range(0.2, 0.36)
 		add.call(c, {"t": "gravel", "pts": _rock_points(rng, c, rng.randf_range(1.5, 4.0), 5),
@@ -197,6 +280,11 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 					ci.draw_circle(d[0], d[1], Color(0.24, 0.05, 0.06, 0.5))
 			"manhole":
 				var c: Vector2 = it["c"]
+				if it.get("grate", false):   # orman: tahta kuyu kapağı
+					ci.draw_circle(c, 30.0, Color(0.06, 0.05, 0.04))
+					for k in range(-2, 3):
+						ci.draw_rect(Rect2(c.x - 26, c.y + k * 10 - 4, 52, 8), Color(0.32, 0.22, 0.13))
+					continue
 				ci.draw_circle(c, 28.0, Color(0.07, 0.07, 0.08))
 				ci.draw_circle(c, 25.0, Color(0.16, 0.16, 0.17))
 				ci.draw_arc(c, 25.0, 0.0, TAU, 28, Color(0.24, 0.24, 0.25), 2.0, true)
@@ -226,10 +314,157 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 				ci.draw_polyline(closed, Color(0.12, 0.12, 0.13), 1.5, true)
 			"gravel":
 				ci.draw_colored_polygon(it["pts"], it["col"])
+			"tree":
+				_draw_tree(ci, it["c"], it["r"], it["s"])
+			"leaves":
+				var lr := RandomNumberGenerator.new()
+				lr.seed = it["s"]
+				for k in 7:
+					var lp: Vector2 = it["c"] + Vector2(lr.randf_range(-30, 30), lr.randf_range(-20, 20))
+					ci.draw_circle(lp, lr.randf_range(2.5, 5.0), Color(0.35, 0.25, 0.1, 0.5).lerp(Color(0.25, 0.32, 0.12, 0.5), lr.randf()))
+			"log":
+				var dir := Vector2.from_angle(it["a"]) * float(it["l"]) * 0.5
+				ci.draw_line(it["c"] - dir + Vector2(3, 5), it["c"] + dir + Vector2(3, 5), Color(0, 0, 0, 0.35), 22.0)
+				ci.draw_line(it["c"] - dir, it["c"] + dir, Color(0.3, 0.2, 0.12), 20.0)
+				ci.draw_line(it["c"] - dir, it["c"] + dir, Color(0.4, 0.28, 0.16), 10.0)
+				ci.draw_circle(it["c"] + dir, 10.0, Color(0.55, 0.42, 0.26))
+				ci.draw_arc(it["c"] + dir, 6.0, 0.0, TAU, 12, Color(0.35, 0.25, 0.15), 1.5)
+			"stretcher":
+				ci.draw_set_transform(it["c"], it["a"])
+				ci.draw_rect(Rect2(-44 + 3, -16 + 5, 88, 32), Color(0, 0, 0, 0.35))
+				ci.draw_rect(Rect2(-44, -16, 88, 32), Color(0.55, 0.57, 0.6))
+				ci.draw_rect(Rect2(-40, -12, 80, 24), Color(0.75, 0.78, 0.8))
+				ci.draw_rect(Rect2(-10, -12, 30, 24), Color(0.5, 0.1, 0.1, 0.55))
+				ci.draw_set_transform(Vector2.ZERO, 0.0)
+			"paper":
+				ci.draw_set_transform(it["c"], it["a"])
+				ci.draw_rect(Rect2(-7, -9, 14, 18), Color(0.85, 0.85, 0.8, 0.4))
+				ci.draw_set_transform(Vector2.ZERO, 0.0)
+			"cart":
+				ci.draw_set_transform(it["c"], it["a"])
+				ci.draw_rect(Rect2(-22 + 3, -15 + 4, 44, 30), Color(0, 0, 0, 0.3))
+				ci.draw_rect(Rect2(-22, -15, 44, 30), Color(0.55, 0.58, 0.62), false, 3.0)
+				for gx in range(-14, 22, 8):
+					ci.draw_line(Vector2(gx, -15), Vector2(gx, 15), Color(0.5, 0.52, 0.56), 1.2)
+				ci.draw_line(Vector2(-26, -15), Vector2(-26, 15), Color(0.8, 0.2, 0.2), 4.0)
+				ci.draw_set_transform(Vector2.ZERO, 0.0)
+			"glass":
+				ci.draw_colored_polygon(it["pts"], Color(0.7, 0.85, 0.95, 0.35))
 
 
-## Soluk yol şeritleri: yatay ve dikey bir yol, kesişimde yaya geçidi
+func _draw_tree(ci: Node2D, c: Vector2, r: float, sd: int) -> void:
+	var tr_ := RandomNumberGenerator.new()
+	tr_.seed = sd
+	ci.draw_circle(c + Vector2(r * 0.25, r * 0.35), r * 1.05, Color(0, 0, 0, 0.35))
+	ci.draw_circle(c + Vector2(0, r * 0.25), r * 0.18, Color(0.25, 0.17, 0.1))
+	var base := Color(0.12, 0.2, 0.09).lerp(Color(0.18, 0.26, 0.1), tr_.randf())
+	for k in 6:
+		var off := Vector2.from_angle(TAU * k / 6.0 + tr_.randf()) * r * 0.45
+		ci.draw_circle(c + off, r * tr_.randf_range(0.5, 0.65), base.darkened(0.15))
+	ci.draw_circle(c, r * 0.7, base)
+	ci.draw_circle(c + Vector2(-r * 0.2, -r * 0.25), r * 0.35, base.lightened(0.12))
+
+
+## Temaya göre zemin işaretleri
 func _draw_marks(ci: Node2D) -> void:
+	match style():
+		MapTheme.Style.HOSPITAL:
+			_draw_marks_hospital(ci)
+			return
+		MapTheme.Style.MALL:
+			_draw_marks_mall(ci)
+			return
+		MapTheme.Style.FOREST:
+			_draw_marks_forest(ci)
+			return
+		MapTheme.Style.HIGHWAY:
+			_draw_marks_highway(ci)
+			return
+	_draw_marks_city(ci)
+
+
+## Hastane: helikopter pisti (H), ambulans park alanları, kırmızı yön çizgileri
+func _draw_marks_hospital(ci: Node2D) -> void:
+	var c := Vector2(size.x * 0.68, size.y * 0.32)
+	ci.draw_circle(c, 210.0, Color(0.85, 0.85, 0.85, 0.08))
+	ci.draw_arc(c, 200.0, 0.0, TAU, 64, Color(0.95, 0.85, 0.3, 0.3), 10.0)
+	var w := Color(0.9, 0.9, 0.9, 0.28)
+	ci.draw_rect(Rect2(c + Vector2(-70, -90), Vector2(30, 180)), w)
+	ci.draw_rect(Rect2(c + Vector2(40, -90), Vector2(30, 180)), w)
+	ci.draw_rect(Rect2(c + Vector2(-40, -15), Vector2(80, 30)), w)
+	# kırmızı haç
+	var rc := Vector2(size.x * 0.25, size.y * 0.7)
+	var red := Color(0.8, 0.15, 0.15, 0.3)
+	ci.draw_rect(Rect2(rc + Vector2(-30, -90), Vector2(60, 180)), red)
+	ci.draw_rect(Rect2(rc + Vector2(-90, -30), Vector2(180, 60)), red)
+	# ambulans park yerleri
+	for k in 7:
+		var x := size.x * 0.12 + k * 120.0
+		ci.draw_line(Vector2(x, size.y * 0.12), Vector2(x, size.y * 0.12 + 200.0), Color(0.9, 0.9, 0.9, 0.18), 6.0)
+	ci.draw_line(Vector2(0, size.y * 0.52), Vector2(size.x, size.y * 0.52), Color(0.8, 0.2, 0.2, 0.18), 12.0)
+	ci.draw_line(Vector2(size.x * 0.45, 0), Vector2(size.x * 0.45, size.y), Color(0.2, 0.5, 0.8, 0.15), 12.0)
+
+
+## AVM: otopark çizgileri, mağaza vitrin şeritleri
+func _draw_marks_mall(ci: Node2D) -> void:
+	var w := Color(0.95, 0.95, 0.9, 0.16)
+	for row in 2:
+		var y := size.y * (0.22 + row * 0.5)
+		ci.draw_line(Vector2(size.x * 0.08, y), Vector2(size.x * 0.92, y), Color(0.95, 0.8, 0.3, 0.2), 6.0)
+		var x := size.x * 0.08
+		while x < size.x * 0.92:
+			ci.draw_line(Vector2(x, y - 150), Vector2(x, y), w, 5.0)
+			ci.draw_line(Vector2(x, y), Vector2(x, y + 150), w, 5.0)
+			x += 110.0
+	# vitrin şeritleri (üst ve alt kenar)
+	for k in 9:
+		var col := Color.from_hsv(fmod(k * 0.13, 1.0), 0.6, 0.8, 0.12)
+		ci.draw_rect(Rect2(k * size.x / 9.0 + 10, 10, size.x / 9.0 - 20, 60), col)
+		ci.draw_rect(Rect2(k * size.x / 9.0 + 10, size.y - 70, size.x / 9.0 - 20, 60), col)
+
+
+## Orman kampı: kıvrımlı toprak patika + kamp ateşi çevresi
+func _draw_marks_forest(ci: Node2D) -> void:
+	var pts := PackedVector2Array()
+	for i in 41:
+		var t := i / 40.0
+		pts.append(Vector2(t * size.x, size.y * (0.5 + 0.18 * sin(t * 5.0)) ))
+	ci.draw_polyline(pts, Color(0.22, 0.16, 0.1, 0.55), 120.0, true)
+	ci.draw_polyline(pts, Color(0.27, 0.2, 0.13, 0.4), 70.0, true)
+	var c := size * 0.5
+	ci.draw_circle(c, 120.0, Color(0.2, 0.15, 0.1, 0.5))
+	for k in 10:
+		var p := c + Vector2.from_angle(TAU * k / 10.0) * 40.0
+		ci.draw_circle(p, 10.0, Color(0.35, 0.33, 0.3))
+	ci.draw_circle(c, 26.0, Color(0.1, 0.07, 0.05))
+
+
+## Otoyol köprüsü: çok şeritli yatay otoyol, beton orta refüj
+func _draw_marks_highway(ci: Node2D) -> void:
+	var white := Color(0.9, 0.9, 0.85, 0.2)
+	var yellow := Color(0.85, 0.7, 0.25, 0.3)
+	var top := size.y * 0.12
+	var bottom := size.y * 0.88
+	ci.draw_line(Vector2(0, top), Vector2(size.x, top), yellow, 10.0)
+	ci.draw_line(Vector2(0, bottom), Vector2(size.x, bottom), yellow, 10.0)
+	var mid := size.y * 0.5
+	ci.draw_rect(Rect2(0, mid - 22, size.x, 44), Color(0.3, 0.3, 0.3, 0.55))
+	ci.draw_rect(Rect2(0, mid - 22, size.x, 8), Color(0.45, 0.45, 0.44, 0.5))
+	for lane in [1, 2, 4, 5]:
+		var y := lerpf(top, bottom, lane / 6.0)
+		var x := 0.0
+		while x < size.x:
+			ci.draw_line(Vector2(x, y), Vector2(x + 90, y), white, 7.0)
+			x += 200.0
+	# köprü bağlantı derzleri
+	var jx := 400.0
+	while jx < size.x:
+		ci.draw_line(Vector2(jx, top), Vector2(jx, bottom), Color(0.05, 0.05, 0.06, 0.5), 5.0)
+		jx += 800.0
+
+
+## Şehir: soluk yol şeritleri: yatay ve dikey bir yol, kesişimde yaya geçidi
+func _draw_marks_city(ci: Node2D) -> void:
 	var yellow := Color(0.78, 0.66, 0.3, 0.2)
 	var white := Color(0.85, 0.85, 0.8, 0.1)
 	var road_y := size.y * 0.38

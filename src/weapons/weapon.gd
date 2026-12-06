@@ -196,16 +196,19 @@ func _melee_attack() -> void:
 
 
 func _hit_circle(center: Vector2, r: float, dir: Vector2) -> void:
+	MapProp.hit_circle(center, r)
 	for e in Combat.enemies_in_circle(center, r):
 		Combat.apply_hit(e, _make_hit((e.global_position - player.global_position).normalized() if dir == Vector2.ZERO else dir, data.knockback))
 
 
 func _hit_segment(a: Vector2, b: Vector2, half_width: float, dir: Vector2) -> void:
+	MapProp.hit_segment(a, b, half_width)
 	for e in Combat.enemies_in_segment(a, b, half_width):
 		Combat.apply_hit(e, _make_hit(dir, data.knockback))
 
 
 func _hit_sector(origin: Vector2, dir: Vector2, r: float, half_angle: float, _push_dir: Vector2) -> void:
+	MapProp.hit_sector(origin, dir, r, half_angle)
 	for e in Combat.enemies_in_sector(origin, dir, r, half_angle):
 		Combat.apply_hit(e, _make_hit((e.global_position - origin).normalized(), data.knockback))
 

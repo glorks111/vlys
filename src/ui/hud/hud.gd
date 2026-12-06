@@ -88,6 +88,30 @@ func _build_actions() -> void:
 	Events.combo_changed.connect(_on_combo)
 
 
+## Olay duyurusu (ortada büyük yazı) + isteğe bağlı hedef oku
+func announce(text: String, color: Color, target: Node2D = null) -> void:
+	var l := UiKit.label(text, 44, color)
+	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.offset_top = 170
+	l.offset_left = -500
+	l.offset_right = 500
+	l.add_theme_color_override("font_outline_color", Color("1a1418"))
+	l.add_theme_constant_override("outline_size", 10)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	var tw := l.create_tween()
+	tw.tween_interval(2.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)
+	if target:
+		var a := EventArrow.new()
+		a.target = target
+		a.color = color
+		add_child(a)
+		target.tree_exiting.connect(a.queue_free)
+
+
 func action_controls() -> Array[Control]:
 	return [ult_button, dash_button]
 

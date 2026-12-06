@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapTheme" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/map_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mall"
+name_key = "MAP_MALL"
+desc_key = "MAP_MALL_DESC"
+style = 2
+accent = Color(0.95, 0.55, 0.25, 1)
+ground_a = Color(0.15, 0.135, 0.125, 1)
+ground_b = Color(0.19, 0.17, 0.155, 1)
+stain_strength = 0.3
+barrels = 5
+cars = 7
+lights = 8
+manholes = 3
+spawn_rules = {"weight_runner": 1.6, "weight_fatty": 1.4}

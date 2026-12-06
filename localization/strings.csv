@@ -240,3 +240,31 @@ ULT_AIRSTRIKE,AIRSTRIKE!,HAVA SALDIRISI!
 ULT_MINIGUN,HEAVY FIRE!,AĞIR ATEŞ!
 ULT_GHOST,GHOST RUN!,HAYALET KOŞU!
 ULT_SANCTUARY,SANCTUARY!,ŞİFA ALANI!
+SELECT_MAP,Choose map,Harita seç
+MAP_CITY,City Ruins,Şehir Harabeleri
+MAP_CITY_DESC,"Cracked streets, abandoned cars and explosive barrels. Balanced horde.","Çatlak sokaklar, terk edilmiş arabalar ve variller. Dengeli sürü."
+MAP_HOSPITAL,Hospital,Hastane
+MAP_HOSPITAL_DESC,"Tiled halls and a helipad. More acid spitters and bloaters.","Karo koridorlar ve helikopter pisti. Daha çok asit tüküren ve şişko."
+MAP_MALL,Shopping Mall,AVM
+MAP_MALL_DESC,"Parking lots full of wrecks. More runners and rotten ones.","Enkaz dolu otopark. Daha çok koşan ve kokuşmuş zombi."
+MAP_FOREST,Forest Camp,Orman Kampı
+MAP_FOREST_DESC,"Trees, logs and an old campfire. Crawlers lurk in the grass.","Ağaçlar, kütükler ve eski kamp ateşi. Çimenlerde sürünenler gizlenir."
+MAP_HIGHWAY,Highway Bridge,Otoyol Köprüsü
+MAP_HIGHWAY_DESC,"Lots of cars as cover. Armored zombies on the move.","Siper olacak bolca araba. Zırhlı zombiler yolda."
+EVT_SUPPLY,SUPPLY DROP!,İKMAL PARAŞÜTÜ!
+EVT_SUPPLY_OPENED,Supplies!,İkmal!
+EVT_SURVIVOR,WOUNDED SURVIVOR! Protect for 20s,YARALI HAYATTA KALAN! 20 sn koru
+EVT_SURVIVOR_SAVED,Survivor rescued!,Hayatta kalan kurtarıldı!
+EVT_SURVIVOR_DIED,The survivor died...,Hayatta kalan öldü...
+EVT_FLARE,FLARE! Pick it up and hold the zone,İŞARET FİŞEĞİ! Al ve alanı tut
+EVT_FLARE_FIRED,Flare fired! Hold the zone,Fişek ateşlendi! Alanı tut
+EVT_HELI,Rescue helicopter!,Kurtarma helikopteri!
+EVT_OUTAGE,POWER OUTAGE! Stay near the lights,ELEKTRİK KESİNTİSİ! Işıklara yakın kal
+EVT_BLOOD_MOON,BLOOD MOON! Materials ×2,KAN AYI! Malzeme ×2
+EVT_CURSED,CURSED WAVE!,LANETLİ DALGA!
+EVT_SEWER_SEALED,Sealed!,Kapatıldı!
+CURSE_TITLE,Cursed Wave?,Lanetli Dalga?
+CURSE_RISK,"Risk: zombies +35% health, +30% more zombies.","Risk: zombiler +%35 can, +%30 daha fazla zombi."
+CURSE_REWARD,"Reward: +75% materials and a random item at the end of the wave.","Ödül: +%75 malzeme ve dalga sonunda rastgele bir eşya."
+CURSE_ACCEPT,Accept,Kabul et
+CURSE_DECLINE,Decline,Reddet

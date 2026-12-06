@@ -20,6 +20,10 @@ const MATERIAL_SCENE := preload("res://src/pickups/material_pickup.tscn")
 
 ## Sahnedeki tüm canlı düşmanlar (hedef bulma, ayrışma için)
 static var active: Array[Enemy] = []
+## Olaylar: yakındaki zombileri kendine çeken hedef (yaralı hayatta kalan, işaret fişeği). take_damage(x) olmalı.
+static var lure: Node2D
+static var light_slow: StreetLights   ## elektrik kesintisi: ışığa giren zombiler yavaşlar
+const LURE_RADIUS := 420.0
 
 var data: EnemyData
 var max_hp: float = 10.0
@@ -129,6 +133,15 @@ func _physics_process(delta: float) -> void:
 	var to_player := player.global_position - global_position
 	var dist := to_player.length()
 	var dir := to_player / maxf(dist, 0.001)
+	var lured := false
+	if lure != null and data.behavior != EnemyData.Behavior.BOSS and is_instance_valid(lure):
+		var to_l := lure.global_position - global_position
+		var dl := to_l.length()
+		if dl < LURE_RADIUS and dl < dist:
+			dir = to_l / maxf(dl, 0.001)
+			lured = true
+			if dl < radius + 34.0:
+				lure.call(&"take_damage", contact_damage * 1.5 * delta)
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
 	if _bleed_t > 0.0 or _burn_t > 0.0 or _slow_t > 0.0:
 		_tick_status(delta)
@@ -152,7 +165,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if _slow_t > 0.0:
 		move *= 1.0 - _slow
+	if light_slow != null and light_slow.is_lit(global_position):
+		move *= 0.5
 	global_position += (move + _knockback + separation) * delta
+	if not MapProp.active.is_empty():
+		global_position = MapProp.resolve(global_position, radius)
 	if not Barricade.active.is_empty():
 		_resolve_barricades(delta)
 	global_position = arena.clamp_inside(global_position, radius)

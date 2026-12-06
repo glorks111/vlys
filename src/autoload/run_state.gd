@@ -7,6 +7,10 @@ const WAVE_CONFIG: WaveConfig = preload("res://data/difficulty/wave_config.tres"
 var is_active: bool = false
 var character_id: StringName = &""
 var danger: int = 0            ## Tehlike kademesi 0-5 (data/danger/danger_<n>.tres)
+var map_id: String = "city":   ## harita teması (MapDB)
+	set(v):
+		map_id = v
+		_rules_level = -1
 var wave: int = 1
 var endless: bool = false
 
@@ -29,6 +33,7 @@ var revive_used: bool = false
 var kills: int = 0
 var run_seed: int = 0
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
+var event_material_bonus: float = 0.0   ## kan ayı / lanetli dalga (RunEvents yazar)
 var combo_bonus: float = 0.0   ## kombo 50+: malzeme +%20 (PlayerActions yazar)
 var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
@@ -83,6 +88,10 @@ func danger_rules() -> Dictionary:
 	if _rules_level != danger:
 		_rules_level = danger
 		_rules_cache = get_danger().collect_rules()
+		var theme := MapDB.get_map(map_id)
+		if theme:
+			for k in theme.spawn_rules:
+				_rules_cache[k] = float(_rules_cache.get(k, 1.0)) * float(theme.spawn_rules[k])
 	return _rules_cache
 
 
@@ -123,7 +132,7 @@ func item_tag_count(tag: String) -> int:
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
 	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
-	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus) * get_danger().material_multiplier
+	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus + event_material_bonus) * get_danger().material_multiplier
 	if mult > 1.0:
 		var extra := value * (mult - 1.0)
 		value += int(extra) + (1 if rng.randf() < fmod(extra, 1.0) else 0)
@@ -310,6 +319,7 @@ func to_dict() -> Dictionary:
 	return {
 		"character_id": String(character_id),
 		"danger": danger,
+		"map_id": map_id,
 		"wave": wave,
 		"endless": endless,
 		"materials": materials,
@@ -336,6 +346,7 @@ func from_dict(d: Dictionary) -> void:
 	is_active = true
 	character_id = StringName(str(d.get("character_id", "")))
 	danger = int(d.get("danger", d.get("difficulty", 0)))
+	map_id = str(d.get("map_id", "city"))
 	_rules_level = -1
 	wave = int(d.get("wave", 1))
 	endless = bool(d.get("endless", false))

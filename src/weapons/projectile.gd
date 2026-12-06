@@ -79,6 +79,15 @@ func _physics_process(delta: float) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if not _active:
 		return
+	if area is MapProp:
+		var prop := area as MapProp
+		if prop.broken or _hit.has(prop.get_instance_id()):
+			return
+		_hit[prop.get_instance_id()] = true
+		prop.hit()
+		if _aoe_radius > 0.0 or prop.blocks:
+			_finish()
+		return
 	var enemy := area as Enemy
 	if enemy == null or not enemy.is_alive or _hit.has(enemy.get_instance_id()):
 		return

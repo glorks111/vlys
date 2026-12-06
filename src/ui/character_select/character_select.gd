@@ -1,5 +1,5 @@
 extends Control
-## Run başlangıcı: 1) karakter seç  2) tehlike kademesi seç  3) başlangıç silahını seç  -> oyun.
+## Run başlangıcı: 1) karakter  2) tehlike kademesi  3) harita  4) başlangıç silahı  -> oyun.
 ## Arayüz koddan kurulur (UiKit).
 
 const CARD_SIZE := Vector2(226, 236)
@@ -13,6 +13,7 @@ var _back: Button
 var _next: Button
 var _step: int = 0
 var _danger: int = 0
+var _map: String = "city"
 
 
 func _ready() -> void:
@@ -62,7 +63,12 @@ func _ready() -> void:
 	_danger = clampi(int(SaveManager.meta.get("last_danger", 0)), 0, RunState.get_config().max_danger())
 	if not RunState.is_danger_unlocked(_danger):
 		_danger = 0
-	if "--danger-step" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+	_map = String(SaveManager.meta.get("last_map", "city"))
+	if not _map in MapDB.IDS:
+		_map = "city"
+	if "--map-step" in OS.get_cmdline_user_args():
+		_show_maps()
+	elif "--danger-step" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
 		_danger = 4
 		_show_dangers()
 	else:
@@ -245,10 +251,107 @@ func _update_danger_info() -> void:
 	_next.disabled = not RunState.is_danger_unlocked(_danger)
 
 
-# ---------------- 3) Başlangıç silahı ----------------
+# ---------------- 3) Harita ----------------
+
+func _show_maps() -> void:
+	_step = 2
+	_clear()
+	_title.text = tr("SELECT_MAP")
+	_next.visible = true
+	_next.disabled = false
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 12)
+	var center := CenterContainer.new()
+	center.add_child(grid)
+	_content.add_child(center)
+	for id in MapDB.IDS:
+		grid.add_child(_map_card(MapDB.get_map(id)))
+	var m := MapDB.get_map(_map)
+	_info.text = "%s: %s" % [tr(m.name_key), tr(m.desc_key)]
+
+
+func _map_card(m: MapTheme) -> Control:
+	var sel := String(m.id) == _map
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(226, 300)
+	var border := UiKit.GOLD if sel else m.accent.darkened(0.3)
+	b.add_theme_stylebox_override("normal", UiKit.card_style(border, 0.12 if sel else 0.0, 7 if sel else 4))
+	b.add_theme_stylebox_override("hover", UiKit.card_style(border, 0.1, 7 if sel else 4))
+	b.add_theme_stylebox_override("pressed", UiKit.card_style(UiKit.GOLD, 0.18, 7))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12
+	box.offset_right = -12
+	box.offset_top = 12
+	box.offset_bottom = -12
+	box.add_theme_constant_override("separation", 8)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(box)
+	var preview := Control.new()
+	preview.custom_minimum_size = Vector2(0, 150)
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.draw.connect(_draw_map_preview.bind(preview, m))
+	box.add_child(preview)
+	box.add_child(UiKit.label(tr(m.name_key), 24, m.accent))
+	var desc := UiKit.label(tr(m.desc_key), 15, Color("e8e0f0"))
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(desc)
+	b.pressed.connect(_on_map_pressed.bind(String(m.id)))
+	return b
+
+
+## Haritanın küçük önizlemesi (zemin renkleri + tema simgeleri)
+func _draw_map_preview(c: Control, m: MapTheme) -> void:
+	var r := Rect2(Vector2.ZERO, c.size)
+	c.draw_rect(r, m.ground_a)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(m.id))
+	for i in 30:
+		c.draw_circle(Vector2(rng.randf() * r.size.x, rng.randf() * r.size.y), rng.randf_range(4, 14), m.ground_b)
+	match m.style:
+		MapTheme.Style.CITY:
+			c.draw_line(Vector2(0, r.size.y * 0.45), Vector2(r.size.x, r.size.y * 0.45), Color(0.8, 0.65, 0.3, 0.6), 4.0)
+			c.draw_line(Vector2(r.size.x * 0.6, 0), Vector2(r.size.x * 0.6, r.size.y), Color(0.8, 0.65, 0.3, 0.6), 4.0)
+		MapTheme.Style.HOSPITAL:
+			var cc := r.size / 2.0
+			c.draw_rect(Rect2(cc + Vector2(-10, -32), Vector2(20, 64)), Color(0.85, 0.2, 0.2))
+			c.draw_rect(Rect2(cc + Vector2(-32, -10), Vector2(64, 20)), Color(0.85, 0.2, 0.2))
+		MapTheme.Style.MALL:
+			for k in 6:
+				c.draw_line(Vector2(20 + k * 32, 30), Vector2(20 + k * 32, 90), Color(1, 1, 1, 0.5), 3.0)
+			c.draw_rect(Rect2(10, 110, r.size.x - 20, 24), Color(0.95, 0.55, 0.25, 0.5))
+		MapTheme.Style.FOREST:
+			for k in 7:
+				var tp := Vector2(rng.randf() * r.size.x, rng.randf() * r.size.y)
+				c.draw_circle(tp, 16.0, Color(0.15, 0.28, 0.1))
+				c.draw_circle(tp + Vector2(-4, -4), 9.0, Color(0.22, 0.36, 0.14))
+		MapTheme.Style.HIGHWAY:
+			c.draw_rect(Rect2(0, r.size.y * 0.47, r.size.x, 8), Color(0.45, 0.45, 0.45))
+			for k in 6:
+				c.draw_line(Vector2(k * 40, r.size.y * 0.25), Vector2(k * 40 + 20, r.size.y * 0.25), Color(1, 1, 1, 0.6), 3.0)
+				c.draw_line(Vector2(k * 40, r.size.y * 0.75), Vector2(k * 40 + 20, r.size.y * 0.75), Color(1, 1, 1, 0.6), 3.0)
+	# varil ve araba simgeleri
+	c.draw_rect(Rect2(r.size.x * 0.75, r.size.y * 0.15, 30, 16), Color(0.35, 0.42, 0.52))
+	c.draw_circle(Vector2(r.size.x * 0.2, r.size.y * 0.8), 7.0, Color(0.7, 0.15, 0.12))
+	c.draw_rect(r, Color(0, 0, 0, 0.8), false, 3.0)
+
+
+func _on_map_pressed(id: String) -> void:
+	if _map == id:
+		_on_next()
+		return
+	_map = id
+	_show_maps()
+
+
+# ---------------- 4) Başlangıç silahı ----------------
 
 func _show_weapons() -> void:
-	_step = 2
+	_step = 3
 	_clear()
 	_title.text = tr("SELECT_WEAPON")
 	_next.visible = false
@@ -297,8 +400,10 @@ func _show_weapons() -> void:
 func _start_run(family: String) -> void:
 	SaveManager.meta["last_character"] = String(_selected.id)
 	SaveManager.meta["last_danger"] = _danger
+	SaveManager.meta["last_map"] = _map
 	SaveManager.save_meta()
 	RunState.start_new_run(_selected.id, _danger)
+	RunState.map_id = _map
 	RunState.add_weapon(family, 1)
 	SceneRouter.go_to(GameConst.SCENE_GAME)
 
@@ -307,11 +412,15 @@ func _on_next() -> void:
 	if _step == 0 and CharacterDB.is_unlocked(_selected):
 		_show_dangers()
 	elif _step == 1 and RunState.is_danger_unlocked(_danger):
+		_show_maps()
+	elif _step == 2:
 		_show_weapons()
 
 
 func _on_back() -> void:
-	if _step == 2:
+	if _step == 3:
+		_show_maps()
+	elif _step == 2:
 		_show_dangers()
 	elif _step == 1:
 		_show_characters()

@@ -5,6 +5,9 @@ shader_type canvas_item;
 uniform vec4 color_a : source_color = vec4(0.118, 0.125, 0.141, 1.0); // #1e2024
 uniform vec4 color_b : source_color = vec4(0.149, 0.161, 0.180, 1.0); // #26292e
 uniform float stain_strength = 0.55;
+uniform float tile_size = 0.0;      // >0: karo zemin (hastane / AVM)
+uniform float checker = 0.0;        // karo satranç deseni gücü
+uniform float grass = 0.0;          // orman: çimen lekeleri
 
 varying vec2 world_pos;
 
@@ -38,5 +41,20 @@ void fragment() {
 	// koyu yağ / kir lekeleri
 	float s = smoothstep(0.64, 0.78, noise(p / 150.0 + 17.0)) * (0.6 + 0.4 * noise(p / 25.0));
 	col = mix(col, col * 0.55, s * stain_strength);
+	if (tile_size > 0.0) {
+		vec2 cell = floor(p / tile_size);
+		vec2 f = fract(p / tile_size);
+		float cb = mod(cell.x + cell.y, 2.0);
+		col *= 1.0 + (cb - 0.5) * checker;
+		col *= 1.0 + (hash(cell) - 0.5) * 0.06;
+		float grout = 1.0 - step(0.035, f.x) * step(0.035, f.y);
+		col = mix(col, col * 0.55, grout * 0.8);
+	}
+	if (grass > 0.0) {
+		float g = smoothstep(0.45, 0.7, noise(p / 180.0 + 9.0)) * (0.6 + 0.4 * noise(p / 9.0));
+		col = mix(col, vec3(0.16, 0.24, 0.1) * (0.7 + 0.5 * noise(p / 5.0)), g * grass);
+		float dirt = smoothstep(0.62, 0.75, noise(p / 300.0 + 31.0));
+		col = mix(col, vec3(0.2, 0.15, 0.1), dirt * 0.6 * grass);
+	}
 	COLOR = vec4(col, 1.0);
 }

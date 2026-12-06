@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapTheme" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/map_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"city"
+name_key = "MAP_CITY"
+desc_key = "MAP_CITY_DESC"
+style = 0
+accent = Color(0.78, 0.64, 0.29, 1)
+ground_a = Color(0.118, 0.125, 0.141, 1)
+ground_b = Color(0.149, 0.161, 0.18, 1)
+stain_strength = 0.55
+barrels = 7
+cars = 5
+lights = 6
+manholes = 5
+spawn_rules = {}
