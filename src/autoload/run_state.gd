@@ -7,7 +7,7 @@ const WAVE_CONFIG: WaveConfig = preload("res://data/difficulty/wave_config.tres"
 var tutorial: bool = false   ## ilk açılış eğitimi bu run'da çalışıyor
 var is_active: bool = false
 var character_id: StringName = &""
-var danger: int = 0            ## Tehlike kademesi 0-5 (data/danger/danger_<n>.tres)
+var danger: int = 1            ## Tehlike kademesi 1-5 (0 artık seçilemez) (data/danger/danger_<n>.tres)
 var map_id: String = "city":   ## harita teması (MapDB)
 	set(v):
 		map_id = v
@@ -51,7 +51,7 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	is_active = true
 	tutorial = false
 	character_id = p_character_id
-	danger = clampi(p_danger, 0, WAVE_CONFIG.max_danger())
+	danger = clampi(p_danger, WAVE_CONFIG.min_danger(), WAVE_CONFIG.max_danger())
 	_rules_cache = {}
 	_rules_level = -1
 	wave = 1
@@ -303,7 +303,7 @@ func _unlock_next_danger() -> void:
 
 
 func is_danger_unlocked(level: int) -> bool:
-	return Achievements.unlock_all_for_test() or level <= int(SaveManager.meta.get("max_danger_unlocked", 0))
+	return Achievements.unlock_all_for_test() or level <= maxi(int(SaveManager.meta.get("max_danger_unlocked", 0)), WAVE_CONFIG.min_danger())
 
 
 ## Sonsuz moda geç

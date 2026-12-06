@@ -12,7 +12,7 @@ var _info: Label
 var _back: Button
 var _next: Button
 var _step: int = 0
-var _danger: int = 0
+var _danger: int = 1
 var _map: String = "city"
 
 
@@ -60,9 +60,10 @@ func _ready() -> void:
 	_selected = CharacterDB.get_character(last)
 	if not CharacterDB.is_unlocked(_selected):
 		_selected = CharacterDB.get_character(CharacterDB.DEFAULT_ID)
-	_danger = clampi(int(SaveManager.meta.get("last_danger", 0)), 0, RunState.get_config().max_danger())
+	var cfg0 := RunState.get_config()
+	_danger = clampi(int(SaveManager.meta.get("last_danger", 0)), cfg0.min_danger(), cfg0.max_danger())
 	if not RunState.is_danger_unlocked(_danger):
-		_danger = 0
+		_danger = cfg0.min_danger()
 	_map = String(SaveManager.meta.get("last_map", "city"))
 	if not _map in MapDB.IDS:
 		_map = "city"
@@ -174,7 +175,7 @@ func _show_dangers() -> void:
 	center.add_child(grid)
 	_content.add_child(center)
 	var cfg := RunState.get_config()
-	for i in cfg.danger_levels.size():
+	for i in range(cfg.min_danger(), cfg.danger_levels.size()):
 		grid.add_child(_danger_card(cfg.get_danger(i)))
 	_update_danger_info()
 

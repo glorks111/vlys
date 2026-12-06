@@ -139,6 +139,14 @@ func get_danger(index: int) -> DangerLevelData:
 	return danger_levels[clampi(index, 0, danger_levels.size() - 1)]
 
 
+## Seçilebilir en düşük kademe: 0 (ek mekaniksiz) kaldırıldı, oyun Tehlike 1'den başlar
+const MIN_DANGER := 1
+
+
+func min_danger() -> int:
+	return mini(MIN_DANGER, max_danger())
+
+
 func max_danger() -> int:
 	return maxi(danger_levels.size() - 1, 0)
 

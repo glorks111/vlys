@@ -320,12 +320,12 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: ölümsüzlük açık")
 
 
-## --danger=<0-5>
+## --danger=<1-5>
 func _test_danger() -> int:
 	for arg in GameArgs.user():
 		if arg.begins_with("--danger="):
 			return arg.get_slice("=", 1).to_int()
-	return 0
+	return RunState.get_config().min_danger()
 
 
 ## --character=<id> (yoksa kaşif)
