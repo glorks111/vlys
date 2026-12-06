@@ -1,82 +1,193 @@
 class_name ApocalypseButton
 extends Button
-## Ana menü butonu: koyu metal panel, pas kenar, solda ikon. Üzerine gelince/dokununca
-## hafif büyür, zehir yeşili vurgu yanar ve ses çıkar. Parmakla rahat basılacak büyüklükte.
+## Menü butonu: eğik (paralelkenar) koyu metal panel, solda renkli şerit, üst kenarda ışık çizgisi.
+## primary: kan kırmızısı gradyan + nabız gibi atan parıltı + kayan parlama. tile: kare kutucuk
+## (ortada ikon, altında küçük yazı). Üzerine gelince/dokununca büyür, vurgu rengi yanar, ses çıkar.
 
 enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK }
 
-const ACCENT := Color("8fe03a")
+const ACCENT := Color("e8412f")
 const RUST := Color("8a3a24")
 
 var icon_kind: Icon = Icon.NONE
 var accent: Color = ACCENT
+var primary: bool = false
+var tile: bool = false
 var _hover_k: float = 0.0
 var min_size: Vector2 = Vector2(440, 76)
 var font_px: int = 30
+var skew: float = 16.0
 var _icon: Control
+var _bg: Control
+var _label: String = ""
+var _t: float = 0.0
 
 
-static func make(text_value: String, kind: Icon, primary: bool = false) -> ApocalypseButton:
+static func make(text_value: String, kind: Icon, is_primary: bool = false) -> ApocalypseButton:
 	var b := ApocalypseButton.new()
 	b.text = text_value
 	b.icon_kind = kind
-	if primary:
-		b.accent = Color("ff5a3c")
+	b.primary = is_primary
+	return b
+
+
+## Kare kutucuk (ikon + altında kısa yazı)
+static func make_tile(text_value: String, kind: Icon) -> ApocalypseButton:
+	var b := ApocalypseButton.make(text_value, kind)
+	b.tile = true
+	b.min_size = Vector2(112, 104)
+	b.font_px = 15
+	b.skew = 0.0
 	return b
 
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = min_size
+	add_theme_font_override("font", UiFonts.spaced(UiFonts.UI, 3 if not tile else 1))
 	add_theme_font_size_override("font_size", font_px)
-	add_theme_color_override("font_color", Color("e8e2da"))
+	add_theme_color_override("font_color", Color("efe6dc"))
 	add_theme_color_override("font_hover_color", Color.WHITE)
-	add_theme_color_override("font_pressed_color", accent)
-	add_theme_color_override("font_outline_color", Color("140e10"))
-	add_theme_constant_override("outline_size", 8)
+	add_theme_color_override("font_pressed_color", Color.WHITE)
+	add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	add_theme_constant_override("outline_size", 6)
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_theme_stylebox_override("normal", _style(false))
-	add_theme_stylebox_override("hover", _style(true))
-	add_theme_stylebox_override("pressed", _style(true, true))
-	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		var e := StyleBoxEmpty.new()
+		e.content_margin_left = 64 if not tile else 0
+		e.content_margin_right = 20 if not tile else 0
+		add_theme_stylebox_override(st, e)
+	if tile:   # yazıyı ikon katmanı çizer (ikonun altına)
+		_label = text
+		text = ""
+	_bg = Control.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.show_behind_parent = true
+	_bg.draw.connect(_draw_bg)
+	add_child(_bg)
 	_icon = Control.new()
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_icon.custom_minimum_size = Vector2(56, 56)
-	_icon.draw.connect(_draw_icon)
+	_icon.draw.connect(_draw_icon_layer)
 	add_child(_icon)
 	resized.connect(_layout)
 	_layout()
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
-	button_down.connect(func() -> void: _tween_scale(0.97))
-	button_up.connect(func() -> void: _tween_scale(1.05 if is_hovered() else 1.0))
+	button_down.connect(func() -> void: _tween_scale(0.96))
+	button_up.connect(func() -> void: _tween_scale(1.04 if is_hovered() else 1.0))
 	pressed.connect(func() -> void:
 		UiSound.click()
 		Settings.vibrate(15))
+	set_process(primary)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_bg.queue_redraw()
 
 
 func _layout() -> void:
 	pivot_offset = size * 0.5
-	_icon.position = Vector2(18, (size.y - 56) * 0.5)
-	_icon.size = Vector2(56, 56)
+	_bg.position = Vector2.ZERO
+	_bg.size = size
+	if tile:
+		_icon.position = Vector2.ZERO
+		_icon.size = size
+	else:
+		_icon.position = Vector2(skew + 14.0, (size.y - 56) * 0.5)
+		_icon.size = Vector2(56, 56)
+	_bg.queue_redraw()
+	_icon.queue_redraw()
 
 
-func _style(hover: bool, pressed_state: bool = false) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color("1e1c1f") if not hover else Color("2a2629")
-	if pressed_state:
-		s.bg_color = Color("141214")
-	s.border_color = accent if hover else RUST
-	s.set_border_width_all(3)
-	s.border_width_left = 10 if hover else 6
-	s.set_corner_radius_all(6)
-	s.corner_radius_top_left = 2
-	s.corner_radius_bottom_right = 2
-	s.shadow_color = Color(accent, 0.35) if hover else Color(0, 0, 0, 0.5)
-	s.shadow_size = 12 if hover else 6
-	s.content_margin_left = 70
-	s.content_margin_right = 24
-	return s
+func _panel_points(grow: float = 0.0) -> PackedVector2Array:
+	var w := size.x
+	var h := size.y
+	var k := skew
+	return PackedVector2Array([Vector2(k - grow, -grow), Vector2(w + grow, -grow), Vector2(w - k + grow, h + grow), Vector2(-grow, h + grow)])
+
+
+func _draw_bg() -> void:
+	var w := size.x
+	var h := size.y
+	var hk := _hover_k
+	var pressed_now := is_pressed() or button_pressed
+	# dış parıltı / gölge
+	if primary:
+		var pulse := 0.6 + 0.4 * sin(_t * 2.6)
+		for i in 4:
+			_bg.draw_colored_polygon(_panel_points(4.0 + i * 5.0), Color(0.95, 0.15, 0.08, (0.07 + 0.05 * hk) * pulse))
+	elif hk > 0.0:
+		for i in 3:
+			_bg.draw_colored_polygon(_panel_points(3.0 + i * 4.0), Color(accent, 0.08 * hk))
+	var sh := _panel_points()
+	for i in sh.size():
+		sh[i] += Vector2(4, 6)
+	_bg.draw_colored_polygon(sh, Color(0, 0, 0, 0.45))
+	# gövde: dikey gradyan
+	var top: Color
+	var bot: Color
+	if primary:
+		top = Color("e04030").lerp(Color("ff5a40"), hk)
+		bot = Color("6e0d0c")
+	else:
+		top = Color("2c2a2f").lerp(Color("3a3236"), hk)
+		bot = Color("111013")
+	if pressed_now:
+		top = top.darkened(0.25)
+		bot = bot.darkened(0.25)
+	var pts := _panel_points()
+	var a := 0.94 if not primary else 1.0
+	_bg.draw_polygon(pts, PackedColorArray([Color(top, a), Color(top, a), Color(bot, a), Color(bot, a)]))
+	# ince yatay fırçalanmış metal çizgileri
+	for i in int(h / 6.0):
+		var y := 3.0 + i * 6.0
+		var x0 := skew * (1.0 - y / h)
+		_bg.draw_line(Vector2(x0 + 2, y), Vector2(x0 + w - skew - 2, y), Color(1, 1, 1, 0.025), 1.0)
+	# üst kenar ışığı
+	_bg.draw_line(Vector2(skew + 3, 2), Vector2(w - 3, 2), Color(1, 1, 1, 0.22 if primary else 0.12), 2.0)
+	# kayan parlama (birincil buton)
+	if primary:
+		var sx := fmod(_t * 0.45, 1.6) * (w + 200.0) - 200.0
+		var band := PackedVector2Array([Vector2(sx, 0), Vector2(sx + 60, 0), Vector2(sx + 30, h), Vector2(sx - 30, h)])
+		var clipped := Geometry2D.intersect_polygons(band, pts)
+		for poly in clipped:
+			_bg.draw_colored_polygon(poly, Color(1, 0.9, 0.8, 0.13))
+	# sol vurgu şeridi
+	if not tile:
+		var sw := 7.0 + 3.0 * hk
+		var strip := PackedVector2Array([Vector2(skew, 0), Vector2(skew + sw, 0), Vector2(sw, h), Vector2(0, h)])
+		_bg.draw_colored_polygon(strip, Color("ffd2c0") if primary else accent.darkened(0.15 * (1.0 - hk)))
+	# kenar çizgisi
+	var border := Color(accent, 0.55 + 0.45 * hk) if not primary else Color("ff8a6a").lerp(Color.WHITE, hk * 0.5)
+	if not primary and hk == 0.0:
+		border = Color("4a2a26")
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	_bg.draw_polyline(closed, border, 2.0, true)
+	# kutucukta köşe perçinleri
+	if tile:
+		for c in [Vector2(7, 7), Vector2(w - 7, 7), Vector2(7, h - 7), Vector2(w - 7, h - 7)]:
+			_bg.draw_circle(c, 2.2, Color(1, 1, 1, 0.18))
+
+
+func _draw_icon_layer() -> void:
+	if tile:
+		var c := Vector2(size.x * 0.5 - 28.0, size.y * 0.40 - 28.0)
+		_icon.draw_set_transform(c)
+		_draw_icon()
+		_icon.draw_set_transform(Vector2.ZERO)
+		var f: Font = UiFonts.spaced(UiFonts.UI, 1)
+		var fs := font_px
+		var tw := f.get_string_size(_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if tw > size.x - 10.0:
+			fs = maxi(10, int(fs * (size.x - 10.0) / tw))
+			tw = f.get_string_size(_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var p := Vector2((size.x - tw) * 0.5, size.y - 13.0)
+		_icon.draw_string_outline(f, p, _label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.85))
+		_icon.draw_string(f, p, _label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("e8ddd0").lerp(Color.WHITE, _hover_k))
+	else:
+		_draw_icon()
 
 
 func _on_hover(on: bool) -> void:
@@ -84,7 +195,7 @@ func _on_hover(on: bool) -> void:
 		return
 	if on:
 		UiSound.hover()
-	_tween_scale(1.05 if on else 1.0)
+	_tween_scale(1.04 if on else 1.0)
 	var tw := create_tween()
 	tw.tween_method(_set_hover_k, _hover_k, 1.0 if on else 0.0, 0.15)
 
@@ -92,6 +203,7 @@ func _on_hover(on: bool) -> void:
 func _set_hover_k(v: float) -> void:
 	_hover_k = v
 	_icon.queue_redraw()
+	_bg.queue_redraw()
 
 
 func _tween_scale(target: float) -> void:
@@ -101,7 +213,7 @@ func _tween_scale(target: float) -> void:
 
 func _draw_icon() -> void:
 	var c := Vector2(28, 28)
-	var col := Color("cfc8c0").lerp(accent, _hover_k)
+	var col := Color("e2d8cc").lerp(Color.WHITE if primary else Color("ff7a5a"), _hover_k)
 	var ol := Color("140e10")
 	match icon_kind:
 		Icon.PLAY:
@@ -121,7 +233,7 @@ func _draw_icon() -> void:
 				var a := TAU * i / 8.0 + _hover_k * 0.6
 				_icon.draw_line(c + Vector2.from_angle(a) * 9.0, c + Vector2.from_angle(a) * 17.0, col, 6.0)
 			_icon.draw_circle(c, 12.0, col)
-			_icon.draw_circle(c, 5.0, Color("1e1c1f"))
+			_icon.draw_circle(c, 5.0, Color("1a181b"))
 		Icon.DAILY:   # takvim
 			_icon.draw_rect(Rect2(c + Vector2(-14, -12), Vector2(28, 26)), col)
 			_icon.draw_rect(Rect2(c + Vector2(-14, -12), Vector2(28, 8)), accent.darkened(0.2))

@@ -1,8 +1,8 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
-##   MenuBackground (sis, kızıl ay, yıkık şehir, ufukta zombiler, küller)
-##   TitleLogo (yıpranmış "DEADWAVE" + alt başlık)
-##   ApocalypseButton'lar: [Devam Et] / OYNA / BAŞARIMLAR & KİLİTLER / AYARLAR / [Çıkış]
+##   MenuBackground (kızıl ay, yıkık şehir, sisten gelen sürü, ay ışığında tüfekli hayatta kalan)
+##   Sağ sütun: TitleLogo ("DEADWAVE" metalik) + [Devam Et] + OYNA + kare kutucuklar
+##   Sol üst: elmas / en iyi dalga göstergeleri
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 
 var _buttons: VBoxContainer
@@ -25,44 +25,58 @@ func _ready() -> void:
 	add_child(margin)
 	var pad := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, 12)
+		pad.add_theme_constant_override("margin_" + side, 18)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(pad)
-	var root := VBoxContainer.new()
-	root.alignment = BoxContainer.ALIGNMENT_CENTER
-	root.add_theme_constant_override("separation", 10)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pad.add_child(root)
+	# Sol: sahne (kahraman + sürü, MenuBackground çizer). Sağ: logo + butonlar sütunu
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(row)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(left)
+	left.add_child(_chips())
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(600, 0)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 12)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(col)
 
 	var logo := TitleLogo.new()
-	logo.font_size = 100
+	logo.font_size = 124
 	logo.subtitle = tr("MENU_SUBTITLE")
-	root.add_child(logo)
+	col.add_child(logo)
 
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(center)
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 14)
-	center.add_child(_buttons)
-
+	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(_buttons)
 	if SaveManager.has_run_save():
-		_add_button(tr("MENU_CONTINUE").to_upper(), ApocalypseButton.Icon.CONTINUE, _on_continue)
-	_add_button(tr("MENU_PLAY").to_upper(), ApocalypseButton.Icon.PLAY, _on_play, true)
-	# ikinci sıra: iki sütunlu küçük butonlar
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 12)
-	_buttons.add_child(grid)
-	_add_small(grid, tr("MENU_DAILY"), ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
-	_add_small(grid, tr("MENU_SHELTER"), ApocalypseButton.Icon.SHELTER, SceneRouter.go_to.bind(GameConst.SCENE_SHELTER))
-	_add_small(grid, tr("MENU_CODEX"), ApocalypseButton.Icon.BOOK, SceneRouter.go_to.bind(GameConst.SCENE_CODEX))
-	_add_small(grid, tr("MENU_UNLOCKS").format({"n": Achievements.unlocked_count(), "m": Achievements.all().size()}),
-			ApocalypseButton.Icon.TROPHY, SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
-	_add_small(grid, tr("MENU_SETTINGS").to_upper(), ApocalypseButton.Icon.GEAR, _open_settings)
+		var cb := ApocalypseButton.make(tr("MENU_CONTINUE").to_upper(), ApocalypseButton.Icon.CONTINUE)
+		cb.min_size = Vector2(600, 66)
+		cb.font_px = 26
+		cb.pressed.connect(_on_continue)
+		_buttons.add_child(cb)
+	var play := ApocalypseButton.make(tr("MENU_PLAY").to_upper(), ApocalypseButton.Icon.PLAY, true)
+	play.min_size = Vector2(600, 92)
+	play.font_px = 40
+	play.pressed.connect(_on_play)
+	_buttons.add_child(play)
+	# kare kutucuklar: günlük, sığınak, kod defteri, başarımlar, ayarlar (+ masaüstünde çıkış)
+	var tiles := HBoxContainer.new()
+	tiles.add_theme_constant_override("separation", 10)
+	tiles.alignment = BoxContainer.ALIGNMENT_CENTER
+	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buttons.add_child(tiles)
+	_add_tile(tiles, tr("MENU_T_DAILY"), ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
+	_add_tile(tiles, tr("MENU_T_SHELTER"), ApocalypseButton.Icon.SHELTER, SceneRouter.go_to.bind(GameConst.SCENE_SHELTER))
+	_add_tile(tiles, tr("MENU_T_CODEX"), ApocalypseButton.Icon.BOOK, SceneRouter.go_to.bind(GameConst.SCENE_CODEX))
+	_add_tile(tiles, tr("MENU_T_AWARDS"), ApocalypseButton.Icon.TROPHY, SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))
+	_add_tile(tiles, tr("MENU_T_SETTINGS"), ApocalypseButton.Icon.GEAR, _open_settings)
 	if not (OS.has_feature("mobile") or OS.has_feature("web")):   # mobilde/web'de çıkış gereksiz
-		_add_small(grid, tr("MENU_QUIT").to_upper(), ApocalypseButton.Icon.EXIT, get_tree().quit)
+		_add_tile(tiles, tr("MENU_T_QUIT"), ApocalypseButton.Icon.EXIT, get_tree().quit)
 
 	var version := UiKit.label(_version_text(), 18, Color(1, 1, 1, 0.45), HORIZONTAL_ALIGNMENT_RIGHT)
 	version.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -79,18 +93,52 @@ func _ready() -> void:
 		_open_settings()
 
 
-func _add_button(text_value: String, kind: ApocalypseButton.Icon, action: Callable, primary: bool = false) -> void:
-	var b := ApocalypseButton.make(text_value, kind, primary)
-	b.pressed.connect(action)
-	_buttons.add_child(b)
-
-
-func _add_small(parent: Container, text_value: String, kind: ApocalypseButton.Icon, action: Callable) -> void:
-	var b := ApocalypseButton.make(text_value, kind)
-	b.min_size = Vector2(420, 62)
-	b.font_px = 24
+func _add_tile(parent: Container, text_value: String, kind: ApocalypseButton.Icon, action: Callable) -> void:
+	var b := ApocalypseButton.make_tile(text_value, kind)
 	b.pressed.connect(action)
 	parent.add_child(b)
+
+
+## Sol üst: elmas + en iyi dalga göstergeleri
+func _chips() -> Control:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_chip(str(int(SaveManager.meta.get("gems", 0))), true))
+	var best := int(SaveManager.meta["stats"].get("best_wave", 0))
+	if best > 0:
+		box.add_child(_chip(tr("MENU_BEST").format({"n": best}), false))
+	return box
+
+
+func _chip(text_value: String, gem: bool) -> Control:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.05, 0.04, 0.05, 0.75)
+	st.border_color = Color(0.55, 0.16, 0.12, 0.8)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(4)
+	st.content_margin_left = 40 if gem else 14
+	st.content_margin_right = 14
+	st.content_margin_top = 4
+	st.content_margin_bottom = 4
+	p.add_theme_stylebox_override("panel", st)
+	var l := UiKit.label(text_value, 20, Color("efe6dc"))
+	l.add_theme_font_override("font", UiFonts.spaced(UiFonts.UI, 2))
+	p.add_child(l)
+	if gem:   # elmas ikonu
+		var ic := Control.new()
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.position = Vector2(8, 6)
+		ic.draw.connect(func() -> void:
+			var c := Vector2(13, 12)
+			var pts := PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, -2), c + Vector2(0, 11), c + Vector2(-10, -2)])
+			ic.draw_colored_polygon(pts, Color("6fe0ff"))
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10), c + Vector2(10, -2), c + Vector2(0, -2)]), Color("c8f6ff"))
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2), c + Vector2(10, -2), c + Vector2(0, 11)]), Color("2fa8d8")))
+		p.add_child(ic)
+	return p
 
 
 ## Açılış: logo yukarıdan süzülür, butonlar sırayla belirir

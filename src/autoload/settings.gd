@@ -32,6 +32,11 @@ var _perf_t: float = 2.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_audio_buses()
+	# Tüm arayüzün yazı tipi: Oswald (tema varsayılanı + kodla çizilen metinler için yedek font)
+	ThemeDB.fallback_font = UiFonts.UI
+	var theme := load("res://assets/ui/main_theme.tres") as Theme
+	if theme:
+		theme.default_font = UiFonts.UI
 	load_settings()
 	_perf = GameArgs.has("--perf")
 	if GameArgs.has("--fps"):
