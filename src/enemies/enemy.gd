@@ -558,9 +558,7 @@ static func _spread_poison(at: Vector2, dps: float, duration: float) -> void:
 	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
 	var n := 0
 	for e in near:
-		if e._poison_t > 0.0:
-			continue
-		e.add_poison(dps * 0.8, minf(duration, 4.0))
+		e.add_poison(dps * 0.8, minf(duration, 4.0))   # zehirliyse süresini tazeler
 		n += 1
 		if n >= 2:
 			break
