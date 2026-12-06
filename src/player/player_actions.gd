@@ -81,6 +81,10 @@ func _end_ultimate() -> void:
 
 # ---------------- Kaçış ----------------
 
+func dash_cooldown_left() -> float:
+	return _dash_cd
+
+
 func try_dash() -> void:
 	if _dash_cd > 0.0 or not player.controls_enabled or player.is_dead:
 		return

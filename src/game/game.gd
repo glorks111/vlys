@@ -97,6 +97,14 @@ func _ready() -> void:
 	add_child(night_overlay)
 	print("[Vlys] Tehlike kademesi: %d" % RunState.danger)
 
+	if RunState.tutorial or "--tutorial" in OS.get_cmdline_user_args():
+		var tut := Tutorial.new()
+		tut.hud = hud
+		tut.player = player
+		tut.wave_manager = wave_manager
+		$UI.add_child(tut)
+		joystick.blocked_controls.append(tut.skip_button())
+
 	achievements = AchievementTracker.new()
 	add_child(achievements)
 	run_events = RunEvents.new()

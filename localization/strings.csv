@@ -363,3 +363,14 @@ SHELTER_ARMORY,Armory,Cephanelik
 SHELTER_ARMORY_DESC,+10 starting materials per level.,Seviye başına +10 başlangıç malzemesi.
 SHELTER_GARDEN,Garden,Bahçe
 SHELTER_GARDEN_DESC,+1 health regeneration per level.,Seviye başına +1 can yenilenmesi.
+TUT_SKIP,Skip,Atla
+TUT_MOVE,"Touch anywhere and drag to move!","Ekranın herhangi bir yerine dokun ve sürükle: hareket et!"
+TUT_KILL,"Your weapons fire on their own. Get close and kill zombies!","Silahların kendiliğinden ateş eder. Zombilere yaklaş ve öldür!"
+TUT_COLLECT,"Collect the green crystals: money + XP!","Yeşil kristalleri topla: para + XP!"
+TUT_ULTI,"Your RAGE is full! Tap ULTI!","ÖFKEN doldu! ULTİ düğmesine dokun!"
+TUT_DASH,"Tap DASH (or double-tap the screen) to dodge!","Kaçmak için KAÇ düğmesine dokun (ya da ekrana çift dokun)!"
+TUT_DONE,"Great! Now survive!","Harika! Şimdi hayatta kal!"
+HINT_LEVELUP,"Every level-up and every wave end gives you a free upgrade. Pick one!","Her seviye atlayışta ve dalga sonunda ücretsiz bir güçlendirme seçersin. Birini seç!"
+HINT_SHOP,"Buy weapons and items with materials. Two of the same weapon? Select one and MERGE it for a stronger tier!","Malzemeyle silah ve eşya al. Aynı silahtan iki tane mi var? Birini seç ve BİRLEŞTİR, daha güçlü olsun!"
+SETTINGS_TUTORIAL,Tutorial,Eğitim
+SETTINGS_TUTORIAL_PLAY,PLAY,OYNA

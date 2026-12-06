@@ -29,6 +29,7 @@ func _ready() -> void:
 ## Bekleyen tüm seviye atlamaları bitince `finished` yayılır.
 func open() -> void:
 	visible = true
+	TutorialHint.show_once(self, "levelup", tr("HINT_LEVELUP"))
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.15)
 	_next()

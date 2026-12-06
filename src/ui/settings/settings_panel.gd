@@ -58,6 +58,14 @@ func _build() -> void:
 		UiSound.click()
 		Settings.set_option("locale", "en" if Settings.locale == "tr" else "tr"))
 	lang.add_child(lb)
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path == GameConst.SCENE_MAIN_MENU:   # run sırasında değil, yalnızca menüden
+		var tut := _row(tr("SETTINGS_TUTORIAL"))
+		var tb := UiKit.button(tr("SETTINGS_TUTORIAL_PLAY"), 24, Vector2(220, 60), Color("3f6a8a"))
+		tb.pressed.connect(func() -> void:
+			UiSound.click()
+			Tutorial.start_run())
+		tut.add_child(tb)
 	var close := ApocalypseButton.make(tr("BTN_CLOSE"), ApocalypseButton.Icon.NONE)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close)

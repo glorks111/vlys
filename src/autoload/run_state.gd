@@ -4,6 +4,7 @@ extends Node
 
 const WAVE_CONFIG: WaveConfig = preload("res://data/difficulty/wave_config.tres")
 
+var tutorial: bool = false   ## ilk açılış eğitimi bu run'da çalışıyor
 var is_active: bool = false
 var character_id: StringName = &""
 var danger: int = 0            ## Tehlike kademesi 0-5 (data/danger/danger_<n>.tres)
@@ -48,6 +49,7 @@ var _rules_level: int = -1
 
 func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	is_active = true
+	tutorial = false
 	character_id = p_character_id
 	danger = clampi(p_danger, 0, WAVE_CONFIG.max_danger())
 	_rules_cache = {}

@@ -161,6 +161,18 @@ jobs:
             grep -q "\[Vlys\] $m" smoke10.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
+      - name: Duman testi 11 (ilk açılış eğitimi)
+        run: |
+          timeout 180 ~/godot/godot --headless --fixed-fps 60 --quit-after 2700 res://src/game/game.tscn -- --tutorial --auto --god 2>&1 | tee smoke11.log || true
+          grep "\[Vlys\] Eğitim" smoke11.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke11.log; then
+            echo "::error::Eğitim testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          for m in "Eğitim başladı" "Eğitim adımı: KILL" "Eğitim adımı: COLLECT" "Eğitim adımı: ULTI" "Eğitim adımı: DASH" "Eğitim tamamlandı"; do
+            grep -q "\[Vlys\] $m" smoke11.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+
       - name: Duman testi 2 (7. dalga - tüm düşman türleri + elit, Mühendis tareti)
         run: |
           timeout 300 ~/godot/godot --headless --fixed-fps 60 --quit-after 3300 res://src/game/game.tscn -- --test-wave=7 --god --character=engineer 2>&1 | tee smoke2.log || true
@@ -263,6 +275,8 @@ jobs:
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 200 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@40 2>&1 | grep "\[Vlys\]" || true
           done
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 110 res://src/game/game.tscn -- --tutorial --god --shot=$S/tutorial.png@95 2>&1 | grep "\[Vlys\]" || true
           for scr in daily codex shelter; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 50 res://src/ui/meta/${scr}_screen.tscn -- --shot=$S/meta_$scr.png@40 2>&1 | grep "\[Vlys\]" || true
