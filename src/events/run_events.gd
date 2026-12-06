@@ -41,9 +41,9 @@ static func give_random_item(max_rarity: int) -> ItemData:
 		pool.append(it)
 	if pool.is_empty():
 		return null
-	var it := pool[RunState.rng.randi() % pool.size()]
-	RunState.add_item(String(it.id))
-	return it
+	var pick := pool[RunState.rng.randi() % pool.size()]
+	RunState.add_item(String(pick.id))
+	return pick
 
 
 func _enter_tree() -> void:

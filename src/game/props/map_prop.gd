@@ -14,19 +14,19 @@ var _flash: float = 0.0
 
 
 static func clear_all() -> void:
-	for p in active.duplicate():
+	for p: MapProp in active.duplicate():
 		p.queue_free()
 	active.clear()
 
 
 static func hit_circle(center: Vector2, r: float) -> void:
-	for p in active.duplicate():
+	for p: MapProp in active.duplicate():
 		if not p.broken and center.distance_to(p.global_position) <= r + p.radius:
 			p.hit()
 
 
 static func hit_segment(a: Vector2, b: Vector2, half_width: float) -> void:
-	for p in active.duplicate():
+	for p: MapProp in active.duplicate():
 		if p.broken:
 			continue
 		var c := Geometry2D.get_closest_point_to_segment(p.global_position, a, b)
@@ -35,7 +35,7 @@ static func hit_segment(a: Vector2, b: Vector2, half_width: float) -> void:
 
 
 static func hit_sector(origin: Vector2, dir: Vector2, r: float, half_angle: float) -> void:
-	for p in active.duplicate():
+	for p: MapProp in active.duplicate():
 		if p.broken:
 			continue
 		var to_p := p.global_position - origin
