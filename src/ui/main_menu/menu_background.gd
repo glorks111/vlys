@@ -19,10 +19,10 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_rng.seed = 4141
 	_sky = ColorRect.new()
-	_sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
@@ -30,12 +30,12 @@ func _ready() -> void:
 	_sky.material = mat
 	add_child(_sky)
 	_city = Control.new()
-	_city.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_city.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_city.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_city.draw.connect(_draw_city)
 	add_child(_city)
 	_fx = Control.new()
-	_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fx.draw.connect(_draw_fx)
 	add_child(_fx)

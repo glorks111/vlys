@@ -15,7 +15,7 @@ func _ready() -> void:
 
 	var margin := SafeAreaMargin.new()
 	margin.extra_margin = 4
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 	var pad := MarginContainer.new()

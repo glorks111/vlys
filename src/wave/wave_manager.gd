@@ -79,6 +79,7 @@ func start_wave(p_wave: int) -> void:
 	_boss_wave = config.is_boss_wave(wave)
 	if _boss_wave:
 		_schedule_bosses()
+	Events.wave_started.emit(wave, time_left)
 
 
 ## Boss dalgası: dalga başlar başlamaz boss gelir (Tehlike 5 final dalgasında iki farklı boss)
@@ -116,7 +117,6 @@ func _on_enemy_killed(enemy: Node2D, pos: Vector2) -> void:
 	Fx.text(pos + Vector2(0, -e.radius * 2.0), tr("BOSS_DEFEATED"), Color("ffd84a"), true)
 	Events.screen_shake_requested.emit(0.7, 0.5)
 	bosses.erase(e)
-	Events.wave_started.emit(wave, time_left)
 
 
 func stop() -> void:
