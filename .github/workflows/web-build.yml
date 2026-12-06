@@ -65,6 +65,15 @@ jobs:
           mv build/web/vlys-$SHA.html build/web/index.html
           ls -la build/web
 
+      - name: Android test imza anahtarı (önbellek)
+        # Anahtar repoya konmaz: ilk derlemede üretilir, Actions önbelleğinde saklanıp her derlemede aynısı kullanılır
+        # (böylece yeni APK eskisinin üstüne kurulur). Önbellek silinirse yeni anahtar üretilir.
+        id: keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/deadwave-keystore
+          key: deadwave-test-keystore-v1
+
       - name: Android APK export et
         # Gradle'sız hazır yayın şablonu, sabit test anahtarıyla imzalı APK (yeni sürüm eskisinin üstüne kurulur).
         # Repo secret'ı ANDROID_KEYSTORE_B64 varsa o anahtar kullanılır (Play Store). İndirme: <site>/deadwave.apk
@@ -77,7 +86,13 @@ jobs:
             echo "$KS_B64" | base64 -d > ~/release.keystore
             KS=$HOME/release.keystore; ALIAS=$KS_ALIAS; PASS=$KS_PASS
           else
-            KS=$PWD/android/deadwave-test.keystore; ALIAS=deadwave; PASS=deadwave
+            KS=$HOME/deadwave-keystore/test.keystore; ALIAS=deadwave; PASS=deadwave
+            if [ ! -f "$KS" ]; then
+              mkdir -p ~/deadwave-keystore
+              keytool -genkeypair -keystore "$KS" -storepass "$PASS" -keypass "$PASS" -alias "$ALIAS" \
+                -dname "CN=Deadwave Test,O=Deadwave,C=TR" -keyalg RSA -keysize 2048 -validity 10000 > /dev/null 2>&1
+              echo "Yeni test anahtarı üretildi"
+            fi
           fi
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.5.tres <<EOT
