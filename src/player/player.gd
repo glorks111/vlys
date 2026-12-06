@@ -258,6 +258,8 @@ func grant_invulnerability(t: float) -> void:
 ## crowd: zombi teması. Darbe sonrası dokunulmazlığı yok sayar (her zombi kendi aralığıyla vurur);
 ## bunun yerine saniyede en fazla contact_hits_per_second(dalga) vuruş geçer. Kaçış/ulti dokunulmazlığı engeller. Sarsıntı/titreşim yine darbe aralığıyla sınırlı.
 func take_damage(amount: float, crowd: bool = false) -> void:
+	var tag := damage_tag if damage_tag != "" else "diğer"   # her çağrıda tüketilir (engellense de)
+	damage_tag = ""
 	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or (_invuln_timer > 0.0 and not crowd):
 		return
 	if crowd:
@@ -266,8 +268,6 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 			return   # bu saniyenin kalabalık sınırı doldu
 		_contact_tokens -= 1.0
 		contact_hits += 1
-	var tag := damage_tag if damage_tag != "" else "diğer"
-	damage_tag = ""
 	var feedback := _invuln_timer <= 0.0
 	_invuln_timer = invulnerability_time
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
