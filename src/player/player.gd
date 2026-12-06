@@ -14,7 +14,7 @@ extends CharacterBody2D
 
 @export_group("Can")
 @export var base_max_hp: float = 10.0
-@export var invulnerability_time: float = 0.35   ## hasar sonrası kısa dokunulmazlık
+@export var invulnerability_time: float = 0.22   ## hasar sonrası kısa dokunulmazlık
 @export var base_pickup_radius: float = 110.0
 
 var stats: StatBlock = StatBlock.new()   ## toplam statlar (Aşama 5'te karakter + eşya + level-up)

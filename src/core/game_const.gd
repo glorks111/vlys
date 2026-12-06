@@ -67,7 +67,7 @@ const STAT_NAME_KEYS := {
 const PERCENT_STATS := [&"life_steal", &"damage_pct", &"attack_speed_pct", &"crit_chance", &"dodge", &"move_speed_pct"]
 
 ## Üst sınırlar (yoksa sınırsız)
-const STAT_CAPS := {&"dodge": 60.0, &"life_steal": 50.0, &"crit_chance": 100.0}
+const STAT_CAPS := {&"dodge": 50.0, &"life_steal": 25.0, &"crit_chance": 100.0}
 
 # ---------------- Görsel palet (yer tutucu şekiller için) ----------------
 const COLOR_OUTLINE := Color("2b1d2e")

@@ -119,7 +119,6 @@ func _choose(index: int) -> void:
 		RunState.pending_wave_rewards -= 1
 	else:
 		RunState.pending_level_ups -= 1
-	RunState.levelup_reroll_count = 0
 	Settings.vibrate(20)
 	_next()
 

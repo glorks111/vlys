@@ -6,14 +6,14 @@ extends Node2D
 ## - KOMBO: hasar almadan art arda öldürme. 50+ malzeme bonusu, her 100'de kısa yavaş çekim.
 
 const RAGE_MAX := 100.0
-const RAGE_PER_KILL := 1.2
-const RAGE_PER_ELITE := 12.0
+const RAGE_PER_KILL := 0.45
+const RAGE_PER_ELITE := 8.0
 const RAGE_PER_BOSS_HIT := 0.0
-const RAGE_ON_DAMAGE := 6.0
+const RAGE_ON_DAMAGE := 3.0
 const DASH_SPEED := 1450.0
 const DASH_TIME := 0.16
-const DASH_COOLDOWN := 2.2
-const DASH_INVULN := 0.32
+const DASH_COOLDOWN := 3.2
+const DASH_INVULN := 0.2
 const COMBO_TIMEOUT := 3.0
 
 var player: Player

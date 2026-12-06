@@ -9,10 +9,10 @@ extends Resource
 @export var price_growth_per_wave: float = 0.08           ## fiyat × (1 + (dalga-1) × bu)
 @export_range(0.0, 1.0) var sell_ratio: float = 0.4       ## silah satış oranı
 @export_group("Yenileme")
-@export var reroll_base: int = 1
-@export var reroll_base_per_wave: float = 0.5
-@export var reroll_step: int = 1
-@export var reroll_step_per_wave: float = 0.25
+@export var reroll_base: int = 2
+@export var reroll_base_per_wave: float = 0.75
+@export var reroll_step: int = 2
+@export var reroll_step_per_wave: float = 0.5
 @export_group("Nadirlik / tier (dalga başına, Şans ile çarpılır)")
 @export var rare_per_wave: float = 0.035
 @export var rare_max: float = 0.5

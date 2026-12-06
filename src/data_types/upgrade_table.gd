@@ -16,8 +16,8 @@ extends Resource
 @export var legendary_max: float = 0.08
 
 @export_group("Yenileme")
-@export var reroll_base_cost: int = 2
-@export var reroll_cost_per_wave: float = 0.5
+@export var reroll_base_cost: int = 3
+@export var reroll_cost_per_wave: float = 0.8
 
 
 func roll_rarity(wave: int, luck: float, rng: RandomNumberGenerator) -> int:
@@ -58,4 +58,5 @@ func roll_options(count: int, wave: int, luck: float, rng: RandomNumberGenerator
 
 
 func reroll_cost(wave: int, reroll_count: int) -> int:
-	return int(ceil((reroll_base_cost + wave * reroll_cost_per_wave) * (reroll_count + 1)))
+	# her yenileme bir öncekinden belirgin pahalı (1×, 2.5×, 4×, ...); sayaç dalga boyunca sıfırlanmaz
+	return int(ceil((reroll_base_cost + wave * reroll_cost_per_wave) * (1.0 + reroll_count * 1.5)))

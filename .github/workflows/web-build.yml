@@ -124,7 +124,7 @@ jobs:
       - name: Duman testi 1 (1-5. dalgalar, level-up + mağaza otomatik)
         # Sabit 60 FPS: 5 dalga × 30 sn = 150 sn oyun süresi. Malzeme, XP, level-up, dalga ödülü, banka, mağaza çalışır.
         run: |
-          timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 9300 res://src/game/game.tscn -- --auto --god 2>&1 | tee smoke.log || true
+          timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 9300 res://src/game/game.tscn -- --auto --god --full-rage 2>&1 | tee smoke.log || true
           grep "\[Vlys\]" smoke.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke.log; then
             echo "::error::Oyun çalışırken hata oluştu (yukarıya bakın)"
