@@ -9,7 +9,7 @@ var _frame: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for arg in OS.get_cmdline_user_args():
+	for arg in GameArgs.user():
 		if arg.begins_with("--shot="):
 			var spec := arg.substr(7)
 			var at := spec.rfind("@")

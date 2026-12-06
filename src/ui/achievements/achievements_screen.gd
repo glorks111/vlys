@@ -59,7 +59,7 @@ func _ready() -> void:
 	_unlocks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_unlocks.add_theme_constant_override("separation", 8)
 	content.add_child(_unlocks)
-	if "--unlocks-tab" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+	if "--unlocks-tab" in GameArgs.user():   # CI ekran görüntüsü
 		_tab = 1
 
 	var bar := HBoxContainer.new()

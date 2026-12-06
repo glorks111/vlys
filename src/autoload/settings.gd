@@ -25,12 +25,17 @@ var _fps_bad_windows: int = 0
 var _fps_layer: CanvasLayer
 var _fps_label: Label
 var _fps_t: float = 0.0
+var _perf: bool = false
+var _perf_t: float = 2.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_audio_buses()
 	load_settings()
+	_perf = GameArgs.has("--perf")
+	if GameArgs.has("--fps"):
+		show_fps = true
 	apply()
 
 
@@ -81,7 +86,7 @@ func apply() -> void:
 
 func _apply_quality() -> void:
 	var low := quality == "low" or (quality == "auto" and _auto_dropped) \
-		or "--low-gfx" in OS.get_cmdline_user_args()
+		or "--low-gfx" in GameArgs.user()
 	if low == low_graphics and DrawUtil.shading == not low:
 		return
 	low_graphics = low
@@ -112,6 +117,11 @@ func _process(delta: float) -> void:
 				_auto_dropped = true
 				print("[Vlys] Otomatik grafik: FPS düşük (%.0f), düşük kaliteye geçildi" % fps)
 				_apply_quality()
+	if _perf:
+		_perf_t -= delta
+		if _perf_t <= 0.0:
+			_perf_t = 2.0
+			_log_perf()
 	if _fps_label:
 		_fps_t -= delta
 		if _fps_t <= 0.0:
@@ -119,6 +129,19 @@ func _process(delta: float) -> void:
 			var f := Engine.get_frames_per_second()
 			_fps_label.text = "%d FPS" % f
 			_fps_label.modulate = Color("8fe03a") if f >= 50 else (Color("ffd84a") if f >= 30 else Color("ff5a4a"))
+
+
+## --perf: her 2 sn'de bir kare süresi dökümü (Web: ?perf). Hangi kısmın yavaş olduğunu bulmak için.
+func _log_perf() -> void:
+	var enemies := Enemy.active.size()
+	print("[Vlys] Perf fps=%d process=%.1fms physics=%.1fms nodes=%d draw_calls=%d prims=%d enemies=%d pickups=%d" % [
+		Engine.get_frames_per_second(),
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		enemies, MaterialPickup.all.size()])
 
 
 func _update_fps_label() -> void:

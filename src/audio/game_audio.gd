@@ -66,8 +66,7 @@ func _on_wave_finished(_wave: int) -> void:
 
 
 func _on_player_damaged(_amount: float) -> void:
-	Sfx.play(&"player_hurt")
-	GameFeel.hitstop(0.05, 0.15)
+	Sfx.play(&"player_hurt")   # hitstop yok: kalabalıkta sık hasar takılma gibi hissettiriyordu
 
 
 func _on_run_ended(victory: bool) -> void:

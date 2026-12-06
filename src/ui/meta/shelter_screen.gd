@@ -12,7 +12,7 @@ func _ready() -> void:
 	_row = HBoxContainer.new()
 	_row.add_theme_constant_override("separation", 14)
 	center.add_child(_row)
-	if "--shelter-test" in OS.get_cmdline_user_args():   # CI: elmas ver, her yapıyı bir kez geliştir
+	if "--shelter-test" in GameArgs.user():   # CI: elmas ver, her yapıyı bir kez geliştir
 		SaveManager.add_gems(400)
 		for id in MetaProgress.BUILDINGS:
 			MetaProgress.upgrade_building(id)

@@ -54,7 +54,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	# Sahne doğrudan (F6) çalıştırılırsa test için yeni run başlat.
-	if not RunState.is_active and "--daily" in OS.get_cmdline_user_args():
+	if not RunState.is_active and "--daily" in GameArgs.user():
 		MetaProgress.start_daily_run()
 		RunEvents.no_offers = true
 		_apply_test_args()
@@ -69,7 +69,7 @@ func _ready() -> void:
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
-	if "--test-t4" in OS.get_cmdline_user_args():   # CI: Tier IV güçleri + sinerjiler + efsanevi eşyalar
+	if "--test-t4" in GameArgs.user():   # CI: Tier IV güçleri + sinerjiler + efsanevi eşyalar
 		RunState.weapons = [{"family": "pistol", "tier": 4}, {"family": "molotov", "tier": 4}, {"family": "smg", "tier": 4},
 			{"family": "flamethrower", "tier": 4}, {"family": "machete", "tier": 4}, {"family": "revolver", "tier": 4}]
 		for id in ["gunpowder", "magnet_glove", "adrenaline", "shelter_map", "vaccine", "bloody_bag"]:
@@ -97,7 +97,7 @@ func _ready() -> void:
 	add_child(night_overlay)
 	print("[Vlys] Tehlike kademesi: %d" % RunState.danger)
 
-	if RunState.tutorial or "--tutorial" in OS.get_cmdline_user_args():
+	if RunState.tutorial or "--tutorial" in GameArgs.user():
 		var tut := Tutorial.new()
 		tut.hud = hud
 		tut.player = player
@@ -187,7 +187,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 		RunState.materials, leftover, RunState.level])
 	RunState.bank_leftovers(leftover)
 	achievements.on_wave_finished(finished_wave, player)
-	if "--end-after-wave" in OS.get_cmdline_user_args():   # CI: run sonu (elmas, kod defteri, günlük skor)
+	if "--end-after-wave" in GameArgs.user():   # CI: run sonu (elmas, kod defteri, günlük skor)
 		_clear_battlefield()
 		_end_run(false)
 		return
@@ -292,7 +292,7 @@ func _end_run(victory: bool) -> void:
 ## Test / CI için: godot res://src/game/game.tscn -- --test-wave=7
 func _apply_test_args() -> void:
 	print("[Vlys] Test: karakter %s" % RunState.character_id)
-	for arg in OS.get_cmdline_user_args():
+	for arg in GameArgs.user():
 		if arg.begins_with("--test-wave="):
 			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
@@ -322,7 +322,7 @@ func _apply_test_args() -> void:
 
 ## --danger=<0-5>
 func _test_danger() -> int:
-	for arg in OS.get_cmdline_user_args():
+	for arg in GameArgs.user():
 		if arg.begins_with("--danger="):
 			return arg.get_slice("=", 1).to_int()
 	return 0
@@ -330,7 +330,7 @@ func _test_danger() -> int:
 
 ## --character=<id> (yoksa kaşif)
 func _test_character() -> String:
-	for arg in OS.get_cmdline_user_args():
+	for arg in GameArgs.user():
 		if arg.begins_with("--character="):
 			return arg.get_slice("=", 1)
 	return CharacterDB.DEFAULT_ID

@@ -11,6 +11,7 @@ var _last_played: Dictionary = {}   # stream instance id -> msec
 var _music: AudioStreamPlayer
 var sfx_cache: Dictionary = {}   ## Sfx kayıt defterinin yüklenmiş sesleri (statik değil: kapanışta düğümle birlikte serbest kalır)
 var _hitstop_active: bool = false
+var _last_hitstop_ms: int = -100000
 ## Ekransız (CI) çalışmada ses donanımı yok: oynatmalar kapanışta serbest kalmayıp sızıntı uyarısı
 ## verdiği için sesler yüklenir (doğrulanır) ama çalınmaz.
 var _silent: bool = DisplayServer.get_name() == "headless"
@@ -79,6 +80,11 @@ func stop_music(fade_time: float = 0.6) -> void:
 func hitstop(duration: float, scale: float = 0.05) -> void:
 	if _hitstop_active or not is_equal_approx(Engine.time_scale, 1.0) or get_tree().paused:
 		return
+	# Sık tekrarlanan hitstop takılma gibi hissedilir: boss dışı en fazla 2.5 sn'de bir
+	var now := Time.get_ticks_msec()
+	if duration < 0.15 and now - _last_hitstop_ms < 2500:
+		return
+	_last_hitstop_ms = now
 	_hitstop_active = true
 	Engine.time_scale = scale
 	get_tree().create_timer(duration, true, false, true).timeout.connect(_end_hitstop.bind(scale))

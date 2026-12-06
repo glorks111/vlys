@@ -66,9 +66,9 @@ func _ready() -> void:
 	_map = String(SaveManager.meta.get("last_map", "city"))
 	if not _map in MapDB.IDS:
 		_map = "city"
-	if "--map-step" in OS.get_cmdline_user_args():
+	if "--map-step" in GameArgs.user():
 		_show_maps()
-	elif "--danger-step" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+	elif "--danger-step" in GameArgs.user():   # CI ekran görüntüsü
 		_danger = 4
 		_show_dangers()
 	else:

@@ -13,7 +13,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	# İlk açılış: menü yerine doğrudan eğitim run'ına gir (yalnızca hiç oynamamış oyuncu; CI argümanlıyken değil)
-	if not Tutorial.is_done() and OS.get_cmdline_user_args().is_empty() \
+	if not Tutorial.is_done() and GameArgs.user().is_empty() \
 			and int(SaveManager.meta["stats"]["runs"]) == 0 and not SaveManager.has_run_save():
 		Tutorial.start_run.call_deferred()
 		return
@@ -77,7 +77,7 @@ func _ready() -> void:
 	add_child(version)
 
 	_intro(logo)
-	if "--open-settings" in OS.get_cmdline_user_args():   # CI ekran görüntüsü
+	if "--open-settings" in GameArgs.user():   # CI ekran görüntüsü
 		_open_settings()
 
 
