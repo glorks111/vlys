@@ -242,6 +242,10 @@ func _queue_group(data: EnemyData, count: int, hp_ratio: float = 1.0) -> void:
 	if player == null or arena == null or data == null or count <= 0:
 		return
 	var pos := arena.random_edge_point(RunState.rng, player.global_position, 380.0, 80.0)
+	# Bir kısmı oyuncunun çevresindeki halkada doğar (X işaretiyle önceden belli): kaçarak hep uzak kalmak olmasın
+	if RunState.rng.randf() < config.near_spawn_chance(wave):
+		pos = arena.clamp_inside(player.global_position + Vector2.from_angle(RunState.rng.randf() * TAU) \
+				* RunState.rng.randf_range(config.near_spawn_min, config.near_spawn_max), 80.0)
 	var telegraph := telegraph_time()
 	if data.behavior == EnemyData.Behavior.DIGGER:   # kazıcı: oyuncunun yakınında yerden çıkar
 		pos = arena.clamp_inside(player.global_position + Vector2.from_angle(RunState.rng.randf() * TAU) * RunState.rng.randf_range(210.0, 320.0), 60.0)

@@ -72,6 +72,14 @@ extends Resource
 ## taban + dalga_başına × (dalga-1). Erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
 @export var contact_hits_base: float = 2.0
 @export var contact_hits_per_wave: float = 0.25
+@export_group("Doğma yeri")
+## Grubun oyuncu çevresindeki halkada doğma ihtimali: baş + dalga_başına × (dalga-1), en fazla tavan.
+## Geri kalanı arena kenarından gelir. Halka X işaretiyle önceden gösterilir.
+@export var near_spawn_start: float = 0.0
+@export var near_spawn_per_wave: float = 0.0
+@export var near_spawn_max_chance: float = 0.0
+@export var near_spawn_min: float = 420.0
+@export var near_spawn_max: float = 650.0
 ## Can çalma en fazla bu aralıkla 1 can verir (saniyede ~1/aralık can sınırı)
 @export var life_steal_interval: float = 0.15
 @export_group("Malzeme ve XP")
@@ -155,6 +163,10 @@ func min_danger() -> int:
 
 func material_drop_chance(wave: int) -> float:
 	return clampf(material_drop_start - material_drop_per_wave * float(wave - 1), material_drop_min, 1.0)
+
+
+func near_spawn_chance(wave: int) -> float:
+	return clampf(near_spawn_start + near_spawn_per_wave * float(wave - 1), 0.0, near_spawn_max_chance)
 
 
 func contact_hits_per_second(wave: int) -> float:
