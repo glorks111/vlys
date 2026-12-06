@@ -1,0 +1,56 @@
+name: Denge ölçümü (bot, ölümsüzlük yok)
+
+# Oyunu otomatik oyuncuyla ölümlü oynatır ve dalga başına ekonomi/güç/hasar ölçer.
+# still = ortada sabit duran oyuncu, kite = sürekli dolaşan oyuncu. Sonuçlar iş günlüğünde "[Denge]" satırları.
+on:
+  push:
+    branches: [ccr-397786e5-75z512]
+    paths: ["src/**", "data/**", ".github/workflows/balance.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: balance
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.5.1
+
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [still, kite]
+        character: [veteran, butcher, courier, medic]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot önbelleği
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web-android
+
+      - name: Godot indir (önbellek yoksa)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+
+      - name: Projeyi içe aktar
+        run: ~/godot/godot --headless --import > import.log 2>&1 || true
+
+      - name: Denge botu (${{ matrix.mode }} / ${{ matrix.character }})
+        run: |
+          timeout 1800 ~/godot/godot --headless --fixed-fps 60 res://src/game/game.tscn -- \
+            --balance=${{ matrix.mode }} --character=${{ matrix.character }} > bal.log 2>&1 || true
+          grep -hE "SCRIPT ERROR|Parse Error|Invalid call|Invalid access" bal.log | head -20 || true
+          grep "\[Denge\]" bal.log
+          grep -q "\[Denge\] SONUÇ" bal.log || { echo "::error::Denge botu sonuç vermedi"; tail -50 bal.log; exit 1; }

@@ -301,6 +301,13 @@ func _apply_test_args() -> void:
 		elif arg == "--auto":
 			_auto_test = true
 			player.auto_move = true
+		elif arg.begins_with("--balance"):
+			_auto_test = true   # seçimler + mağaza otomatik, ölümsüzlük yok
+			var mode := arg.get_slice("=", 1) if "=" in arg else "still"
+			player.auto_move = mode == "kite"
+			var probe := BalanceProbe.new()
+			add_child(probe)
+			probe.setup(player, mode)
 		elif arg == "--auto-stats":
 			_auto_stats = true
 		elif arg == "--weak-bosses":

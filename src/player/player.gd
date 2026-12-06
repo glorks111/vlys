@@ -39,6 +39,8 @@ var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı em
 var _invuln_timer: float = 0.0     ## darbe sonrası kısa dokunulmazlık
 var _granted_timer: float = 0.0    ## kaçış/ulti/aşı dokunulmazlığı (her hasarı engeller)
 var _contact_tokens: float = 2.0   ## kalabalık sınırı: her temas vuruşu 1 jeton harcar
+var contact_attempts: int = 0      ## denge ölçümü: zombi temas denemesi / geçen vuruş
+var contact_hits: int = 0
 var _regen_timer: float = 0.0
 var speed_mult: float = 1.0          ## ulti vb. geçici hız çarpanı
 var fire_rate_mult: float = 1.0      ## ulti: silah ateş hızı çarpanı
@@ -252,9 +254,11 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or (_invuln_timer > 0.0 and not crowd):
 		return
 	if crowd:
+		contact_attempts += 1
 		if _contact_tokens < 1.0:
 			return   # bu saniyenin kalabalık sınırı doldu
 		_contact_tokens -= 1.0
+		contact_hits += 1
 	var feedback := _invuln_timer <= 0.0
 	_invuln_timer = invulnerability_time
 	if randf() * 100.0 < stats.get_capped(&"dodge"):

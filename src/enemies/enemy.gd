@@ -43,6 +43,7 @@ var _knockback: Vector2 = Vector2.ZERO
 var _knockback_resistance: float = 0.0
 var _attack_timer: float = 0.0
 var _contact_cd: float = 0.0   ## bu zombinin bir sonraki temas vuruşuna kalan süre
+var spawn_frame: int = 0       ## doğduğu fizik karesi (denge ölçümü: öldürme süresi)
 var _state: AiState = AiState.MOVE
 var _state_timer: float = 0.0
 var _charge_dir: Vector2 = Vector2.ZERO
@@ -86,6 +87,7 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	_knockback_resistance = data.knockback_resistance
 	_attack_timer = data.attack_cooldown * randf_range(0.5, 1.0)
 	_contact_cd = 0.0
+	spawn_frame = Engine.get_physics_frames()
 	_state = AiState.MOVE
 	_strafe_sign = 1.0 if randf() < 0.5 else -1.0
 	visual.species = data.species
