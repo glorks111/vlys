@@ -27,6 +27,7 @@ extends EntityVisual
 
 var _walk_phase: float = 0.0
 var _motion: float = 0.0
+var _idle_t: float = 0.0
 
 
 ## Karakter verisinden renkleri ve aksesuarı alır
@@ -51,55 +52,93 @@ func set_motion(velocity_ratio: Vector2) -> void:
 func _process(delta: float) -> void:
 	if _motion > 0.05:
 		_walk_phase += delta * (9.0 + 7.0 * _motion)
-		queue_redraw()
 	elif _walk_phase != 0.0:
 		_walk_phase = 0.0
-		queue_redraw()
+	_idle_t += delta   # nefes alma (dururken hafif esneme)
+	queue_redraw()
 
 
 func _draw() -> void:
 	var s := size_scale
 	var swing := sin(_walk_phase) * _motion
-	var bob := -absf(sin(_walk_phase)) * 3.0 * _motion   # yürürken hafif zıplama
+	var bob := -absf(sin(_walk_phase)) * 3.5 * _motion   # yürürken hafif zıplama
+	# Squash & stretch: adım yere basınca basık, havadayken uzun; dururken nefes
+	var stretch := cos(_walk_phase * 2.0) * 0.07 * _motion
+	if _motion <= 0.05:
+		stretch = sin(_idle_t * 2.6) * 0.022
+	var sy := 1.0 + stretch
+	var sx := 1.0 - stretch * 0.8
 
-	# Gölge (zıplamadan etkilenmez)
+	# Yumuşak gölge (zıpladıkça küçülür ve açılır)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
-	_ellipse(Vector2(0, 31), 19.0, 5.5, Color(0, 0, 0, 0.25), false)
+	var lift := -bob / 3.5
+	DrawUtil.soft_shadow(self, Vector2(0, 31), 18.0 - lift * 3.0, 5.5 - lift, 1.15 - lift * 0.35)
 
-	# Geri kalan her şey bakış yönüne göre aynalanır
-	draw_set_transform(Vector2(0, bob * s), 0.0, Vector2(s * facing, s))
+	# Geri kalan her şey bakış yönüne göre aynalanır; esneme ayak hizasından (y=31)
+	var foot := 31.0 * s
+	draw_set_transform(Vector2(0, foot - foot * sy + bob * s), 0.0, Vector2(s * sx * facing, s * sy))
 
 	# --- Saçın arka kısmı (başın arkasında) ---
 	_ellipse(Vector2(-5, -17), 15.0, 15.0, hair_shade)
 
 	# --- Botlar ---
-	_ellipse(Vector2(-7, 27 - maxf(swing, 0.0) * 4.0), 7.0, 4.8, boot_color)
-	_ellipse(Vector2(7, 27 - maxf(-swing, 0.0) * 4.0), 7.0, 4.8, boot_color)
+	for side in [-1.0, 1.0]:
+		var lift_b := maxf(swing * side * -1.0, 0.0) * 4.0
+		var bc := Vector2(7.0 * side, 27 - lift_b)
+		_ellipse(bc, 7.0, 4.8, boot_color)
+		draw_line(bc + Vector2(-5, 3.2), bc + Vector2(5, 3.2), _c(boot_color.lightened(0.35)), 1.6)   # taban
+		draw_line(bc + Vector2(-1.5, -3), bc + Vector2(2, -1), _c(boot_color.lightened(0.5)), 1.0)     # bağcık
 
 	# --- Pantolon ---
 	_shape(_rounded_rect(Rect2(-11, 14, 22, 11), 3.0), pants_color)
+	draw_line(Vector2(0, 17), Vector2(0, 24), _c(pants_color.darkened(0.35)), 1.4)        # ön dikiş
+	draw_line(Vector2(-8, 21), Vector2(-3, 22), _c(pants_color.darkened(0.25)), 1.2)      # diz kırışığı
+	draw_line(Vector2(4, 22), Vector2(8, 21), _c(pants_color.darkened(0.25)), 1.2)
 
 	# --- Arka kol ---
-	_ellipse(Vector2(-15, 8 + swing * 2.5), 5.0, 7.0, jacket_color)
-	_circle(Vector2(-15, 14 + swing * 2.5), 3.6, skin_color)
+	_ellipse(Vector2(-15, 8 + swing * 2.5), 5.0, 7.0, jacket_color.darkened(0.12))   # arka kol gölgede
+	draw_line(Vector2(-19, 12 + swing * 2.5), Vector2(-11, 12 + swing * 2.5), _c(jacket_color.darkened(0.4)), 1.6)
+	_circle(Vector2(-15, 14 + swing * 2.5), 3.6, skin_color.darkened(0.08))
 
 	# --- Gövde: deri ceket + haki gömlek ---
 	_shape(_rounded_rect(Rect2(-14, -3, 28, 21), 8.0), jacket_color)
 	_shape(PackedVector2Array([Vector2(-5, -3), Vector2(6, -3), Vector2(4, 16), Vector2(-3, 16)]), shirt_color)
+	# Gömlek düğmeleri + ceket fermuar kenarı
+	for by in [2.0, 7.0]:
+		draw_circle(Vector2(0.6, by), 0.9, _c(shirt_color.darkened(0.45)))
+	draw_line(Vector2(-5, -1), Vector2(-3.4, 15), _c(jacket_color.darkened(0.35)), 1.3)
+	draw_line(Vector2(6, -1), Vector2(4.2, 15), _c(jacket_color.darkened(0.35)), 1.3)
+	# Göğüs cepleri (kapaklı)
+	for px in [-11.5, 7.0]:
+		draw_rect(Rect2(px, 3, 4.5, 4.5), _c(jacket_color.darkened(0.12)))
+		draw_line(Vector2(px - 0.3, 3), Vector2(px + 4.8, 3), _c(jacket_color.darkened(0.4)), 1.4)
+		draw_circle(Vector2(px + 2.25, 4.2), 0.7, _c(buckle_color))
+	# Omuz dikişleri ve ceketin alt gölgesi
+	draw_arc(Vector2(-10, 1), 4.0, PI * 1.1, PI * 1.6, 5, _c(jacket_color.darkened(0.3)), 1.2)
+	draw_arc(Vector2(10, 1), 4.0, PI * 1.4, PI * 1.9, 5, _c(jacket_color.darkened(0.3)), 1.2)
 	# Yaka
 	_shape(PackedVector2Array([Vector2(-6, -3), Vector2(0, -3), Vector2(-3, 4)]), jacket_color.darkened(0.15))
 	_shape(PackedVector2Array([Vector2(1, -3), Vector2(7, -3), Vector2(4, 4)]), jacket_color.darkened(0.15))
 
 	# --- Kemer ---
 	_shape(_rounded_rect(Rect2(-13.5, 12, 27, 4.5), 1.5), belt_color)
+	for lx in [-9.0, -3.0, 9.5]:   # kemer köprüleri
+		draw_line(Vector2(lx, 12.2), Vector2(lx, 16.3), _c(belt_color.lightened(0.25)), 1.2)
 	_shape(_rounded_rect(Rect2(1, 11.5, 6, 5.5), 1.0), buckle_color)
+	draw_rect(Rect2(2.6, 13.1, 2.8, 2.3), _c(buckle_color.darkened(0.45)))
 
 	# --- Ön kol ---
 	_ellipse(Vector2(15, 8 - swing * 2.5), 5.0, 7.0, jacket_color)
+	draw_line(Vector2(11, 12 - swing * 2.5), Vector2(19, 12 - swing * 2.5), _c(jacket_color.darkened(0.35)), 1.6)   # kol manşeti
 	_circle(Vector2(15, 14 - swing * 2.5), 3.6, skin_color)
 
 	# --- Kafa ---
+	draw_colored_polygon(DrawUtil.ellipse_points(Vector2(1, -2), 9.0, 3.0, 12), Color(0, 0, 0, 0.22))   # boyun gölgesi
 	_circle(Vector2(1, -17), 16.0, skin_color)
+	# Saçın alnına düşen gölgesi
+	draw_colored_polygon(PackedVector2Array([Vector2(-12, -21), Vector2(-4, -19), Vector2(4, -20), Vector2(12, -19),
+			Vector2(15, -17), Vector2(10, -16.5), Vector2(2, -17), Vector2(-6, -16), Vector2(-12, -17)]),
+			Color(skin_color.darkened(0.25), 0.6 * (1.0 - flash)))
 	# --- Saç: arkadan dökülen tutam + başın üstünü örten dağınık sarı saç ve kâkül ---
 	_shape(PackedVector2Array([Vector2(-15, -26), Vector2(-6, -28), Vector2(-8, -18), Vector2(-11, -8),
 			Vector2(-15, -6), Vector2(-19, -12), Vector2(-18, -20)]), hair_color)
@@ -196,7 +235,10 @@ func _draw_accessory() -> void:
 # ---------------- Çizim yardımcıları ----------------
 
 func _shape(pts: PackedVector2Array, col: Color, outlined: bool = true) -> void:
-	draw_colored_polygon(pts, _c(col))
+	var c := _c(col)
+	DrawUtil.fill(self, pts, c)   # üstten ışık: dikey gradyan
+	if outlined and c.a > 0.5:
+		DrawUtil._rim_light(self, pts, c)
 	if outlined:
 		var closed := pts.duplicate()
 		closed.append(pts[0])
@@ -216,7 +258,13 @@ func _ellipse(center: Vector2, rx: float, ry: float, col: Color, outlined: bool 
 
 func _circle(center: Vector2, r: float, col: Color) -> void:
 	draw_circle(center, r + outline_width * 0.5, outline_color)
-	draw_circle(center, maxf(r - outline_width * 0.5, 0.5), _c(col))
+	var inner := maxf(r - outline_width * 0.5, 0.5)
+	if inner < 3.0:
+		draw_circle(center, inner, _c(col))
+		return
+	DrawUtil.fill(self, DrawUtil.ellipse_points(center, inner, inner, 20), _c(col))
+	if inner >= 6.0:
+		DrawUtil._specular(self, center, inner, inner)
 
 
 ## Alt yarım elips noktaları (soldan sağa değil, sağdan sola)

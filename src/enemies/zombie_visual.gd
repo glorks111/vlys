@@ -61,8 +61,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var k := radius / 20.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
-	DrawUtil.shadow(self, Vector2(0, 19), 17.0 if species != Species.CRAWLER else 20.0, 5.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(k * facing, k))
+	var sh := 1.0 if species != Species.GHOST else 0.5
+	DrawUtil.soft_shadow(self, Vector2(0, 19), 16.0 if species != Species.CRAWLER else 19.0, 4.8, sh)
+	# Adım karesine göre hafif squash & stretch (ayak hizası y=19 sabit kalır)
+	var st := 0.0 if species in [Species.CRAWLER, Species.LEECH, Species.GHOST] else (0.035 if _frame == 0 else -0.035)
+	draw_set_transform(Vector2(0, 19.0 * k * -st), 0.0, Vector2(k * facing * (1.0 - st * 0.8), k * (1.0 + st)))
 	_w = outline_width / k
 	match species:
 		Species.RUNNER: _draw_runner()
@@ -358,13 +361,47 @@ func _draw_patient_zero() -> void:
 
 func _legs(f: float, col: Color, scale_w: float) -> void:
 	var w := 5.0 * scale_w
-	_ell(Vector2(-5 - f * 2.0, 13), w, 7.0, col)
+	_ell(Vector2(-5 - f * 2.0, 13), w, 7.0, col.darkened(0.12))   # arka bacak gölgede
 	_ell(Vector2(5 + f * 2.0, 13), w, 7.0, col)
+	# Dizde yırtık: deri görünür
+	draw_colored_polygon(PackedVector2Array([Vector2(3 + f * 2.0, 12), Vector2(7 + f * 2.0, 11.5), Vector2(6 + f * 2.0, 14.5), Vector2(4 + f * 2.0, 14)]), _c(SKIN_DARK))
 	_ell(Vector2(-4 - f * 2.0, 18.5), w + 1.0, 2.8, Color("2a2420"))
 	_ell(Vector2(6 + f * 2.0, 18.5), w + 1.0, 2.8, Color("2a2420"))
 
 
 func _torso(r: Rect2, col: Color, torn: bool) -> void:
+	_torso_shape(r, col, torn)
+	if col != SKIN_DARK:   # çıplak gövdede kıyafet detayı yok
+		_torso_details(r, col, torn)
+
+
+## Kıyafet detayı: yaka, sırt tarafı gölgesi, yırtık delik (altından deri görünür), dikiş
+func _torso_details(r: Rect2, col: Color, torn: bool) -> void:
+	var dark := _c(col.darkened(0.38))
+	# Sırt tarafı gölgesi (ışık önden-üstten)
+	draw_colored_polygon(PackedVector2Array([r.position + Vector2(1.5, 5), r.position + Vector2(4.5, 5),
+		Vector2(r.position.x + 4.5, r.end.y - 4), Vector2(r.position.x + 1.5, r.end.y - 2)]), Color(0, 0, 0, 0.16 * (1.0 - flash)))
+	# V yaka
+	var cx := r.position.x + r.size.x * 0.62
+	draw_colored_polygon(PackedVector2Array([Vector2(cx - 3.5, r.position.y + 0.5), Vector2(cx + 3.5, r.position.y + 0.5),
+		Vector2(cx, r.position.y + 5.5)]), _c(SKIN_DARK))
+	draw_polyline(PackedVector2Array([Vector2(cx - 4.5, r.position.y + 0.5), Vector2(cx, r.position.y + 6.5),
+		Vector2(cx + 4.5, r.position.y + 0.5)]), dark, 1.4, true)
+	if torn:
+		# Yırtık: deri görünen düzensiz delik + iplik
+		var h := r.position + Vector2(r.size.x * 0.28, r.size.y * 0.42)
+		var hole := PackedVector2Array([h, h + Vector2(3.5, -1.5), h + Vector2(5, 1.5), h + Vector2(2.5, 2.5), h + Vector2(0.5, 4.5), h + Vector2(-1, 1.5)])
+		draw_colored_polygon(hole, _c(SKIN_DARK))
+		var closed := hole.duplicate()
+		closed.append(hole[0])
+		draw_polyline(closed, dark, 1.1, true)
+		draw_line(h + Vector2(5, 1.5), h + Vector2(7, 3.5), dark, 0.9)
+	else:
+		# Dikiş çizgisi
+		draw_line(Vector2(cx, r.position.y + 6.5), Vector2(cx - 0.5, r.end.y - 2), dark, 1.0)
+
+
+func _torso_shape(r: Rect2, col: Color, torn: bool) -> void:
 	var pts := PackedVector2Array([r.position + Vector2(3, 0), Vector2(r.end.x - 3, r.position.y),
 		Vector2(r.end.x, r.position.y + 4), Vector2(r.end.x, r.end.y)])
 	if torn:   # yırtık etek: zikzak alt kenar
@@ -380,13 +417,27 @@ func _torso(r: Rect2, col: Color, torn: bool) -> void:
 
 func _arm(shoulder: Vector2, hand: Vector2, thick: float) -> void:
 	draw_line(shoulder, hand, _ol, thick + _w * 2.0, true)
-	draw_line(shoulder, hand, _c(SKIN), thick, true)
+	draw_line(shoulder, hand, _c(SKIN_DARK), thick, true)
+	# Silindir gölgelendirme: üst yarı açık, alt kenar koyu
+	var d := hand - shoulder
+	var nrm := Vector2(-d.y, d.x).normalized()
+	if nrm.y > 0.0:
+		nrm = -nrm
+	draw_line(shoulder + nrm * thick * 0.18, hand + nrm * thick * 0.18, _c(SKIN), thick * 0.62, true)
+	draw_line(shoulder + nrm * thick * 0.32, hand + nrm * thick * 0.32, _c(SKIN.lightened(0.25)), maxf(thick * 0.16, 0.8), true)
 	draw_circle(hand, thick * 0.5 + _w * 0.6, _ol)
 	draw_circle(hand, thick * 0.5, _c(SKIN))
+	draw_circle(hand + Vector2(-thick * 0.12, -thick * 0.15), thick * 0.2, _c(SKIN.lightened(0.22)))
 
 
 func _head(c: Vector2, r: float, tilt: float, open_mouth: bool = false, eye_col: Color = EYE_GLOW) -> void:
+	draw_colored_polygon(DrawUtil.ellipse_points(c + Vector2(-r * 0.1, r * 0.95), r * 0.7, r * 0.25, 10), Color(0, 0, 0, 0.22))   # boyun gölgesi
 	_circ(c, r, SKIN)
+	# Göz çukurları ve elmacık kemiği gölgesi (çökük yüz)
+	draw_colored_polygon(DrawUtil.ellipse_points(c + Vector2(r * 0.5, -r * 0.1 + tilt * 4.0), r * 0.55, r * 0.3, 10), Color(SKIN_DARK.darkened(0.25), 0.55 * (1.0 - flash)))
+	draw_arc(c + Vector2(r * 0.55, r * 0.25), r * 0.4, 0.3, 1.6, 5, Color(SKIN_DARK.darkened(0.3), 0.6), maxf(r * 0.08, 0.8))
+	# Kafada yara/dikiş
+	draw_line(c + Vector2(-r * 0.55, r * 0.05), c + Vector2(-r * 0.2, r * 0.4), _c(BLOOD), maxf(r * 0.1, 1.0))
 	_shape(PackedVector2Array([c + Vector2(-r * 0.9, -r * 0.35), c + Vector2(-r * 0.4, -r * 1.05),
 		c + Vector2(r * 0.2, -r * 0.8), c + Vector2(-r * 0.2, -r * 0.45)]), Color("3d3a33"), false)   # seyrek saç
 	var e1 := c + Vector2(r * 0.25, -r * 0.15 + tilt * 4.0)
@@ -412,7 +463,10 @@ func _blood_spots(points: Array) -> void:
 
 
 func _shape(pts: PackedVector2Array, col: Color, outlined: bool = true) -> void:
-	draw_colored_polygon(pts, _c(col))
+	var c := _c(col)
+	DrawUtil.fill(self, pts, c)   # üstten ışık: dikey gradyan
+	if outlined and c.a > 0.5:
+		DrawUtil._rim_light(self, pts, c)
 	if outlined:
 		var closed := pts.duplicate()
 		closed.append(pts[0])
@@ -421,8 +475,16 @@ func _shape(pts: PackedVector2Array, col: Color, outlined: bool = true) -> void:
 
 func _ell(center: Vector2, rx: float, ry: float, col: Color) -> void:
 	_shape(DrawUtil.ellipse_points(center, rx, ry, 18), col)
+	if minf(rx, ry) >= 7.0 and col.a > 0.5:
+		DrawUtil._specular(self, center, rx, ry)
 
 
 func _circ(center: Vector2, r: float, col: Color) -> void:
 	draw_circle(center, r + _w * 0.5, _ol)
-	draw_circle(center, maxf(r - _w * 0.5, 0.5), _c(col))
+	var inner := maxf(r - _w * 0.5, 0.5)
+	if inner < 3.0:
+		draw_circle(center, inner, _c(col))
+		return
+	DrawUtil.fill(self, DrawUtil.ellipse_points(center, inner, inner, 18), _c(col))
+	if inner >= 5.5 and col.a > 0.5:
+		DrawUtil._specular(self, center, inner, inner)

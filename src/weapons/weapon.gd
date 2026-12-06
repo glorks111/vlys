@@ -21,6 +21,8 @@ var _attacking: bool = false
 var _flash_timer: float = 0.0   ## namlu ateşi
 var _tween: Tween
 var _t4_count: int = 0   ## Tier IV gücü sayacı
+var _kick: float = 0.0   ## geri tepme açısı (namlu yukarı kalkar, hızla söner)
+var _flash_rot: float = 0.0
 
 
 func setup(p_data: WeaponData, p_player: Player) -> void:
@@ -49,6 +51,8 @@ func _physics_process(delta: float) -> void:
 		if _target and _cooldown <= 0.0 and player.controls_enabled:
 			_attack()
 
+	if _kick != 0.0:
+		_kick = move_toward(_kick, 0.0, delta * 3.2)
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
@@ -148,10 +152,13 @@ func _ranged_attack() -> void:
 		var p := Pools.spawn(PROJECTILE_SCENE, Game.current.projectiles_root) as Projectile
 		p.launch(muzzle, Vector2.from_angle(angle), data, dmg, crit_chance(), life_steal_chance(), effective_range())
 		Synergy.empower_shot(p)
-	_flash_timer = 0.06
+	_flash_timer = 0.07
+	_flash_rot = randf_range(-0.35, 0.35)
 	queue_redraw()
-	# Geri tepme
-	position -= dir * (10.0 if data.style == WeaponData.Style.PIERCE or data.style == WeaponData.Style.EXPLOSIVE else 5.0)
+	# Geri tepme: geri itilme + namlunun yukarı kalkması
+	var heavy := data.style == WeaponData.Style.PIERCE or data.style == WeaponData.Style.EXPLOSIVE
+	position -= dir * (11.0 if heavy else 6.0)
+	_kick = 0.32 if heavy else 0.16
 
 
 func _melee_attack() -> void:
@@ -289,8 +296,8 @@ func _tier4_power() -> void:
 
 
 func _apply_rotation(angle: float) -> void:
-	rotation = angle
 	scale.y = -1.0 if cos(angle) < 0.0 else 1.0   # sola nişan alınca ters dönmesin
+	rotation = angle - _kick * scale.y   # geri tepmede namlu ekranın üstüne doğru kalkar
 
 
 # ---------------- Görünüm (yer tutucu çizim, +x yönüne bakar) ----------------
@@ -474,22 +481,44 @@ func _draw() -> void:
 			draw_circle(Vector2(20, 0), 3.5, Color(1.0, 0.6, 0.15, 0.9))
 			draw_rect(Rect2(-6, -2, 4, 4), tier)
 	if _flash_timer > 0.0 and not data.is_melee() and data.style != WeaponData.Style.FLAME and data.family != &"molotov":
-		var m := _muzzle_length()
-		_poly([Vector2(m, -7), Vector2(m + 18, 0), Vector2(m, 7)], Color("fff3a0"), false)
+		_draw_muzzle_flash(_muzzle_length())
 
 
 func _flash_phase() -> float:
 	return 2.0 if _attacking else 0.0
 
 
+## Namlu parlaması: yumuşak hale + yıldız alev + beyaz çekirdek + kıvılcımlar
+func _draw_muzzle_flash(m: float) -> void:
+	var k := clampf(_flash_timer / 0.07, 0.0, 1.0)
+	var c := Vector2(m + 6.0, 0)
+	draw_circle(c, 18.0 * k, Color(1.0, 0.75, 0.3, 0.18))
+	draw_circle(c, 11.0 * k, Color(1.0, 0.85, 0.45, 0.3))
+	var star := PackedVector2Array()
+	for i in 10:
+		var a := _flash_rot + TAU * i / 10.0
+		var r := (20.0 if i == 0 else (12.0 if i % 2 == 0 else 5.0)) * (0.6 + 0.4 * k)
+		star.append(c + Vector2(cos(a) * r * (1.5 if i == 0 else 1.0), sin(a) * r))
+	draw_colored_polygon(star, Color("ffd45a"))
+	draw_colored_polygon(DrawUtil.ellipse_points(c + Vector2(2, 0), 8.0 * k, 4.5 * k, 10), Color("fff8d8"))
+	for i in 3:
+		var a := _flash_rot * 2.0 + (i - 1) * 0.5
+		var d := Vector2.from_angle(a)
+		draw_line(c + d * 10.0, c + d * (16.0 + 6.0 * k), Color(1.0, 0.9, 0.5, 0.8 * k), 1.5)
+
+
 func _rect(r: Rect2, col: Color) -> void:
-	draw_rect(r, col)
+	DrawUtil.fill(self, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), col)
+	if r.size.y >= 5.0 and col.a > 0.5:   # üst kenar metal/ahşap parlaması
+		draw_line(r.position + Vector2(1.5, 1.2), Vector2(r.end.x - 1.5, r.position.y + 1.2), Color(col.lightened(0.5), 0.6), 1.2)
 	draw_rect(r, OUTLINE, false, 2.5)
 
 
 func _poly(pts: Array, col: Color, outlined: bool = true) -> void:
 	var packed := PackedVector2Array(pts)
-	draw_colored_polygon(packed, col)
+	DrawUtil.fill(self, packed, col)
+	if outlined and col.a > 0.5:
+		DrawUtil._rim_light(self, packed, col)
 	if outlined:
 		packed.append(packed[0])
 		draw_polyline(packed, OUTLINE, 2.5, true)

@@ -199,6 +199,16 @@ func _generate_details() -> Dictionary:
 				var c := _rand_point(rng, 20.0)
 				add.call(c, {"t": "glass", "pts": _rock_points(rng, c, rng.randf_range(3.0, 7.0), 3)})
 
+	# Su birikintileri (gökyüzü yansımalı)
+	if st != MapTheme.Style.MALL:
+		for i in int(10 * area):
+			var c := _rand_point(rng, 90.0)
+			add.call(c, {"t": "puddle", "c": c, "pts": _blob_points(rng, c, rng.randf_range(26.0, 60.0), rng.randf_range(0.45, 0.7)), "s": rng.randi()})
+	# Kuru yapraklar (şehirde de rüzgârla savrulmuş)
+	if urban:
+		for i in int(18 * area):
+			var c := _rand_point(rng, 30.0)
+			add.call(c, {"t": "leaves", "c": c, "s": rng.randi()})
 	# Lastik izleri
 	for i in int(8 * area):
 		var c := _rand_point(rng, 100.0)
@@ -257,6 +267,18 @@ func _crack_points(rng: RandomNumberGenerator, start: Vector2, count: int, min_l
 	return pts
 
 
+## Yumuşak, yatay basık leke şekli (su birikintisi)
+func _blob_points(rng: RandomNumberGenerator, c: Vector2, r: float, squash: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var n := 14
+	var off := rng.randf() * TAU
+	for i in n:
+		var a := off + TAU * i / n
+		var k := 0.75 + 0.35 * rng.randf()
+		pts.append(c + Vector2(cos(a) * r * k, sin(a) * r * k * squash))
+	return pts
+
+
 func _rock_points(rng: RandomNumberGenerator, c: Vector2, r: float, n: int) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var off := rng.randf() * TAU
@@ -294,7 +316,8 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 					ci.draw_line(c + Vector2(-hw, y), c + Vector2(hw, y), Color(0.09, 0.09, 0.1), 2.0)
 			"crack":
 				var pts: PackedVector2Array = it["pts"]
-				ci.draw_polyline(pts, Color(0.04, 0.04, 0.05, 0.6), 2.4, true)
+				ci.draw_polyline(pts, Color(0, 0, 0, 0.18), 6.0, true)       # çatlağın çevresindeki çöküntü gölgesi
+				ci.draw_polyline(pts, Color(0.02, 0.02, 0.03, 0.75), 2.4, true)
 				var hl := pts.duplicate()
 				for k in hl.size():
 					hl[k] += Vector2(1.2, 1.2)
@@ -308,12 +331,17 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 				for k in sh.size():
 					sh[k] += Vector2(2.5, 3.0)
 				ci.draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
-				ci.draw_colored_polygon(pts, it["col"])
+				DrawUtil.fill(ci, pts, it["col"])
 				var closed := pts.duplicate()
 				closed.append(pts[0])
 				ci.draw_polyline(closed, Color(0.12, 0.12, 0.13), 1.5, true)
+				ci.draw_line(pts[pts.size() - 1], pts[0], Color(1, 1, 1, 0.2), 1.0)   # üst kenar ışığı
 			"gravel":
-				ci.draw_colored_polygon(it["pts"], it["col"])
+				var gp: PackedVector2Array = it["pts"]
+				ci.draw_colored_polygon(gp, it["col"])
+				ci.draw_circle(gp[0].lerp(gp[2], 0.3), 0.6, Color(1, 1, 1, 0.12))
+			"puddle":
+				_draw_puddle(ci, it)
 			"tree":
 				_draw_tree(ci, it["c"], it["r"], it["s"])
 			"leaves":
@@ -321,7 +349,17 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 				lr.seed = it["s"]
 				for k in 7:
 					var lp: Vector2 = it["c"] + Vector2(lr.randf_range(-30, 30), lr.randf_range(-20, 20))
-					ci.draw_circle(lp, lr.randf_range(2.5, 5.0), Color(0.35, 0.25, 0.1, 0.5).lerp(Color(0.25, 0.32, 0.12, 0.5), lr.randf()))
+					var la := lr.randf() * TAU
+					var ls := lr.randf_range(3.0, 6.0)
+					var lc := Color(0.45, 0.3, 0.12, 0.75).lerp(Color(0.35, 0.4, 0.15, 0.75), lr.randf())
+					var dir := Vector2.from_angle(la)
+					var side := dir.orthogonal()
+					var leaf := PackedVector2Array([lp - dir * ls, lp + side * ls * 0.45, lp + dir * ls, lp - side * ls * 0.45])
+					ci.draw_colored_polygon(leaf, Color(0, 0, 0, 0.25))   # gölge (hafif kaydırılmış)
+					for q in leaf.size():
+						leaf[q] -= Vector2(1, 1.5)
+					DrawUtil.fill(ci, leaf, lc)
+					ci.draw_line(lp - dir * ls - Vector2(1, 1.5), lp + dir * (ls + 2.0) - Vector2(1, 1.5), lc.darkened(0.4), 0.8)
 			"log":
 				var dir := Vector2.from_angle(it["a"]) * float(it["l"]) * 0.5
 				ci.draw_line(it["c"] - dir + Vector2(3, 5), it["c"] + dir + Vector2(3, 5), Color(0, 0, 0, 0.35), 22.0)
@@ -350,6 +388,31 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 				ci.draw_set_transform(Vector2.ZERO, 0.0)
 			"glass":
 				ci.draw_colored_polygon(it["pts"], Color(0.7, 0.85, 0.95, 0.35))
+
+
+## Su birikintisi: ıslak koyu kenar, koyu su, gökyüzü yansıması ve parıltı
+func _draw_puddle(ci: Node2D, it: Dictionary) -> void:
+	var pts: PackedVector2Array = it["pts"]
+	var c: Vector2 = it["c"]
+	var wet := PackedVector2Array()
+	for p in pts:
+		wet.append(c + (p - c) * 1.18)
+	ci.draw_colored_polygon(wet, Color(0, 0, 0, 0.22))
+	ci.draw_colored_polygon(pts, Color(0.07, 0.085, 0.11, 0.85))
+	# Gökyüzü yansıması: üst kısımda açık mavimsi şerit (içe küçültülmüş)
+	var refl := PackedVector2Array()
+	for p in pts:
+		var q := c + (p - c) * 0.8
+		refl.append(Vector2(q.x, minf(q.y, c.y + 2.0)))
+	ci.draw_colored_polygon(refl, Color(0.42, 0.5, 0.62, 0.16))
+	# Parıltı çizgileri + ince halka
+	var r := (pts[0] - c).length()
+	ci.draw_line(c + Vector2(-r * 0.45, -r * 0.12), c + Vector2(-r * 0.05, -r * 0.2), Color(1, 1, 1, 0.35), 1.6, true)
+	ci.draw_line(c + Vector2(r * 0.1, -r * 0.05), c + Vector2(r * 0.3, -r * 0.09), Color(1, 1, 1, 0.22), 1.2, true)
+	ci.draw_arc(c + Vector2(r * 0.2, r * 0.05), r * 0.18, 0.0, TAU, 14, Color(1, 1, 1, 0.08), 1.0, true)
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	ci.draw_polyline(closed, Color(1, 1, 1, 0.06), 1.2, true)
 
 
 func _draw_tree(ci: Node2D, c: Vector2, r: float, sd: int) -> void:
@@ -514,8 +577,14 @@ func _draw_border(ci: Node2D, side: int) -> void:
 	rng.seed = detail_seed + 100 + side
 	# Arena dışı karanlık zemin (köşeleri de kapatacak kadar geniş)
 	ci.draw_rect(Rect2(-420, -420, length + 420, 420), Color("121316"))
-	# Kenar bordürü
-	ci.draw_rect(Rect2(0, -6, length, 6), Color("2c2e33"))
+	# Kaldırım kenar taşları: açık üst yüz, derz çizgileri, alt gölge
+	ci.draw_rect(Rect2(0, -8, length, 8), Color("3a3c41"))
+	ci.draw_rect(Rect2(0, -8, length, 2.5), Color("55585e"))
+	ci.draw_rect(Rect2(0, 0, length, 5), Color(0, 0, 0, 0.3))
+	var kx := 0.0
+	while kx < length:
+		ci.draw_line(Vector2(kx, -8), Vector2(kx, 0), Color("1e1f23"), 1.5)
+		kx += 46.0
 	# Bariyer dizisi: beton blok / paslı metal barikat
 	var x := 0.0
 	var i := 0
@@ -524,8 +593,10 @@ func _draw_border(ci: Node2D, side: int) -> void:
 		var kind := rng.randi_range(0, 2)
 		if i % 4 == 0 or w < 150.0 or kind == 0:
 			_draw_concrete(ci, Rect2(x + 2, -46, w - 4, 38), rng)
-		else:
+		elif kind == 1:
 			_draw_rusty(ci, Rect2(x + 2, -48, w - 4, 40), rng)
+		else:
+			_draw_wooden(ci, Rect2(x + 2, -46, w - 4, 38), rng)
 		x += 150.0
 		i += 1
 	# Dikenli tel (bobin) bariyerlerin üstünde
@@ -539,42 +610,128 @@ func _draw_border(ci: Node2D, side: int) -> void:
 	ci.draw_set_transform(Vector2.ZERO, 0.0)
 
 
+## Dikey gradyanlı dikdörtgen (üst açık, alt koyu)
+func _grad_rect(ci: Node2D, r: Rect2, col: Color, top_light: float = 0.18, bottom_dark: float = 0.3) -> void:
+	ci.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([col.lightened(top_light), col.lightened(top_light), col.darkened(bottom_dark), col.darkened(bottom_dark)]))
+
+
+func _soft_rect_shadow(ci: Node2D, r: Rect2) -> void:
+	for k in 3:
+		var g := 3.0 * float(2 - k)
+		ci.draw_rect(Rect2(r.position + Vector2(3, 6) - Vector2(g, g), r.size + Vector2(g, g) * 2.0), Color(0, 0, 0, 0.14))
+
+
 func _draw_concrete(ci: Node2D, r: Rect2, rng: RandomNumberGenerator) -> void:
-	var base := Color(0.4, 0.4, 0.39).darkened(rng.randf_range(0.0, 0.15))
-	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.4))   # gölge
-	ci.draw_rect(r, base)
-	ci.draw_rect(Rect2(r.position + Vector2(4, 3), Vector2(r.size.x - 8, 10)), base.lightened(0.18))   # üst yüz
-	# soluk uyarı şeritleri
+	var base := Color(0.42, 0.42, 0.41).darkened(rng.randf_range(0.0, 0.15))
+	_soft_rect_shadow(ci, r)
+	ci.draw_colored_polygon(DrawUtil.rounded_rect_points(r.grow(1.5), 5.0), Color(0.1, 0.1, 0.11))
+	_grad_rect(ci, r, base, 0.08, 0.32)
+	# Pahlı üst yüz (Jersey bariyer): açık yüz + ışık çizgisi
+	var top := Rect2(r.position + Vector2(5, 3), Vector2(r.size.x - 10, 10))
+	_grad_rect(ci, top, base.lightened(0.16), 0.12, 0.05)
+	ci.draw_line(top.position + Vector2(2, 1), Vector2(top.end.x - 2, top.position.y + 1), Color(1, 1, 1, 0.3), 1.4)
+	ci.draw_line(Vector2(r.position.x + 3, top.end.y + 1), Vector2(r.end.x - 3, top.end.y + 1), base.darkened(0.35), 1.5)
+	# Beton dokusu: gözenekler
+	for k in 14:
+		var p := Vector2(rng.randf_range(r.position.x + 6, r.end.x - 6), rng.randf_range(r.position.y + 15, r.end.y - 5))
+		ci.draw_circle(p, rng.randf_range(0.6, 1.5), Color(0, 0, 0, 0.22))
+	# Soluk uyarı şeritleri
 	var sx := r.position.x + 12.0
 	while sx < r.end.x - 18.0:
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(sx, r.end.y - 4), Vector2(sx + 10, r.end.y - 4),
-			Vector2(sx + 18, r.end.y - 14), Vector2(sx + 8, r.end.y - 14)]), Color(0.75, 0.6, 0.18, 0.35))
+			Vector2(sx + 18, r.end.y - 14), Vector2(sx + 8, r.end.y - 14)]), Color(0.8, 0.62, 0.18, 0.45))
 		sx += 26.0
-	# çatlak ve kırıklar
+	# Kırık köşe (içi koyu, kenarı açık)
+	if rng.randf() < 0.6:
+		var cx := r.position.x if rng.randf() < 0.5 else r.end.x
+		var d := 1.0 if cx == r.position.x else -1.0
+		var chip := PackedVector2Array([Vector2(cx, r.position.y + 2), Vector2(cx + d * 12, r.position.y + 2), Vector2(cx + d * 6, r.position.y + 9), Vector2(cx, r.position.y + 12)])
+		ci.draw_colored_polygon(chip, Color("121316"))
+		ci.draw_polyline(PackedVector2Array([chip[1], chip[2], chip[3]]), base.lightened(0.25), 1.2)
+	# Çatlak: koyu çizgi + alt kenarında ışık
 	var cp := Vector2(rng.randf_range(r.position.x + 15, r.end.x - 15), r.position.y + 14)
-	ci.draw_polyline(PackedVector2Array([cp, cp + Vector2(5, 8), cp + Vector2(2, 15), cp + Vector2(8, 22)]), Color(0.15, 0.15, 0.15, 0.8), 1.4)
-	ci.draw_rect(r, Color(0.1, 0.1, 0.11), false, 2.0)
+	var crack := PackedVector2Array([cp, cp + Vector2(5, 8), cp + Vector2(2, 15), cp + Vector2(8, 22)])
+	ci.draw_polyline(crack, Color(0.1, 0.1, 0.1, 0.85), 1.6)
+	for k in crack.size():
+		crack[k] += Vector2(1, 1)
+	ci.draw_polyline(crack, Color(1, 1, 1, 0.12), 1.0)
+	# Taşıma halkaları
+	for hx in [r.position.x + r.size.x * 0.3, r.position.x + r.size.x * 0.7]:
+		ci.draw_arc(Vector2(hx, r.position.y + 2), 3.5, PI, TAU, 8, Color("3a3c40"), 2.0)
 
 
 func _draw_rusty(ci: Node2D, r: Rect2, rng: RandomNumberGenerator) -> void:
 	var rust := Color("6e3d22").lerp(Color("8a4b2a"), rng.randf())
-	ci.draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0, 0, 0, 0.4))
-	ci.draw_rect(r, rust)
-	# oluklu sac
+	_soft_rect_shadow(ci, r)
+	_grad_rect(ci, r, rust, 0.12, 0.3)
+	# Oluklu sac: her olukta ışık + gölge
 	var x := r.position.x + 6.0
 	while x < r.end.x - 2.0:
-		ci.draw_line(Vector2(x, r.position.y + 2), Vector2(x, r.end.y - 2), rust.darkened(0.3), 2.5)
+		ci.draw_line(Vector2(x, r.position.y + 2), Vector2(x, r.end.y - 2), rust.darkened(0.38), 2.5)
+		ci.draw_line(Vector2(x + 2.5, r.position.y + 2), Vector2(x + 2.5, r.end.y - 2), Color(rust.lightened(0.3), 0.55), 1.2)
 		x += 10.0
-	# pas lekeleri
+	# Yatay metal şeritler
+	for y in [r.position.y + 7.0, r.end.y - 11.0]:
+		_grad_rect(ci, Rect2(r.position.x + 1, y, r.size.x - 2, 5), Color("4a4c50"), 0.25, 0.25)
+		var bx := r.position.x + 14.0
+		while bx < r.end.x - 10.0:
+			ci.draw_circle(Vector2(bx, y + 2.5), 1.3, Color("a8acb2"))
+			bx += 22.0
+	# Pas lekeleri + akıntı
 	for k in 3:
 		var c := Vector2(rng.randf_range(r.position.x + 10, r.end.x - 10), rng.randf_range(r.position.y + 8, r.end.y - 8))
-		ci.draw_circle(c, rng.randf_range(4.0, 9.0), Color("a8602e", 0.7))
-	# direkler ve cıvatalar
+		var rr := rng.randf_range(4.0, 9.0)
+		ci.draw_colored_polygon(DrawUtil.ellipse_points(c, rr, rr * 0.8, 10), Color("a8602e", 0.65))
+		ci.draw_line(c + Vector2(0, rr * 0.6), c + Vector2(0.5, rr * 0.6 + rng.randf_range(5, 10)), Color("8a4a20", 0.6), 1.5)
+	# Kıvrık / yırtık köşe
+	var tc := Vector2(r.end.x - 4, r.position.y)
+	ci.draw_colored_polygon(PackedVector2Array([tc, tc + Vector2(-12, 0), tc + Vector2(0, 10)]), Color("121316"))
+	ci.draw_colored_polygon(PackedVector2Array([tc + Vector2(-12, 0), tc + Vector2(-3, 9), tc + Vector2(0, 10)]), rust.lightened(0.15))
+	# Direkler ve cıvatalar
 	for px in [r.position.x + 4.0, r.end.x - 10.0]:
-		ci.draw_rect(Rect2(px, r.position.y - 4, 6, r.size.y + 6), Color("3a3c40"))
-		ci.draw_circle(Vector2(px + 3, r.position.y + 6), 1.8, Color("9a9da2"))
-		ci.draw_circle(Vector2(px + 3, r.end.y - 6), 1.8, Color("9a9da2"))
+		var post := Rect2(px, r.position.y - 4, 6, r.size.y + 6)
+		ci.draw_polygon(PackedVector2Array([post.position, Vector2(post.end.x, post.position.y), post.end, Vector2(post.position.x, post.end.y)]),
+			PackedColorArray([Color("5a5c62"), Color("2a2c30"), Color("2a2c30"), Color("5a5c62")]))
+		ci.draw_circle(Vector2(px + 3, r.position.y + 6), 1.8, Color("b8bcc2"))
+		ci.draw_circle(Vector2(px + 3, r.end.y - 6), 1.8, Color("b8bcc2"))
 	ci.draw_rect(r, Color(0.12, 0.07, 0.04), false, 2.0)
+
+
+## Ahşap barikat: tahta dokusu, çivili çapraz tahta, kırık uçlar
+func _draw_wooden(ci: Node2D, r: Rect2, rng: RandomNumberGenerator) -> void:
+	var wood := Color("7a5634").lerp(Color("8f6a40"), rng.randf())
+	_soft_rect_shadow(ci, r)
+	var planks := 4
+	var ph := r.size.y / planks
+	for k in planks:
+		var pr := Rect2(r.position.x + rng.randf_range(-3, 3), r.position.y + k * ph, r.size.x + rng.randf_range(-4, 4), ph - 1.5)
+		var tone := wood.darkened(rng.randf_range(0.0, 0.18))
+		ci.draw_rect(pr.grow(1.2), Color("2a1a0e"))
+		_grad_rect(ci, pr, tone, 0.18, 0.25)
+		# Damar çizgileri ve budak
+		for g in 3:
+			var gy := pr.position.y + rng.randf_range(2, pr.size.y - 2)
+			var gx := pr.position.x + rng.randf_range(4, pr.size.x * 0.5)
+			ci.draw_line(Vector2(gx, gy), Vector2(gx + rng.randf_range(20, 50), gy + rng.randf_range(-1, 1)), Color(0.25, 0.15, 0.07, 0.5), 1.0)
+		var knot := Vector2(pr.position.x + rng.randf_range(10, pr.size.x - 10), pr.get_center().y)
+		ci.draw_colored_polygon(DrawUtil.ellipse_points(knot, 3.0, 1.8, 8), Color(0.3, 0.18, 0.08, 0.7))
+		# Kırık uç (çentikli)
+		if rng.randf() < 0.4:
+			var ex := pr.end.x
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(ex - 8, pr.position.y), Vector2(ex + 1, pr.position.y),
+				Vector2(ex + 1, pr.end.y), Vector2(ex - 4, pr.get_center().y)]), Color("121316"))
+		ci.draw_line(pr.position + Vector2(1, 1), Vector2(pr.end.x - 1, pr.position.y + 1), Color(1, 1, 1, 0.18), 1.0)
+	# Çapraz destek tahtası + çiviler
+	var a := r.position + Vector2(10, 4)
+	var b := r.end - Vector2(10, 4)
+	ci.draw_line(a, b, Color("2a1a0e"), 11.0)
+	ci.draw_line(a, b, wood.darkened(0.08), 8.0)
+	ci.draw_line(a + Vector2(0, -2), b + Vector2(0, -2), Color(1, 1, 1, 0.14), 1.5)
+	for t in [0.1, 0.5, 0.9]:
+		var n := a.lerp(b, t)
+		ci.draw_circle(n, 1.8, Color("3a3c40"))
+		ci.draw_circle(n + Vector2(-0.5, -0.5), 0.7, Color(0.85, 0.85, 0.9))
 
 
 func _build_walls() -> void:

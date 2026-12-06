@@ -33,8 +33,15 @@ void fragment() {
 	vec2 p = world_pos;
 	float n = noise(p / 260.0) * 0.55 + noise(p / 70.0) * 0.3 + noise(p / 12.0) * 0.15;
 	vec3 col = mix(color_a.rgb, color_b.rgb, n);
-	// asfalt tanesi
-	col += (hash(floor(p / 3.0)) - 0.5) * 0.022;
+	// asfalt tanesi: iki ölçekli gren + parlak agrega taneleri + koyu gözenekler
+	col += (hash(floor(p / 3.0)) - 0.5) * 0.03;
+	col += (hash(floor(p / 1.5) + 7.0) - 0.5) * 0.018;
+	float speck = step(0.985, hash(floor(p / 2.0) + 31.0));
+	col += speck * 0.055;
+	float pore = step(0.975, hash(floor(p / 2.5) + 91.0));
+	col -= pore * 0.035;
+	// büyük ölçekli aşınma: tekerlek izi gibi açık şeritler ve ışık/gölge dalgalanması
+	col *= 0.94 + 0.12 * noise(p / 600.0 + 5.0);
 	// soluk beton yamaları
 	float slab = smoothstep(0.72, 0.8, noise(p / 420.0 + 3.7));
 	col = mix(col, col * 1.1 + 0.012, slab * 0.7);
@@ -56,5 +63,9 @@ void fragment() {
 		float dirt = smoothstep(0.62, 0.75, noise(p / 300.0 + 31.0));
 		col = mix(col, vec3(0.2, 0.15, 0.1), dirt * 0.6 * grass);
 	}
+	// arena kenarlarında ortam gölgesi (barikatların dibi kararır)
+	vec2 e = min(UV, 1.0 - UV) * 18.0;
+	float ao = clamp(min(e.x, e.y), 0.0, 1.0);
+	col *= mix(0.62, 1.0, smoothstep(0.0, 1.0, ao));
 	COLOR = vec4(col, 1.0);
 }

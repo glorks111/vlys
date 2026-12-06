@@ -7,7 +7,7 @@ var _t: float = 0.0
 
 func on_spawn() -> void:
 	_t = 0.0
-	z_index = -1
+	z_index = 0   # zeminin (Arena, z=0) üstünde; sahne sırası aktörlerin altında tutar
 
 
 func _process(delta: float) -> void:
