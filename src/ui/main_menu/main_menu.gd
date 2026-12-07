@@ -90,6 +90,8 @@ func _ready() -> void:
 	add_child(version)
 
 	_intro(logo)
+	if NickDialog.needed():   # ilk açılış: sıralamada görünecek takma ad
+		add_child(NickDialog.new())
 	if "--open-settings" in GameArgs.user():   # CI ekran görüntüsü
 		_open_settings()
 

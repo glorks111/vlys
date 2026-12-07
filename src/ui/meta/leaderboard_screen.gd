@@ -73,7 +73,13 @@ func _ready() -> void:
 
 
 func _save_name() -> void:
-	Leaderboard.set_player_name(_name_edit.text)
+	var n := NickDialog.clean(_name_edit.text)
+	if n.length() < NickDialog.MIN_LEN:
+		_name_edit.text = Leaderboard.player_name()
+		Sfx.play(&"deny")
+		return
+	Leaderboard.set_player_name(n)
+	SaveManager.meta["name_set"] = true
 	_name_edit.text = Leaderboard.player_name()
 	_name_edit.release_focus()
 	Sfx.play(&"buy")

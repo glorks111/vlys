@@ -156,6 +156,12 @@ RUN_NEW_RECORD,NEW RECORD!,YENİ REKOR!
 RANK_TITLE,Ranking,Sıralama
 MENU_T_RANK,RANKING,SIRALAMA
 RANK_DEFAULT_NAME,Survivor #{n},Hayatta Kalan #{n}
+NICK_TITLE,CHOOSE YOUR NICKNAME,TAKMA ADINI SEÇ
+NICK_SUB,"This name will appear on the leaderboard. You can change it later in Ranking.","Sıralamada bu isimle görüneceksin. Sonra Sıralama ekranından değiştirebilirsin."
+NICK_PLACEHOLDER,Your nickname,Takma adın
+NICK_RANDOM,Random,Rastgele
+NICK_OK,LET'S GO,BAŞLA
+NICK_TOO_SHORT,At least {n} characters,En az {n} karakter
 RANK_NAME,Name:,Adın:
 RANK_SAVE_NAME,Save,Kaydet
 RANK_TAB_LOCAL,My Runs,Benim
