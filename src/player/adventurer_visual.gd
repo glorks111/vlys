@@ -20,10 +20,18 @@ extends EntityVisual
 @export var boot_color: Color = Color("4a2e1a")
 @export var belt_color: Color = Color("3b2416")
 @export var buckle_color: Color = Color("f0c95a")
-@export var outline_color: Color = Color("2b1d2e")
+@export var outline_color: Color = Color("1c1418")   ## zombilerle aynı kontur
 @export var accessory: CharacterData.Accessory = CharacterData.Accessory.NONE:
 	set(v): accessory = v; queue_redraw()
 @export var accessory_color: Color = Color("e04848")
+
+## Ayak altındaki oyuncu halkası (oyunda açık; menü ikonlarında kapalı)
+@export var show_ring: bool = true
+
+const HEAD_C := Vector2(3, -19)
+const HEAD_R := 12.0
+const OLD_HEAD_C := Vector2(1, -17)   # aksesuarların tasarlandığı eski kafa
+const OLD_HEAD_R := 16.0
 
 var _walk_phase: float = 0.0
 var _motion: float = 0.0
@@ -35,14 +43,21 @@ func apply_character(c: CharacterData) -> void:
 	if c == null:
 		return
 	skin_color = c.skin_color
-	hair_color = c.hair_color
-	hair_shade = c.hair_color.darkened(0.15)
-	jacket_color = c.jacket_color
+	hair_color = _readable(c.hair_color, 0.28)
+	hair_shade = hair_color.darkened(0.15)
+	jacket_color = _readable(c.jacket_color, 0.5)    # koyu asfaltta kaybolmasın
 	shirt_color = c.shirt_color
-	pants_color = c.pants_color
-	accessory_color = c.accessory_color
+	pants_color = _readable(c.pants_color, 0.34)
+	accessory_color = _readable(c.accessory_color, 0.4)
 	accessory = c.accessory
 	queue_redraw()
+
+
+## Rengin parlaklığını (HSV v) en az min_v'ye çıkarır, tonu korur
+static func _readable(col: Color, min_v: float) -> Color:
+	if col.v >= min_v:
+		return col
+	return Color.from_hsv(col.h, col.s, min_v, col.a)
 
 
 func set_motion(velocity_ratio: Vector2) -> void:
@@ -69,102 +84,129 @@ func _draw() -> void:
 	var sy := 1.0 + stretch
 	var sx := 1.0 - stretch * 0.8
 
-	# Yumuşak gölge (zıpladıkça küçülür ve açılır)
+	# Yumuşak gölge (zıpladıkça küçülür ve açılır) + oyuncu halkası (kalabalıkta ve koyu asfaltta seçilsin)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
 	var lift := -bob / 3.5
 	DrawUtil.soft_shadow(self, Vector2(0, 31), 18.0 - lift * 3.0, 5.5 - lift, 1.15 - lift * 0.35)
+	if show_ring:
+		var ring := DrawUtil.ellipse_points(Vector2(0, 31), 19.0, 6.5, 28)
+		ring.append(ring[0])
+		draw_polyline(ring, Color(1.0, 0.86, 0.45, 0.20), 4.0, true)
+		draw_polyline(ring, Color(1.0, 0.9, 0.6, 0.55), 1.6, true)
 
 	# Geri kalan her şey bakış yönüne göre aynalanır; esneme ayak hizasından (y=31)
 	var foot := 31.0 * s
-	draw_set_transform(Vector2(0, foot - foot * sy + bob * s), 0.0, Vector2(s * sx * facing, s * sy))
+	var origin := Vector2(0, foot - foot * sy + bob * s)
+	var sc := Vector2(s * sx * facing, s * sy)
+	draw_set_transform(origin, 0.0, sc)
 
-	# --- Saçın arka kısmı (başın arkasında) ---
-	_ellipse(Vector2(-5, -17), 15.0, 15.0, hair_shade)
+	# --- Bacaklar + botlar (arka bacak gölgede) ---
+	for side: float in [-1.0, 1.0]:
+		var dx := 5.0 * side + swing * 2.6 * side
+		var lift_b := maxf(swing * side, 0.0) * 3.0
+		var pc := pants_color if side > 0.0 else pants_color.darkened(0.14)
+		_ellipse(Vector2(dx, 20.5 - lift_b * 0.5), 5.6, 7.6, pc)
+		if side > 0.0:   # dizde kir / yama
+			draw_colored_polygon(DrawUtil.ellipse_points(Vector2(dx + 1.0, 21.0), 2.6, 1.8, 8), _c(pc.darkened(0.3)))
+		var bc := Vector2(dx + 1.0, 28.2 - lift_b)
+		_ellipse(bc, 6.6, 3.8, boot_color if side > 0.0 else boot_color.darkened(0.15))
+		draw_line(bc + Vector2(-5, 2.6), bc + Vector2(5.5, 2.6), _c(boot_color.darkened(0.5)), 1.6)   # taban
 
-	# --- Botlar ---
-	for side in [-1.0, 1.0]:
-		var lift_b := maxf(swing * side * -1.0, 0.0) * 4.0
-		var bc := Vector2(7.0 * side, 27 - lift_b)
-		_ellipse(bc, 7.0, 4.8, boot_color)
-		draw_line(bc + Vector2(-5, 3.2), bc + Vector2(5, 3.2), _c(boot_color.lightened(0.35)), 1.6)   # taban
-		draw_line(bc + Vector2(-1.5, -3), bc + Vector2(2, -1), _c(boot_color.lightened(0.5)), 1.0)     # bağcık
+	# --- Arka kol (gölgede) ---
+	_limb(Vector2(-8, -2), Vector2(-12.5, 11.0 + swing * 2.6), 7.0, jacket_color.darkened(0.18), skin_color.darkened(0.12))
 
-	# --- Pantolon ---
-	_shape(_rounded_rect(Rect2(-11, 14, 22, 11), 3.0), pants_color)
-	draw_line(Vector2(0, 17), Vector2(0, 24), _c(pants_color.darkened(0.35)), 1.4)        # ön dikiş
-	draw_line(Vector2(-8, 21), Vector2(-3, 22), _c(pants_color.darkened(0.25)), 1.2)      # diz kırışığı
-	draw_line(Vector2(4, 22), Vector2(8, 21), _c(pants_color.darkened(0.25)), 1.2)
+	# --- Gövde: omuzlu ceket, önü açık, içte gömlek ---
+	var torso := PackedVector2Array([Vector2(-10, -8), Vector2(9, -8), Vector2(13, -3), Vector2(12, 16),
+		Vector2(-12, 16), Vector2(-13, -3)])
+	_shape(torso, jacket_color)
+	draw_colored_polygon(PackedVector2Array([Vector2(-12, -2), Vector2(-8, -2), Vector2(-8.5, 15), Vector2(-11.5, 15)]), Color(0, 0, 0, 0.18))   # sırt gölgesi
+	_shape(PackedVector2Array([Vector2(2, -8), Vector2(8, -8), Vector2(7.5, 13), Vector2(2.5, 13)]), shirt_color, false)
+	draw_line(Vector2(2, -7), Vector2(2.5, 13), _c(jacket_color.darkened(0.45)), 1.4)   # ceket kenarları
+	draw_line(Vector2(8, -7), Vector2(7.5, 13), _c(jacket_color.darkened(0.45)), 1.4)
+	# yaka
+	_shape(PackedVector2Array([Vector2(1, -8), Vector2(5, -8), Vector2(2.5, -2)]), jacket_color.darkened(0.12))
+	_shape(PackedVector2Array([Vector2(5, -8), Vector2(9.5, -8), Vector2(7.5, -2)]), jacket_color.darkened(0.12))
+	# cep + kir lekeleri + küçük kan sıçraması (kıyamette hayatta kalan)
+	draw_rect(Rect2(-9.5, 3, 5, 4.5), _c(jacket_color.darkened(0.16)))
+	draw_line(Vector2(-9.8, 3), Vector2(-4.2, 3), _c(jacket_color.darkened(0.45)), 1.3)
+	for d in [[Vector2(-6, 10), 2.2], [Vector2(10, 4), 1.6], [Vector2(-10, -4), 1.4]]:
+		draw_circle(d[0], d[1], Color(0.12, 0.08, 0.06, 0.22))
+	draw_circle(Vector2(5.5, 6), 1.3, _c(Color("7a1f22")))
+	draw_circle(Vector2(6.6, 7.6), 0.8, _c(Color("7a1f22")))
 
-	# --- Arka kol ---
-	_ellipse(Vector2(-15, 8 + swing * 2.5), 5.0, 7.0, jacket_color.darkened(0.12))   # arka kol gölgede
-	draw_line(Vector2(-19, 12 + swing * 2.5), Vector2(-11, 12 + swing * 2.5), _c(jacket_color.darkened(0.4)), 1.6)
-	_circle(Vector2(-15, 14 + swing * 2.5), 3.6, skin_color.darkened(0.08))
-
-	# --- Gövde: deri ceket + haki gömlek ---
-	_shape(_rounded_rect(Rect2(-14, -3, 28, 21), 8.0), jacket_color)
-	_shape(PackedVector2Array([Vector2(-5, -3), Vector2(6, -3), Vector2(4, 16), Vector2(-3, 16)]), shirt_color)
-	# Gömlek düğmeleri + ceket fermuar kenarı
-	for by in [2.0, 7.0]:
-		draw_circle(Vector2(0.6, by), 0.9, _c(shirt_color.darkened(0.45)))
-	draw_line(Vector2(-5, -1), Vector2(-3.4, 15), _c(jacket_color.darkened(0.35)), 1.3)
-	draw_line(Vector2(6, -1), Vector2(4.2, 15), _c(jacket_color.darkened(0.35)), 1.3)
-	# Göğüs cepleri (kapaklı)
-	for px in [-11.5, 7.0]:
-		draw_rect(Rect2(px, 3, 4.5, 4.5), _c(jacket_color.darkened(0.12)))
-		draw_line(Vector2(px - 0.3, 3), Vector2(px + 4.8, 3), _c(jacket_color.darkened(0.4)), 1.4)
-		draw_circle(Vector2(px + 2.25, 4.2), 0.7, _c(buckle_color))
-	# Omuz dikişleri ve ceketin alt gölgesi
-	draw_arc(Vector2(-10, 1), 4.0, PI * 1.1, PI * 1.6, 5, _c(jacket_color.darkened(0.3)), 1.2)
-	draw_arc(Vector2(10, 1), 4.0, PI * 1.4, PI * 1.9, 5, _c(jacket_color.darkened(0.3)), 1.2)
-	# Yaka
-	_shape(PackedVector2Array([Vector2(-6, -3), Vector2(0, -3), Vector2(-3, 4)]), jacket_color.darkened(0.15))
-	_shape(PackedVector2Array([Vector2(1, -3), Vector2(7, -3), Vector2(4, 4)]), jacket_color.darkened(0.15))
-
-	# --- Kemer ---
-	_shape(_rounded_rect(Rect2(-13.5, 12, 27, 4.5), 1.5), belt_color)
-	for lx in [-9.0, -3.0, 9.5]:   # kemer köprüleri
-		draw_line(Vector2(lx, 12.2), Vector2(lx, 16.3), _c(belt_color.lightened(0.25)), 1.2)
-	_shape(_rounded_rect(Rect2(1, 11.5, 6, 5.5), 1.0), buckle_color)
-	draw_rect(Rect2(2.6, 13.1, 2.8, 2.3), _c(buckle_color.darkened(0.45)))
+	# --- Çapraz palaska (fişeklik) + kemer ---
+	draw_line(Vector2(-10, -7), Vector2(10, 12), outline_color, 6.0, true)
+	draw_line(Vector2(-10, -7), Vector2(10, 12), _c(belt_color.lightened(0.18)), 3.6, true)
+	for i in 4:
+		var bp := Vector2(-6, -3).lerp(Vector2(7, 9.2), i / 3.0)
+		draw_rect(Rect2(bp - Vector2(1.1, 1.4), Vector2(2.2, 2.8)), _c(buckle_color.darkened(0.1)))
+	_shape(_rounded_rect(Rect2(-12, 12.5, 24, 4.5), 1.2), belt_color)
+	_shape(_rounded_rect(Rect2(3.5, 12, 5.5, 5.5), 1.0), buckle_color)
+	draw_rect(Rect2(5.0, 13.6, 2.5, 2.3), _c(buckle_color.darkened(0.45)))
 
 	# --- Ön kol ---
-	_ellipse(Vector2(15, 8 - swing * 2.5), 5.0, 7.0, jacket_color)
-	draw_line(Vector2(11, 12 - swing * 2.5), Vector2(19, 12 - swing * 2.5), _c(jacket_color.darkened(0.35)), 1.6)   # kol manşeti
-	_circle(Vector2(15, 14 - swing * 2.5), 3.6, skin_color)
+	_limb(Vector2(7, -2), Vector2(12.5, 11.0 - swing * 2.6), 7.0, jacket_color, skin_color)
 
-	# --- Kafa ---
-	draw_colored_polygon(DrawUtil.ellipse_points(Vector2(1, -2), 9.0, 3.0, 12), Color(0, 0, 0, 0.22))   # boyun gölgesi
-	_circle(Vector2(1, -17), 16.0, skin_color)
-	# Saçın alnına düşen gölgesi
-	draw_colored_polygon(PackedVector2Array([Vector2(-12, -21), Vector2(-4, -19), Vector2(4, -20), Vector2(12, -19),
-			Vector2(15, -17), Vector2(10, -16.5), Vector2(2, -17), Vector2(-6, -16), Vector2(-12, -17)]),
-			Color(skin_color.darkened(0.25), 0.6 * (1.0 - flash)))
-	# --- Saç: arkadan dökülen tutam + başın üstünü örten dağınık sarı saç ve kâkül ---
-	_shape(PackedVector2Array([Vector2(-15, -26), Vector2(-6, -28), Vector2(-8, -18), Vector2(-11, -8),
-			Vector2(-15, -6), Vector2(-19, -12), Vector2(-18, -20)]), hair_color)
-	_shape(PackedVector2Array([Vector2(-15, -19), Vector2(-17, -28), Vector2(-11, -35), Vector2(-3, -39),
-			Vector2(1, -44), Vector2(4, -38), Vector2(9, -37), Vector2(15, -32), Vector2(18, -24),
-			Vector2(16, -19), Vector2(12, -22), Vector2(9, -18), Vector2(6, -23), Vector2(2, -19),
-			Vector2(-1, -24), Vector2(-5, -21), Vector2(-8, -25), Vector2(-12, -19)]), hair_color)
-	_shape(PackedVector2Array([Vector2(-8, -33), Vector2(0, -36), Vector2(6, -34), Vector2(0, -33)]),
-			hair_shade, false)   # saç parıltısı / tutam çizgisi
+	# --- Kafa (zombilerle aynı oran: gövdeye göre normal boy) ---
+	_shape(_rounded_rect(Rect2(0, -11, 7, 5), 1.5), skin_color.darkened(0.12))   # boyun
+	draw_colored_polygon(DrawUtil.ellipse_points(Vector2(3, -8), 7.0, 2.2, 10), Color(0, 0, 0, 0.22))
+	_circle(HEAD_C, HEAD_R, skin_color)
+	# kulak (ince konturlu, yüzü karartmasın)
+	draw_circle(Vector2(-1.5, -17.0), 2.6, _c(skin_color.darkened(0.12)))
+	draw_arc(Vector2(-1.5, -17.0), 2.6, 0.0, TAU, 12, Color(outline_color, 0.8), 1.1, true)
+	draw_arc(Vector2(-1.2, -17.0), 1.2, -1.2, 1.2, 6, _c(skin_color.darkened(0.35)), 0.9)
+	# çene gölgesi / sakal izi
+	draw_colored_polygon(DrawUtil.ellipse_points(Vector2(9, -11.0), 5.0, 2.2, 10), Color(0.2, 0.12, 0.08, 0.10))
+	# kısa dağınık saç (başın üstü ve arkası)
+	_shape(PackedVector2Array([Vector2(-7, -15.5), Vector2(-9.5, -21), Vector2(-6, -28), Vector2(1, -32),
+		Vector2(9, -31), Vector2(14.5, -26.5), Vector2(15.2, -23), Vector2(12, -25), Vector2(9, -23.2),
+		Vector2(6, -25.5), Vector2(2.5, -23.5), Vector2(-0.5, -25), Vector2(-2.5, -20.5), Vector2(-4.5, -16)]), hair_color)
+	draw_line(Vector2(-4, -27), Vector2(5, -29.5), _c(hair_color.lightened(0.25)), 1.4)   # saç parıltısı
 
-	# --- Yüz ---
-	for ex in [5.0, 12.0]:
-		draw_circle(Vector2(ex, -14.5), 2.8, outline_color)
-		draw_circle(Vector2(ex + 0.9, -15.6), 1.0, Color.WHITE)
-	draw_circle(Vector2(14, -9.5), 3.0, Color(1.0, 0.5, 0.5, 0.45))   # yanak
-	# Gülümseme: küçük açık ağız + pembe dil
-	var mouth := PackedVector2Array([Vector2(11.5, -9.5)]) + _arc_points(Vector2(9.0, -9.5), 2.5, 2.6) + PackedVector2Array([Vector2(6.5, -9.5)])
-	draw_colored_polygon(mouth, _c(Color("7a2f3a")))
-	draw_circle(Vector2(9.0, -7.9), 1.1, _c(Color("ff8a9a")))
+	# --- Yüz: kararlı bakış ---
+	for e in [[Vector2(7.0, -17.5), 2.1], [Vector2(12.3, -17.6), 1.85]]:
+		draw_colored_polygon(DrawUtil.ellipse_points(e[0], e[1], e[1] * 0.8, 10), _c(Color("f4efe6")))
+		draw_circle(e[0] + Vector2(0.6, 0.15), e[1] * 0.58, outline_color)
+		draw_circle(e[0] + Vector2(0.95, -0.35), e[1] * 0.2, Color(1, 1, 1, 0.9))
+	# kaşlar (içe doğru inen: kararlı)
+	draw_line(Vector2(4.0, -21.6), Vector2(9.2, -20.4), outline_color, 2.3, true)
+	draw_line(Vector2(10.6, -20.6), Vector2(14.8, -21.6), outline_color, 2.1, true)
+	# burun + ağız
+	draw_line(Vector2(15.2, -17), Vector2(16.3, -14.2), _c(skin_color.darkened(0.35)), 1.5, true)
+	draw_line(Vector2(16.3, -14.2), Vector2(14.6, -13.6), _c(skin_color.darkened(0.35)), 1.3, true)
+	draw_line(Vector2(10.0, -11.9), Vector2(13.6, -12.2), _c(skin_color.darkened(0.6)), 1.2, true)
+	# yanakta yara bandı
+	draw_set_transform(origin + sc * Vector2(4.2, -12.6), -0.5 * signf(sc.x), sc)
+	draw_rect(Rect2(-2.0, -0.9, 4.0, 1.8), _c(Color("efe0c0")))
+	draw_rect(Rect2(-2.0, -0.9, 4.0, 1.8), Color(outline_color, 0.7), false, 0.6)
+	draw_set_transform(origin, 0.0, sc)
 
-	_draw_accessory()
+	_draw_accessory(origin, sc)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _draw_accessory() -> void:
+## Kol: kalın konturlu ceket kolu + el (zombi kollarıyla aynı çizim dili)
+func _limb(shoulder: Vector2, hand: Vector2, thick: float, sleeve: Color, skin: Color) -> void:
+	var cuff := shoulder.lerp(hand, 0.78)
+	draw_line(shoulder, cuff, outline_color, thick + outline_width * 2.0 * 0.66, true)
+	draw_line(shoulder, cuff, _c(sleeve), thick, true)
+	draw_line(shoulder + Vector2(-thick * 0.18, 0), cuff + Vector2(-thick * 0.18, 0), _c(sleeve.lightened(0.18)), thick * 0.3, true)
+	draw_circle(hand, thick * 0.55 + outline_width * 0.6, outline_color)
+	draw_circle(hand, thick * 0.55, _c(skin))
+
+
+## Aksesuarlar eski (büyük kafa) koordinatlarında tanımlı: kafa aksesuarları yeni kafaya ölçeklenerek çizilir.
+func _draw_accessory(origin: Vector2, sc: Vector2) -> void:
 	var col := accessory_color
+	if accessory == CharacterData.Accessory.APRON:   # kasap önlüğü (kanlı) - gövdede
+		_shape(PackedVector2Array([Vector2(-7, -5), Vector2(8, -5), Vector2(11, 18), Vector2(-10, 18)]), col)
+		draw_line(Vector2(-7, -5), Vector2(-4, -11), outline_color, 1.8)
+		draw_circle(Vector2(3, 5), 2.6, _c(Color("8c2a2a")))
+		draw_circle(Vector2(-4, 11), 1.8, _c(Color("8c2a2a")))
+		draw_circle(Vector2(6, 14), 1.4, _c(Color("8c2a2a")))
+		return
+	var k := HEAD_R / OLD_HEAD_R
+	draw_set_transform(origin + sc * (HEAD_C - OLD_HEAD_C * k), 0.0, sc * k)
 	match accessory:
 		CharacterData.Accessory.HEADBAND:
 			_shape(PackedVector2Array([Vector2(-15, -27), Vector2(16, -25), Vector2(16, -20), Vector2(-15, -22)]), col)
@@ -193,11 +235,6 @@ func _draw_accessory() -> void:
 			_shape(dome, col)
 			_shape(PackedVector2Array([Vector2(-19, -22), Vector2(21, -22), Vector2(22, -18), Vector2(-20, -18)]), col.darkened(0.2))
 			draw_line(Vector2(-14, -18), Vector2(-10, -4), outline_color, 1.6)   # çene kayışı
-		CharacterData.Accessory.APRON:   # kasap önlüğü (kanlı)
-			_shape(PackedVector2Array([Vector2(-9, 0), Vector2(9, 0), Vector2(11, 22), Vector2(-11, 22)]), col)
-			draw_circle(Vector2(3, 9), 2.6, _c(Color("8c2a2a")))
-			draw_circle(Vector2(-4, 15), 1.8, _c(Color("8c2a2a")))
-			draw_circle(Vector2(6, 17), 1.4, _c(Color("8c2a2a")))
 		CharacterData.Accessory.CAP:   # ters kasket
 			_shape(PackedVector2Array([Vector2(-16, -24), Vector2(-12, -34), Vector2(0, -38), Vector2(12, -35),
 					Vector2(17, -26), Vector2(14, -23), Vector2(-14, -22)]), col)

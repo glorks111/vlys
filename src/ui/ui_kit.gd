@@ -82,6 +82,7 @@ static func character_icon(c: CharacterData, s: float = 1.6) -> Node2D:
 	var v := AdventurerVisual.new()
 	v.size_scale = s
 	v.outline_width = 2.6
+	v.show_ring = false
 	v.apply_character(c)
 	return v
 
