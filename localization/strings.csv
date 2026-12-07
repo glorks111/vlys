@@ -76,6 +76,7 @@ LOCKED,Locked,Kilitli
 UNLOCK_BEST_WAVE,Reach wave {n},{n}. dalgaya ulaş
 UNLOCK_KILLS,Defeat {n} enemies in total,Toplam {n} düşman yen
 UNLOCK_WINS,Win a run,Bir run kazan
+CHAR_UNLOCKED,NEW SURVIVOR: {name}!,YENİ KARAKTER: {name}!
 WAVE_REWARD_TITLE,Wave {n} reward,{n}. dalga ödülü
 WAVE_REWARD_SUBTITLE,Pick a free upgrade,Ücretsiz bir özellik seç
 SHOP_TITLE,Shop,Mağaza

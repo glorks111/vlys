@@ -36,6 +36,7 @@ var kills: int = 0
 var boss_kills: int = 0         ## sıralama skoru için
 var last_rank: Dictionary = {}  ## son run'ın sıralama sonucu (Leaderboard.submit): rank, total, score, best
 var run_seed: int = 0
+var kills_banked: int = 0        ## kalıcı istatistiğe dalga sonlarında eklenmiş öldürme (run sonunda kalanı eklenir)
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
 var event_material_bonus: float = 0.0   ## kan ayı / lanetli dalga (RunEvents yazar)
 var combo_bonus: float = 0.0   ## kombo 50+: malzeme +%20 (PlayerActions yazar)
@@ -74,6 +75,7 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	shop_offers = []
 	shop_wave = 0
 	win_recorded = false
+	kills_banked = 0
 	resumed = false
 	ach = {}
 	kills_by_type = {}
@@ -320,6 +322,32 @@ func start_endless() -> void:
 	endless = true
 
 
+## Dalga sonu: en iyi dalga ve öldürmeler hemen kalıcı istatistiğe yazılır (run bitmeden; uygulama kapansa da
+## sayılır). Bu dalgada kilidi açılan karakterlerin id'lerini döndürür.
+func bank_progress() -> Array:
+	var before := _unlocked_chars()
+	var stats: Dictionary = SaveManager.meta.get("stats", {})
+	stats["best_wave"] = maxi(int(stats.get("best_wave", 0)), wave)
+	stats["kills"] = int(stats.get("kills", 0)) + maxi(kills - kills_banked, 0)
+	kills_banked = kills
+	SaveManager.meta["stats"] = stats
+	SaveManager.save_meta()
+	var out: Array = []
+	for id in _unlocked_chars():
+		if not (id in before):
+			out.append(id)
+			print("[Vlys] Karakter açıldı: %s" % id)
+	return out
+
+
+func _unlocked_chars() -> Array:
+	var out: Array = []
+	for id: String in CharacterDB.IDS:
+		if CharacterDB.is_unlocked(CharacterDB.get_character(id)):
+			out.append(id)
+	return out
+
+
 ## Kalıcı istatistikler (karakter kilitleri bunlara bakar)
 func _record_meta(victory: bool) -> void:
 	MetaProgress.add_codex_kills(kills_by_type)
@@ -333,7 +361,8 @@ func _record_meta(victory: bool) -> void:
 		print("[Vlys] Elmas kazanıldı: %d" % last_gem_reward)
 	var stats: Dictionary = SaveManager.meta.get("stats", {})
 	stats["runs"] = int(stats.get("runs", 0)) + 1
-	stats["kills"] = int(stats.get("kills", 0)) + kills
+	stats["kills"] = int(stats.get("kills", 0)) + maxi(kills - kills_banked, 0)
+	kills_banked = kills
 	stats["best_wave"] = maxi(int(stats.get("best_wave", 0)), wave)
 	if victory and not win_recorded:
 		stats["wins"] = int(stats.get("wins", 0)) + 1
@@ -361,6 +390,7 @@ func to_dict() -> Dictionary:
 		"shop_offers": shop_offers,
 		"shop_wave": shop_wave,
 		"win_recorded": win_recorded,
+		"kills_banked": kills_banked,
 		"ach": ach,
 		"kills_by_type": kills_by_type,
 		"daily_date": daily_date,
@@ -411,6 +441,7 @@ func from_dict(d: Dictionary) -> void:
 		shop_offers.append(offer)
 	shop_wave = int(d.get("shop_wave", 0))
 	win_recorded = bool(d.get("win_recorded", false))
+	kills_banked = int(d.get("kills_banked", 0))
 	ach = {}
 	var raw_ach: Dictionary = d.get("ach", {})
 	for k in raw_ach:

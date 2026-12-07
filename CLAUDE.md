@@ -47,6 +47,7 @@
   docs/SIRALAMA.md, data/online/leaderboard.cfg), sonsuz zombi zorlaşması + birikmeli sonsuz lanetler (src/wave/endless_curse.gd),
   sonsuz boss'lar: Kovan Titanı / Gölge İkizler / Çürümüş Tank + görünür mutasyonlar + boss canı zombilerle aynı büyür + turda büyüme.
   Siyah ekran düzeltmesi: SpriteBaker sıfırlama zinciri (en az 2 sn arayla). Test: --ui-auto (arayüzü gerçekten tıklar, takılırsa yazar).
+  Karakter kilitleri: en iyi dalga + öldürme her dalga sonunda kaydedilir (RunState.bank_progress), açılınca duyuru.
   İlk açılışta takma ad penceresi (src/ui/main_menu/nick_dialog.gd; test: --nick). Otomatik grafik oyun içinde çözünürlük değiştirmez.
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

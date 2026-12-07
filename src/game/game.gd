@@ -214,6 +214,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
 	RunState.complete_wave()   # +1 dalga ödülü (ücretsiz stat seçimi)
+	_announce_unlocks(RunState.bank_progress())
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
 	_run_intermission()
 
@@ -286,6 +287,14 @@ func _on_victory() -> void:
 	_start_endless()
 
 
+## Dalga sonunda açılan karakter(ler): büyük duyuru
+func _announce_unlocks(ids: Array) -> void:
+	for id: String in ids:
+		var c := CharacterDB.get_character(id)
+		hud.announce(tr("CHAR_UNLOCKED").format({"name": tr(c.name_key)}), Color("ffd84a"))
+		Sfx.play(&"level_up")
+
+
 func _start_endless() -> void:
 	if state != State.VICTORY:
 		return
@@ -293,6 +302,7 @@ func _start_endless() -> void:
 	print("[Vlys] Sonsuz mod başladı")
 	state = State.INTERMISSION
 	RunState.complete_wave()
+	_announce_unlocks(RunState.bank_progress())
 	RunState.save_to_disk()
 	_run_intermission()
 
