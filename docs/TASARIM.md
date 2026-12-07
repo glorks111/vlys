@@ -1,6 +1,6 @@
 # Vlys — Tekrar Oynanabilirlik Tasarımı (v1.1, onaylandı)
 
-Sayılar projenin mevcut ölçeğine göredir: temel can 10, 15 zırh = %50 hasar azaltma, tabanca 10 hasar / 0,8 sn,
+Sayılar projenin mevcut ölçeğine göredir: temel can 15, 15 zırh = %50 hasar azaltma, tabanca 10 hasar / 0,8 sn,
 statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 
 > **Onaylanan kararlar:** 20 dalga + soru sorulmadan Sonsuz Mod (hayatta kal + sıralama) · eski 10 karakter kaldırıldı,
@@ -219,12 +219,17 @@ Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyu
 **Sabit eğri**
 - Zombi canı ×(1 + 0.22(d-1) + 0.07(d-1)²) (d7 ×3.8, d10 ×8.6, d20 ×30); hasar ×(1 + 0.1(d-1)); hız +%2,5/dalga (en çok ×1.6).
 - Doğma hızı 1.2 + 0.7(d-1) zombi/sn; bir kısmı oyuncunun çevresinde (420-650 px, X uyarılı) doğar: %10 + %2.5/dalga, en çok %55.
-- Kalabalık sınırı: her zombi ~1 sn'de bir vurur, oyuncu saniyede en fazla `0.5 + 0.32(d-1)` temas vuruşu alır
-  (d1 0.5, d10 3.4, d20 6.6): erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
+- Temas hasarı (Brotato tarzı, kullanıcı isteği: "3'lü grup çarpınca 3 hasar"): her zombi ~1 sn'de bir vurur; her vuruştan sonra
+  kısa dokunulmazlık `max(0.15, 0.32 − 0.009(d-1))` sn — aynı anda çarpan grup tek vuruşa inmez, art arda vurur.
+  Dokunulmazlıkta engellenen zombi kendi aralığını harcamaz, hemen sonra vurur.
+- Kalabalık sınırı (emniyet): saniyede en fazla `1.2 + 0.3(d-1)` temas vuruşu (d1 1.2, d10 3.9, d20 6.9), ani darbe hakkı 3
+  (grup çarpınca 3 vuruş hemen geçer; uzun süre sarılı kalınca sınır devreye girer).
+- Taban can 15 (+1/seviye, karakter çarpanıyla). Bot: dolaşan akıllı bot eski sistemle aynı yere kadar gider; tamamen
+  kıpırdamayan bot 1. dalgada ölür (sarılmak artık cezalı).
 - Ekonomi: sıradan zombinin malzeme düşürme ihtimali %100 − %6/dalga, en az %12. XP bundan bağımsız (seviye hızı sabit),
   para geç dalgada kıt: her şeyi alıp yenilemek mümkün değil. Mağaza fiyatı ×(1 + 0.1(d-1)); yerde kalan malzeme bankaya.
 - Yenileme karesel artar: seviye (3 + 0.8d)(n+1)², mağaza (2 + 0.75d) + (2 + 0.5d)n.
-- Savunma sınırları: can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %40; darbe sonrası dokunulmazlık 0.22 sn.
+- Savunma sınırları: can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %40; darbe sonrası dokunulmazlık dalgayla 0.32 → 0.15 sn.
 
 **Yönetmen (src/wave/director.gd)** — sabit sayılar tek başına iki uçtaki oyuncuyu dengeleyemez
 (zayıf başlangıçla orta dalgada boğulan vs. build'i oturup geç dalgada ölümsüz gezen).

@@ -13,8 +13,7 @@ extends CharacterBody2D
 @export var hit_radius: float = 26.0         ## düşman teması / mermi isabeti için
 
 @export_group("Can")
-@export var base_max_hp: float = 10.0
-@export var invulnerability_time: float = 0.22   ## hasar sonrası kısa dokunulmazlık
+@export var base_max_hp: float = 15.0
 @export var base_pickup_radius: float = 110.0
 
 var stats: StatBlock = StatBlock.new()   ## toplam statlar (Aşama 5'te karakter + eşya + level-up)
@@ -122,7 +121,7 @@ func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
 	_granted_timer = maxf(_granted_timer - delta, 0.0)
 	var hps := RunState.get_config().contact_hits_per_second(RunState.wave)
-	_contact_tokens = minf(_contact_tokens + hps * delta, maxf(hps, 1.0))
+	_contact_tokens = minf(_contact_tokens + hps * delta, maxf(hps, RunState.get_config().contact_burst))
 	_tick_regen(delta)
 	if controls_enabled and not is_dead and character:
 		for a in character.abilities:
@@ -282,6 +281,11 @@ func take_damage_from(amount: float, from: Vector2, crowd: bool = false) -> void
 	take_damage(amount, crowd)
 
 
+## Temas vuruşu şu an geçer mi? (dokunulmazlık / kalabalık sınırı). Geçmezse zombi kendi aralığını harcamaz, bekler.
+func contact_ready() -> bool:
+	return not is_dead and _invuln_timer <= 0.0 and _granted_timer <= 0.0 and _contact_tokens >= 1.0
+
+
 func grant_invulnerability(t: float) -> void:
 	_granted_timer = maxf(_granted_timer, t)
 
@@ -291,7 +295,7 @@ func grant_invulnerability(t: float) -> void:
 func take_damage(amount: float, crowd: bool = false) -> void:
 	var tag := damage_tag if damage_tag != "" else "diğer"   # her çağrıda tüketilir (engellense de)
 	damage_tag = ""
-	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or (_invuln_timer > 0.0 and not crowd):
+	if is_dead or god_mode or amount <= 0.0 or _granted_timer > 0.0 or _invuln_timer > 0.0:
 		return
 	if crowd:
 		contact_attempts += 1
@@ -300,7 +304,7 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 		_contact_tokens -= 1.0
 		contact_hits += 1
 	var feedback := _invuln_timer <= 0.0
-	_invuln_timer = invulnerability_time
+	_invuln_timer = RunState.get_config().contact_iframe(RunState.wave)   # her vuruştan sonra kısa dokunulmazlık (grup art arda vurur)
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
 		Fx.text(global_position + Vector2(0, -60), tr("HUD_DODGE"), Color("9fd8ff"))
 		return

@@ -233,7 +233,7 @@ func _physics_process(delta: float) -> void:
 	if contact_damage > 0.0 and dist < radius + player.hit_radius and not (brain and brain.is_airborne()) and not phased:
 		if data.behavior == EnemyData.Behavior.LEECH:
 			_attach(player)
-		elif _contact_cd <= 0.0:
+		elif _contact_cd <= 0.0 and (player.contact_ready() or player.god_mode):
 			# Her zombi kendi aralığıyla vurur: etrafı saran kalabalık gerçekten tehlikeli
 			_contact_cd = RunState.get_config().contact_hit_cooldown * randf_range(0.9, 1.1)
 			player.damage_tag = "elit" if is_elite() else "temas"

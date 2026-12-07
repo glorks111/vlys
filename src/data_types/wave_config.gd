@@ -125,6 +125,13 @@ extends Resource
 ## taban + dalga_başına × (dalga-1). Erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
 @export var contact_hits_base: float = 2.0
 @export var contact_hits_per_wave: float = 0.25
+## Kalabalık sınırının biriktirebildiği en fazla vuruş (ani grup darbesi: 3'lü grup çarpınca 3 vuruş geçer)
+@export var contact_burst: float = 3.0
+## Darbe sonrası dokunulmazlık (Brotato tarzı): her vuruştan sonra bu süre yeni vuruş geçmez; dalgayla kısalır.
+## Aynı anda çarpan grup tek vuruşa inmez, art arda vurur (0.32 sn → ~1 sn'de 3 vuruş).
+@export var contact_iframe_base: float = 0.32
+@export var contact_iframe_per_wave: float = 0.009
+@export var contact_iframe_min: float = 0.15
 @export_group("Kalabalık baskısı (zombilerin arasından cezasız geçilmesin)")
 ## Koşan/sürünen/kokuşmuş zombiler yakına gelince kısa atılma yapar
 @export var lunge_from_wave: int = 3
@@ -320,6 +327,10 @@ func near_spawn_chance(wave: int) -> float:
 
 func contact_hits_per_second(wave: int) -> float:
 	return contact_hits_base + contact_hits_per_wave * float(maxi(wave, 1) - 1)
+
+
+func contact_iframe(wave: int) -> float:
+	return maxf(contact_iframe_min, contact_iframe_base - contact_iframe_per_wave * float(maxi(wave, 1) - 1))
 
 
 func max_danger() -> int:
