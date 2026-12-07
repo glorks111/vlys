@@ -12,26 +12,12 @@ Oyun her zaman **yerel** sıralamayı tutar (cihazdaki en iyi 100 run). **Dünya
 **SQL Editor**'de çalıştır:
 
 ```sql
-create table public.scores (
-  id      bigint generated always as identity primary key,
-  name    text    not null check (char_length(name) between 1 and 18),
-  "char"  text    not null check (char_length("char") <= 24),
-  danger  int     not null check (danger between 0 and 5),
-  wave    int     not null check (wave between 1 and 1000),
-  kills   int     not null check (kills between 0 and 10000000),
-  bosses  int     not null check (bosses between 0 and 1000),
-  score   bigint  not null check (score between 0 and 2000000000),
-  time    bigint  not null,
-  ver     text,
-  created_at timestamptz not null default now()
-);
+drop table if exists public.scores;
+create table public.scores (id bigint generated always as identity primary key, name text not null, hero text not null, danger int not null, wave int not null, kills int not null, bosses int not null, score bigint not null, time bigint not null, ver text, created_at timestamptz not null default now());
 create index scores_score_idx on public.scores (score desc);
-create index scores_char_idx on public.scores ("char", score desc);
-
--- Herkes okuyabilir ve skor ekleyebilir; kimse silemez/değiştiremez.
 alter table public.scores enable row level security;
-create policy "skorlari herkes okur" on public.scores for select to anon using (true);
-create policy "skor eklenir" on public.scores for insert to anon with check (true);
+create policy okuma on public.scores for select to anon using (true);
+create policy ekleme on public.scores for insert to anon with check (char_length(name) between 1 and 18 and danger between 0 and 5 and wave between 1 and 1000 and score between 0 and 2000000000);
 ```
 
 ## 3. Oyuna bağla

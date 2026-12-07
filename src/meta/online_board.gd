@@ -90,9 +90,9 @@ static func fetch(character: String, done: Callable) -> void:
 	if h == null:
 		done.call(false, [])
 		return
-	var q := "%s/rest/v1/%s?select=name,char,danger,wave,kills,bosses,score,time&order=score.desc&limit=100" % [_url, TABLE]
+	var q := "%s/rest/v1/%s?select=name,char:hero,danger,wave,kills,bosses,score,time&order=score.desc&limit=100" % [_url, TABLE]
 	if character != "":
-		q += "&char=eq." + character.uri_encode()
+		q += "&hero=eq." + character.uri_encode()
 	h.request_completed.connect(func(result: int, code: int, _hd: PackedStringArray, body: PackedByteArray) -> void:
 		h.queue_free()
 		if result != HTTPRequest.RESULT_SUCCESS or code < 200 or code >= 300:
@@ -105,7 +105,7 @@ static func fetch(character: String, done: Callable) -> void:
 
 static func _row(e: Dictionary) -> Dictionary:
 	return {
-		"name": String(e.get("name", "?")).left(18), "char": String(e.get("char", "")),
+		"name": String(e.get("name", "?")).left(18), "hero": String(e.get("char", "")),   # tablo sütunu: hero (okurken char:hero)
 		"danger": int(e.get("danger", 1)), "wave": int(e.get("wave", 0)), "kills": int(e.get("kills", 0)),
 		"bosses": int(e.get("bosses", 0)), "score": int(e.get("score", 0)), "time": int(e.get("time", 0)),
 		"ver": String(ProjectSettings.get_setting("application/config/version", "")),
