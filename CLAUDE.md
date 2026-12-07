@@ -27,7 +27,7 @@
 - Run 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod. Her dalgada oyun bir tık zorlaşır (wave_config.tres).
 - Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
 - Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
-- Bitti: Tehlike 0-5, Başarımlar/kilitler (test: Başarımlar ekranında 'tüm kilitleri aç'), Boss'lar (Ezici 10, Sıfır Hasta 20, T5 çift), yeni ana menü + ayarlar.
+- Bitti: Tehlike 0-5, Başarımlar/kilitler (test: Başarımlar ekranında 'tüm kilitleri aç'), Boss'lar, yeni ana menü + ayarlar.
 - 'Hepsini yap' paketi BİTTİ: öfke/ulti + dash + kombo + kritik; ikmal paraşütü, yaralı NPC, işaret fişeği, lanetli dalga,
   kan ayı, varil/araba/kanalizasyon/elektrik kesintisi, haritalar (şehir/hastane/AVM/orman/otoyol); sinerjiler, efsanevi/lanetli
   eşyalar, Tier IV gücü; yeni zombiler (çığlıkçı, kalkanlı polis, kazıcı, sülük, hayalet, köpek); yeni karakterler (Polis,
@@ -37,5 +37,8 @@
 - Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk OYNA basışında, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
 - Bitti: performans (SpriteBaker atlası: zombi/kristal/zemin detayı tek dokuda; Grafik Otomatik/Yüksek/Düşük,
   FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız; test imza anahtarı Actions önbelleğinde, repoda değil; simge+açılış: tools/gen_icon.py -> icon.png, assets/icons, assets/splash.png; menüyle aynı kan ayı/silüet dili).
+- Bitti: yeni boss sistemi (4 İtfaiyeci, 8 Asit Kusan, 12 Kasap Şefi, 16 Nekro-Parazit, 20 Kıyamet Lordu; sonsuzda 25/30/35... mutantlar,
+  her 4.'sü ikili). Boss dalgasında sayaç durur, boss ölünce 2 sn kutlama + Boss Sandığı (ücretsiz epik/efsanevi seçim).
+  Dinamik boss canı (WaveConfig.boss_hp, docs/TASARIM.md). Kalabalık baskısı: gövde engeli, tutunma, zombi atılması.
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

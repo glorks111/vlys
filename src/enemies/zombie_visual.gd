@@ -7,7 +7,8 @@ extends EntityVisual
 ## (Görsel kendi position.y'sini kullandığı için bir taşıyıcı düğümün çocuğu olmalıdır.)
 
 enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE, CRUSHER, PATIENT_ZERO,
-	SCREAMER, RIOT, DIGGER, LEECH, GHOST, DOG }
+	SCREAMER, RIOT, DIGGER, LEECH, GHOST, DOG,
+	TANKER, BILE, CHEF, MOTHER, APEX }   ## boss'lar: İtfaiyeci, Asit Kusan, Kasap Şefi, Nekro-Parazit, Kıyamet Lordu
 
 const SKIN := Color("9db38a")
 const SKIN_DARK := Color("7d9470")
@@ -169,6 +170,11 @@ func _render_body() -> void:
 		Species.LEECH: _draw_leech()
 		Species.GHOST: _draw_ghost()
 		Species.DOG: _draw_dog()
+		Species.TANKER: _draw_tanker()
+		Species.BILE: _draw_bile()
+		Species.CHEF: _draw_chef()
+		Species.MOTHER: _draw_mother()
+		Species.APEX: _draw_apex()
 	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -441,6 +447,154 @@ func _draw_patient_zero() -> void:
 	for k in 3:
 		_ci.draw_line(Vector2(18, -1 - f * 1.5), Vector2(24, -4 + k * 3.0 - f * 1.5), _ol, 2.2 + _w, true)
 		_ci.draw_line(Vector2(18, -1 - f * 1.5), Vector2(24, -4 + k * 3.0 - f * 1.5), _c(SKIN), 2.0, true)
+
+
+## Boss: Zırhlı İtfaiyeci — reflektör şeritli itfaiye montu, kırmızı kask, sırtta oksijen tüpü, yangın baltası
+func _draw_tanker() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var coat := main_color
+	# sırtta oksijen tüpü
+	_shape(PackedVector2Array([Vector2(-19, -14), Vector2(-11, -15), Vector2(-10, 8), Vector2(-19, 8)]), Color("c0c4c8"))
+	_ci.draw_line(Vector2(-15, -15), Vector2(-15, -19), _ol, 3.0 + _w)
+	_legs(f * 0.6, Color("3a3326"), 1.35)
+	_arm(Vector2(-8, -8), Vector2(-14, 6 + f * 2.0), 9.0)
+	# kalın mont + reflektör şeritler
+	_shape(PackedVector2Array([Vector2(-14, -13), Vector2(11, -14), Vector2(15, -6), Vector2(15, 13), Vector2(-14, 13)]), coat)
+	for y in [0.0, 8.0]:
+		_ci.draw_rect(Rect2(-13, y, 27, 3.2), _c(Color("e8e070")))
+		_ci.draw_rect(Rect2(-13, y + 1.0, 27, 1.0), _c(Color("f8f8d0")))
+	_ci.draw_line(Vector2(2, -13), Vector2(2, 13), _c(coat.darkened(0.45)), 1.4)   # fermuar
+	_blood_spots([Vector2(8, -6), Vector2(-6, 5)])
+	# kafa + kırmızı itfaiye kaskı (arka siperlikli)
+	_head(Vector2(4, -20), 8.5, 0.0, true, Color("ff4040"))
+	var dome := PackedVector2Array()
+	for i in 13:
+		var a := PI + PI * i / 12.0
+		dome.append(Vector2(4, -22) + Vector2(cos(a) * 11.0, sin(a) * 9.5))
+	dome.append(Vector2(15, -20))
+	dome.append(Vector2(-11, -18))
+	_shape(dome, Color("c8323c"))
+	_ci.draw_circle(Vector2(5, -27), 2.6, _c(Color("ffd84a")))   # kask amblemi
+	_ci.draw_rect(Rect2(6, -21, 10, 2.2), _c(Color(0.55, 0.75, 0.9, 0.7)))   # vizör
+	# ön kol + yangın baltası
+	_arm(Vector2(8, -8), Vector2(19, 0 - f * 2.0), 9.0)
+	_ci.draw_line(Vector2(17, 8 - f * 2.0), Vector2(23, -22 - f * 2.0), _ol, 3.6 + _w, true)
+	_ci.draw_line(Vector2(17, 8 - f * 2.0), Vector2(23, -22 - f * 2.0), _c(Color("8a5a3a")), 3.0, true)
+	_shape(PackedVector2Array([Vector2(21, -24 - f * 2.0), Vector2(33, -26 - f * 2.0), Vector2(31, -14 - f * 2.0), Vector2(22, -17 - f * 2.0)]), Color("c8323c"))
+	_ci.draw_line(Vector2(33, -26 - f * 2.0), Vector2(31, -14 - f * 2.0), _c(Color("e8e8e8")), 1.6)
+
+
+## Boss: Asit Kusan Mutant — şişmiş yeşil safra kesesi gövde, damlayan ağız, sırtta kabarcık keseleri
+func _draw_bile() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var bile := Color("8fe03a")
+	_legs(f * 0.4, Color("4a5a36"), 1.2)
+	_arm(Vector2(-10, -6), Vector2(-17, 7 + f), 7.0)
+	# dev şişkin gövde (yarı saydam yeşil safra)
+	_ell(Vector2(-1, 0), 18.0, 17.0, main_color)
+	_ell(Vector2(1, 3), 12.0, 10.0, Color(0.6, 0.9, 0.25, 0.9))
+	for b in [Vector2(-12, -10), Vector2(-15, 0), Vector2(-9, 9), Vector2(8, -12)]:
+		_circ(b, 4.2, bile)
+		_ci.draw_circle(b + Vector2(-1.2, -1.2), 1.4, Color(1, 1, 1, 0.75))
+	# damarlar
+	for vein in [[Vector2(-4, -8), Vector2(2, -2), Vector2(-2, 6)], [Vector2(6, -4), Vector2(10, 4)]]:
+		_ci.draw_polyline(PackedVector2Array(vein), _c(Color("3f6b1a")), 1.6, true)
+	# küçük kafa, kocaman açık çene, akan asit
+	_head(Vector2(6, -18), 7.5, 0.1, true, bile)
+	_shape(PackedVector2Array([Vector2(7, -14), Vector2(15, -13), Vector2(13, -6), Vector2(8, -8)]), Color("3a1418"))
+	_ci.draw_line(Vector2(11, -7), Vector2(11, 0 + f), _c(bile), 2.4, true)
+	_ci.draw_circle(Vector2(11, 1 + f), 1.8, _c(bile))
+	_arm(Vector2(9, -6), Vector2(18, 4 - f), 7.0)
+
+
+## Boss: Kasap Şefi — aşçı şapkası, kanlı önlük, iki dev satır
+func _draw_chef() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	_legs(f * 0.9, Color("3a3a40"), 1.2)
+	_arm(Vector2(-8, -8), Vector2(-17, 2 + f * 2.0), 8.0)
+	# arka satır
+	_shape(PackedVector2Array([Vector2(-27, -6 + f * 2.0), Vector2(-15, -5 + f * 2.0), Vector2(-15, 4 + f * 2.0), Vector2(-27, 6 + f * 2.0)]), Color("c8ccd2"))
+	# beyaz ceket + kanlı önlük
+	_torso(Rect2(-12, -12, 24, 25), Color("e8e4da"), false)
+	_shape(PackedVector2Array([Vector2(-8, -4), Vector2(9, -4), Vector2(11, 14), Vector2(-10, 14)]), main_color)
+	_blood_spots([Vector2(-3, 2), Vector2(5, 7), Vector2(-6, 10), Vector2(2, -2)])
+	for b in [Vector2(-5, -8), Vector2(-5, -3)]:
+		_ci.draw_circle(b, 1.2, _c(Color("2a2a2a")))   # düğmeler
+	# kafa + şişkin aşçı şapkası
+	_head(Vector2(3, -20), 9.0, 0.0, true, Color("ff4040"))
+	_ell(Vector2(2, -32), 10.0, 6.5, Color("f4f0e6"))
+	_shape(PackedVector2Array([Vector2(-6, -30), Vector2(10, -30), Vector2(10, -26), Vector2(-6, -26)]), Color("f4f0e6"))
+	_ci.draw_line(Vector2(-5, -27), Vector2(9, -27), _c(Color("a85a5a")), 1.2)
+	# ön satır (kalkık)
+	_arm(Vector2(8, -8), Vector2(18, -6 - f * 2.0), 8.0)
+	_ci.draw_line(Vector2(18, -6 - f * 2.0), Vector2(20, -12 - f * 2.0), _ol, 3.4 + _w, true)
+	_shape(PackedVector2Array([Vector2(14, -26 - f * 2.0), Vector2(29, -27 - f * 2.0), Vector2(30, -13 - f * 2.0), Vector2(15, -12 - f * 2.0)]), Color("d8dce2"))
+	_ci.draw_line(Vector2(29, -27 - f * 2.0), Vector2(30, -13 - f * 2.0), _c(Color("ffffff")), 1.4)
+	_ci.draw_circle(Vector2(18, -22 - f * 2.0), 1.6, _c(Color("4a4a4a")))
+	_ci.draw_circle(Vector2(27, -16 - f * 2.0), 2.0, _c(BLOOD))
+
+
+## Boss: Nekro-Parazit (Sürü Anası) — soluk şişkin gövde, sırtta yumurta keseleri, göğüsten çıkan dokunaçlar
+func _draw_mother() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var flesh := main_color
+	# sırttaki yumurta keseleri
+	for e in [[Vector2(-15, -14), 6.0], [Vector2(-19, -3), 5.0], [Vector2(-9, -20), 4.5]]:
+		_circ(e[0], e[1], Color("d8c890"))
+		_ci.draw_circle(e[0] + Vector2(1, 1), e[1] * 0.45, _c(Color("7a5a2a")))
+	_legs(f * 0.5, flesh.darkened(0.4), 1.25)
+	# dokunaçlar (alt)
+	for t in [[Vector2(-6, 8), Vector2(-14, 16 + f * 2.0)], [Vector2(6, 8), Vector2(15, 15 - f * 2.0)]]:
+		_ci.draw_line(t[0], t[1], _ol, 4.0 + _w, true)
+		_ci.draw_line(t[0], t[1], _c(Color("b86a7a")), 4.0, true)
+	_ell(Vector2(0, -1), 16.0, 15.0, flesh)
+	# göğüste açık yarık ve içindeki parazit gözleri
+	_ell(Vector2(3, 0), 6.0, 8.0, Color("5a1a2a"))
+	for e in [Vector2(2, -3), Vector2(5, 2), Vector2(1, 4)]:
+		_ci.draw_circle(e, 1.6, _c(Color("ffe45c")))
+	_blood_spots([Vector2(-9, 4), Vector2(10, -6)])
+	# taç gibi kemik dikenleri + kafa
+	_head(Vector2(4, -19), 8.0, 0.1, true, Color("c060ff"))
+	for i in 5:
+		var a := PI + 0.35 + i * 0.6
+		var base := Vector2(4, -21) + Vector2(cos(a), sin(a)) * 7.5
+		_shape(PackedVector2Array([base + Vector2(-1.8, 0), base + Vector2(cos(a), sin(a)) * 7.0, base + Vector2(1.8, 0)]), Color("e8e0c8"))
+	_arm(Vector2(9, -6), Vector2(19, 2 - f), 7.0)
+	for k in 3:
+		_ci.draw_line(Vector2(19, 2 - f), Vector2(25, -2 + k * 3.0 - f), _ol, 2.2 + _w, true)
+		_ci.draw_line(Vector2(19, 2 - f), Vector2(25, -2 + k * 3.0 - f), _c(Color("e8e0c8")), 2.0, true)
+
+
+## Final boss: Kıyamet Lordu — tüm boss'ların karışımı: zırh plakaları, kemik taç, asit keseleri, satır kol, yanan gözler
+func _draw_apex() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	# sırttan çıkan kemik kanatlar / dikenler
+	for rb in [[Vector2(-10, -12), Vector2(-24, -34)], [Vector2(-4, -15), Vector2(-10, -38)], [Vector2(-14, -4), Vector2(-30, -18)]]:
+		_ci.draw_line(rb[0], rb[1], _ol, 4.6 + _w, true)
+		_ci.draw_line(rb[0], rb[1], _c(Color("e8e0c8")), 3.6, true)
+	_legs(f * 0.7, Color("2a1a22"), 1.5)
+	_arm(Vector2(-9, -8), Vector2(-20, 4 + f * 2.0), 11.0)
+	# asit keseli arka kol
+	_circ(Vector2(-21, 5 + f * 2.0), 5.0, Color("8fe03a"))
+	# dev gövde: koyu et + zırh plakaları
+	_shape(PackedVector2Array([Vector2(-16, -16), Vector2(10, -19), Vector2(18, -8), Vector2(16, 12), Vector2(-15, 13), Vector2(-19, -2)]), main_color)
+	for y in [-10.0, -2.0, 6.0]:
+		_shape(PackedVector2Array([Vector2(-11, y), Vector2(11, y - 1), Vector2(10, y + 4.5), Vector2(-10, y + 5)]), Color("4a4f5a"))
+	# göğüste yanan çekirdek
+	_ci.draw_circle(Vector2(2, -4), 5.5, _c(Color("ff4a2a")))
+	_ci.draw_circle(Vector2(2, -4), 3.0, _c(Color("ffd84a")))
+	_blood_spots([Vector2(-8, 8), Vector2(12, 4)])
+	# kafa + kemik taç
+	_head(Vector2(6, -21), 9.0, 0.0, true, Color("ff2a2a"))
+	for i in 5:
+		var a := PI + 0.3 + i * 0.63
+		var base := Vector2(6, -23) + Vector2(cos(a), sin(a)) * 8.5
+		_shape(PackedVector2Array([base + Vector2(-2, 0), base + Vector2(cos(a), sin(a)) * 10.0, base + Vector2(2, 0)]), Color("f0e8d0"))
+	# ön kol: satır-pençe
+	_arm(Vector2(9, -8), Vector2(22, -2 - f * 2.0), 11.0)
+	_shape(PackedVector2Array([Vector2(20, -10 - f * 2.0), Vector2(38, -14 - f * 2.0), Vector2(36, 2 - f * 2.0), Vector2(21, 4 - f * 2.0)]), Color("b8bcc4"))
+	_ci.draw_line(Vector2(38, -14 - f * 2.0), Vector2(36, 2 - f * 2.0), _c(Color("ffffff")), 1.6)
+	_ci.draw_circle(Vector2(30, -4 - f * 2.0), 2.2, _c(BLOOD))
 
 
 # ---------------- Parçalar ----------------

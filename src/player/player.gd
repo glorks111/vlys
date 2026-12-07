@@ -129,13 +129,16 @@ func _physics_process(delta: float) -> void:
 			a.tick(self, delta)
 
 	var dir := get_input_direction() if (controls_enabled and not is_dead) else Vector2.ZERO
-	var target_velocity := dir * max_speed * speed_mult * maxf(0.4, 1.0 - 0.18 * leeches)
+	var touching := _touching_zombies()
+	var grab := 1.0 - minf(touching.size() * RunState.get_config().grab_slow_per_zombie, RunState.get_config().grab_slow_max)
+	var target_velocity := dir * max_speed * speed_mult * maxf(0.4, 1.0 - 0.18 * leeches) * grab
 	var rate := acceleration if dir != Vector2.ZERO else deceleration
 	var dash := actions.dash_velocity() if actions else Vector2.ZERO
 	if dash != Vector2.ZERO:
-		velocity = dash
+		velocity = dash   # kaçış kalabalığın içinden geçer
 	else:
 		velocity = velocity.move_toward(target_velocity, rate * delta)
+		_body_block(touching)
 	move_and_slide()
 	var arena := Game.get_arena()
 	if arena:
@@ -144,6 +147,34 @@ func _physics_process(delta: float) -> void:
 	visual.set_motion(velocity / maxf(max_speed, 1.0))
 	if absf(velocity.x) > 8.0:
 		visual.set_facing(velocity.x)
+
+
+## Oyuncuya değen zombiler (kalabalık baskısı: yavaşlatma + gövde engeli)
+func _touching_zombies() -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	if is_dead:
+		return out
+	var pos := global_position
+	for e in Enemy.active:
+		if not e.is_alive or e.phased or e.attached or (e.brain and e.brain.is_airborne()):
+			continue
+		var reach := e.radius + hit_radius + 4.0
+		if pos.distance_squared_to(e.global_position) <= reach * reach:
+			out.append(e)
+	return out
+
+
+## Zombi gövdeleri yolu keser: hızın zombiye doğru olan bileşeni (kütleye göre) silinir.
+## Kalabalığın arasından geçmek için boşluk bulmak ya da kaçış (dash) kullanmak gerekir.
+func _body_block(touching: Array[Enemy]) -> void:
+	if touching.is_empty():
+		return
+	var block := RunState.get_config().body_block
+	for e in touching:
+		var n := (e.global_position - global_position).normalized()
+		var into := velocity.dot(n)
+		if into > 0.0:
+			velocity -= n * into * block * clampf(e.mass, 0.5, 1.0)
 
 
 ## Joystick > klavye (masaüstü/web testi için). Uzunluk 0..1 (analog).

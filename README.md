@@ -10,7 +10,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 - [x] 4. Düşmanlar ve dalga yöneticisi
 - [x] 5. Malzeme, XP ve level-up ekranı
 - [x] 6. Mağaza sistemi (+17 silah ailesi, 30 eşya, 10 karakter, 30 dalga, dalga ödülü)
-- [ ] 7. Boss'lar
+- [x] 7. Boss'lar (4/8/12/16/20 + Sonsuz Mod mutantları; bkz. docs/TASARIM.md)
 - [ ] 8. Menüler, kayıt ve meta ilerleme
 - [ ] 9. Reklam ve satın alma entegrasyonu
 - [ ] 10. Optimizasyon ve Android export

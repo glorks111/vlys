@@ -164,3 +164,83 @@ static func auto_shop(offers: Array) -> Array:
 	print("[Vlys] Mağaza (otomatik): alınan: %s | silahlar: %s | eşya: %d | kalan malzeme: %d" % [
 		", ".join(bought), str(RunState.weapons), RunState.items.size(), RunState.materials])
 	return offers
+
+
+# ---------------- Boss Sandığı ----------------
+
+## Boss Sandığı teklifleri: 3 kart, garantili yüksek nadirlik (eşya: epik/efsanevi, silah: Tier III/IV).
+## En az bir silah ve bir eşya. Tier IV silah 12. dalgadan sonra (erken dalgada güç patlaması olmasın).
+static func boss_chest_offers(wave: int) -> Array:
+	var out: Array = []
+	var legendary_chance := clampf(0.2 + 0.02 * wave, 0.2, 0.6)
+	var kinds := ["weapon", "item", "weapon" if RunState.rng.randf() < 0.4 else "item"]
+	for kind in kinds:
+		var legendary := RunState.rng.randf() < legendary_chance
+		var o := _chest_weapon(legendary and wave >= 12, out) if kind == "weapon" else _chest_item(legendary, out)
+		if o.is_empty():
+			o = _chest_item(legendary, out) if kind == "weapon" else _chest_weapon(false, out)
+		if not o.is_empty():
+			out.append(o)
+	return out
+
+
+static func _chest_weapon(tier4: bool, taken: Array) -> Dictionary:
+	var families := WeaponDB.families_for(RunState.get_character())
+	if families.is_empty():
+		return {}
+	var owned := []
+	for w in RunState.weapons:
+		if w["family"] in families:
+			owned.append(w["family"])
+	for attempt in 8:
+		var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.4) else families[RunState.rng.randi() % families.size()]
+		var tier := 4 if tier4 else 3
+		if WeaponDB.get_weapon(family, tier) == null:
+			continue
+		var dup := false
+		for t in taken:
+			if t.get("family", "") == family:
+				dup = true
+		if dup:
+			continue
+		return {"type": "weapon", "family": family, "tier": tier, "price": 0, "locked": false}
+	return {}
+
+
+static func _chest_item(legendary: bool, taken: Array) -> Dictionary:
+	var want := int(GameConst.Rarity.LEGENDARY) if legendary else int(GameConst.Rarity.EPIC)
+	var pool: Array[ItemData] = []
+	for r in [want, int(GameConst.Rarity.EPIC), int(GameConst.Rarity.LEGENDARY)]:
+		for it in ItemDB.all():
+			if int(it.rarity) != r or "cursed" in it.tags or not Achievements.is_item_unlocked(String(it.id)):
+				continue
+			if it.max_count > 0 and int(RunState.items.get(String(it.id), 0)) >= it.max_count:
+				continue
+			var dup := false
+			for t in taken:
+				if t.get("id", "") == String(it.id):
+					dup = true
+			if not dup:
+				pool.append(it)
+		if not pool.is_empty():
+			break
+	if pool.is_empty():
+		return {}
+	var item: ItemData = pool[RunState.rng.randi() % pool.size()]
+	return {"type": "item", "id": String(item.id), "price": 0, "locked": false}
+
+
+## Ücretsiz sandık ödülünü alır (silah yeri yoksa aynısıyla birleşir). Başarılıysa true.
+static func take_free(offer: Dictionary) -> bool:
+	if offer.is_empty():
+		return false
+	var o := offer.duplicate()
+	o["price"] = 0
+	return buy(o)
+
+
+## Sandık teklifi alınabilir mi?
+static func can_take(offer: Dictionary) -> bool:
+	if offer.get("type", "") == "weapon":
+		return can_take_weapon(offer["family"], int(offer["tier"]))
+	return true

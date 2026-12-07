@@ -5,23 +5,24 @@
 
 [resource]
 script = ExtResource("1_ed")
-id = &"patient_zero"
-name_key = "ENEMY_PATIENT_ZERO"
+id = &"boss_butcher"
+name_key = "ENEMY_BOSS_BUTCHER"
 behavior = 6
 scene = ExtResource("2_scene")
-max_hp = 4000.0
-speed = 82.0
+max_hp = 2000.0
+speed = 150.0
 contact_damage = 5.0
 knockback_resistance = 1.0
 first_wave = 99
 spawn_weight = 0.0
 group_size = 1
-material_drop = 150
-species = 8
-color = Color(0.56, 0.69, 0.75, 1)
-radius = 58.0
+material_drop = 120
+species = 17
+color = Color(0.478, 0.353, 0.267, 1)
+radius = 56.0
 outline_width = 4.0
-projectile_damage = 2.5
-projectile_speed = 300.0
+projectile_damage = 4.0
+projectile_speed = 340.0
 attack_cooldown = 2.5
-boss_kind = &"patient_zero"
+boss_kind = &"butcher"
+boss_ttk = 48.0

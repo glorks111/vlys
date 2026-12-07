@@ -7,7 +7,7 @@ statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 > yerine 5 hayatta kalan · tüm düşmanlar zombi türleri · arena koyu asfalt + barikatlı sınır.
 >
 > **Durum:** ✅ 20 dalga + Sonsuz Mod · ✅ 5 hayatta kalan + yetenekler · ✅ yeni silahlar + kanama/yanma/yavaşlatma ·
-> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri (data/danger/*.tres + DangerModifier) · ✅ Başarımlar + kilitler (data/achievements, Achievements autoload) · ⏳ Boss'lar
+> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri (data/danger/*.tres + DangerModifier) · ✅ Başarımlar + kilitler (data/achievements, Achievements autoload) · ✅ Boss'lar (5 ana + sonsuz mutantlar, bkz. Boss sistemi)
 
 | Eski düşman | Yeni zombi | Davranış |
 |---|---|---|
@@ -60,12 +60,12 @@ Efektler: **Kanama** 3 sn × 3 hasar/sn · **Yanma** 4 sn × 2 hasar/sn · **Yav
 
 | Kademe | İsim | Can / Hasar | Yoğunluk | Yeni mekanik |
 |---|---|---|---|---|
-| 0 | Sakin | %100 / %100 | ×1,0 | Temel oyun. 10. dalga ara boss, 20. dalga final boss. |
+| 0 | Sakin | %100 / %100 | ×1,0 | Temel oyun. 4/8/12/16. dalga boss'ları, 20. dalga final boss. |
 | 1 | Koşucular | +%10 / +%5 | ×1,05 | Koşucu zombi hızı **+%20**. Her 4. dalgada fazladan **sürü** (8–12 koşucu, tek noktadan). |
 | 2 | Asit | +%20 / +%10 | ×1,1 | **Asit Tüküren** (menzilli, 4. dalgadan itibaren). Düştüğü yere asit gölü: 3 sn, 0,5 sn'de 2 hasar. |
 | 3 | Patlayan Elitler | +%30 / +%20 | ×1,15 | 6, 12 ve 16. dalgalarda ek elit. **Patlayan Elit** ölünce 0,8 sn sonra 120 px patlama (5 hasar). Normal zombilerin %5'i ölünce küçük patlama. |
 | 4 | Gece | +%40 / +%25 | ×1,2 | 11–19 arası tek dalgalar **gece**: görüş 420 px ışık halesi. Doğma uyarısı 1,0 → 0,6 sn. Mağaza +%10. |
-| 5 | Kıyamet | +%55 / +%35 | ×1,3 | 20. dalgada **çift boss** (ikisi de %75 can, farklı tip). Ölen zombilerin %8'i 1,5 sn sonra %50 canla **yeniden kalkar**. Altın rozet. |
+| 5 | Kıyamet | +%55 / +%35 | ×1,3 | 20. dalgada **çift boss** (Kıyamet Lordu + Kasap Şefi, %75/%60 can); Kıyamet Lordu Tehlike 4-5'te klonunu da çağırır. Ölen zombilerin %8'i 1,5 sn sonra %50 canla **yeniden kalkar**. Altın rozet. |
 
 Malzeme düşme oranı kademe başına ×1,03 artar (ekonomi tıkanmasın).
 Dalga içi artış (can/hasar/hız/yoğunluk) `wave_config.tres` ile korunur.
@@ -217,7 +217,7 @@ Değerler `data/difficulty/wave_config.tres` içinde (bracket_* alanları).
 Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyun tarzı × 3 karakter, ölümsüzlük yok).
 
 **Sabit eğri**
-- Zombi canı ×(1 + 0.22(d-1) + 0.07(d-1)²) (d7 ×3.8, d10 ×8.6, d20 ×30); hasar ×(1 + 0.1(d-1)); hız +%2/dalga (en çok ×1.5).
+- Zombi canı ×(1 + 0.22(d-1) + 0.07(d-1)²) (d7 ×3.8, d10 ×8.6, d20 ×30); hasar ×(1 + 0.1(d-1)); hız +%2,5/dalga (en çok ×1.6).
 - Doğma hızı 1.2 + 0.7(d-1) zombi/sn; bir kısmı oyuncunun çevresinde (420-650 px, X uyarılı) doğar: %10 + %2.5/dalga, en çok %55.
 - Kalabalık sınırı: her zombi ~1 sn'de bir vurur, oyuncu saniyede en fazla `0.5 + 0.32(d-1)` temas vuruşu alır
   (d1 0.5, d10 3.4, d20 6.6): erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
@@ -234,3 +234,39 @@ Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyu
   Yükselirken yavaş (0.03/sn), düşerken hızlı (0.08/sn); her dalga başında 1'e doğru %40 toparlanır.
 - İlk dalgalarda yukarı ayar kapalı, 8. dalgaya kadar kademeli açılır (yeni oyuncu cezalanmaz).
 - Doğma artışı malzeme düşme ihtimaliyle dengelenir: daha çok zombi daha çok para (kartopu) demek değil.
+
+## Boss sistemi (src/enemies/bosses, data/enemies/boss_*.tres)
+
+**Akış:** boss dalgalarında (4, 8, 12, 16, 20; Sonsuz Mod'da 25, 30, 35...) geri sayım **durur**, HUD'da süre yerine
+"BOSS'U YOK ET" yazar; dalga yalnızca boss(lar) ölünce biter. Normal zombiler boss yaşarken %40 hızla gelmeye devam eder.
+Boss ölünce 2 sn kutlama (oyuncu dokunulmaz), düştüğü yerde altın **Boss Sandığı** belirip oyuncuya uçar. Dalga arasında
+(marketten önce) sandık ekranı açılır: 3 teklif, biri **ücretsiz** (eşya: epik/efsanevi; silah: Tier III, 12. dalgadan sonra
+efsanevi şansıyla Tier IV). Her saldırıdan **1 sn önce** yerde kırmızı uyarı alanı; ekranın üstünde büyük boss can barı.
+
+| Dalga | Boss | Hız | Mekanik |
+|---|---|---|---|
+| 4 | Zırhlı İtfaiyeci | orta | Kırmızı şerit → duvara kadar hücum, çarpınca 1,5 sn sersem (%35 fazla hasar alır). Yakındaysa balta savurma. %50: ikili hücum + enkaz halkası. |
+| 8 | Asit Kusan Mutant | yavaş | 5 asit bombası (düşeceği yerler 1 sn önceden), 5 sn zehir gölü + 3 koşan zombi. Uyarılı asit yelpazesi. %50: geniş alan, ayak izinde asit. |
+| 12 | Kasap Şefi | hızlı | 3 yöne bumerang satır (dönüşte de keser). Yakındaysa uyarılı doğrama. %50: kırmızı parlar, hız +%30, art arda iki atış. |
+| 16 | Nekro-Parazit | orta | 6 dönen kemik mermileri engeller (6 isabette kırılır, 7 sn'de geri gelir; yakın dövüş/patlama geçer). 6 sn'de bir uyarılı patlayan şişko çağırır. Kemik dikeni halkası. |
+| 20 | Kıyamet Lordu | yüksek | Önceki boss'ların karışımı: sıçrayıp şok dalgası, 360° mermi + asit gölleri, hücum, satırlar. Tehlike 4-5: %50'de klonunu çağırır (%40 can). |
+
+**Sonsuz Mod (25, 30, 35...):** mutant varyantlar (Alev İtfaiyeci, Veba Fıskiyesi, Kanlı Şef, Kemik Kraliçe, Kıyamet İkizi).
+Mutasyon sayısı katlanır (1, 1, 2, 2, 3...): *Hızlı* (+%25 hız, -%25 bekleme), *Zehirli* (asit izi), *Kemik Zırhlı* (4 kemik kalkan),
+*Yenilenen* (%0,6/sn can), *Kan Öfkeli* (%50'de +%30 hız). Her 4. sonsuz boss **ikili** gelir (40, 60...: iki farklı mutant, %65 can).
+Can her sonsuz boss'ta ayrıca ×1,15 katlanır.
+
+**Dinamik can (WaveConfig.boss_hp):** can = E(d) × diziliş çarpanı × hedef savaş süresi (`boss_ttk`: 35/42/48/38/50 sn; Nekro-Parazit ve Kıyamet Lordu'nun kalkan/çağırma/klon mekanikleri savaşı zaten uzattığı için düşük; bot ölçümü: 59/45/64/~100/~125 sn) × tehlike can çarpanı.
+- E(d) = boss'a fiilen vurulan ortalama DPS = 0,62 × d^2,8 (d4 30, d8 209, d12 651, d16 1459, d20 2719). Denge botunun boss
+  savaşı ölçümünden (can / süre): alan hasarı, yanma/kanama, Tier IV güçleri, taretler dahil.
+- Diziliş çarpanı = (oyuncunun silahlarından hesaplanan etkin DPS / o dalgadaki tipik değer 1,88 × d^2,17)^0,4, ×0,75–×1,4.
+  Etkin DPS = Σ silah DPS'i (kritik ortalamalı) × isabet payı (menzilli %35, yakın dövüş %18).
+- Boss dalgası süresiz olduğu için normal zombi tavanı: 26 + 2,5 × dalga (birikip oyuncuyu boğmasın).
+- Ölçüm: denge botu `[Denge] boss` satırları (süre, can, savaşta alınan hasar). Bot uyarı alanlarından kaçar (insan gibi).
+
+## Kalabalık baskısı (kaçarak zombilerin arasından cezasız geçilmesin)
+Denge botu ölçümü: sürekli dolaşan akıllı bot eski sürümde 20 dalgayı canı neredeyse hiç %90'ın altına inmeden bitiriyordu.
+- **Gövde engeli:** zombiler oyuncunun yolunu keser (`body_block` 0,85; kütleye göre). Kalabalıktan geçmek için boşluk ya da kaçış (dash) gerekir.
+- **Tutunma:** oyuncuya değen her zombi onu %7 yavaşlatır (en çok %50).
+- **Atılma:** koşan/sürünen/kokuşmuş zombiler 3. dalgadan itibaren 125 px'e girince kısa bir parlamayla uyarıp 0,3 sn atılır (×2,7 hız, 2,2 sn'de bir).
+Değerler `wave_config.tres` > Kalabalık baskısı.

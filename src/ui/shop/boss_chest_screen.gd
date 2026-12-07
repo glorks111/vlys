@@ -1,0 +1,142 @@
+class_name BossChestScreen
+extends Control
+## Boss Sandığı: dalga arasında (marketten önce) açılır. 3 yüksek nadirlikte teklif (epik/efsanevi eşya,
+## Tier III/IV silah); biri ÜCRETSİZ seçilir. Teklifler ShopLogic.boss_chest_offers'tan gelir.
+
+signal finished
+
+const CARD_SIZE := Vector2(300, 360)
+
+var _offers: Array = []
+var _cards: HBoxContainer
+var _title: Label
+var _sub: Label
+var _skip: Button
+
+
+func _ready() -> void:
+	visible = false
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.07, 0.05, 0.03, 0.94)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var margin := SafeAreaMargin.new()
+	margin.extra_margin = 8
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(margin)
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var root := VBoxContainer.new()
+	root.alignment = BoxContainer.ALIGNMENT_CENTER
+	root.add_theme_constant_override("separation", 14)
+	center.add_child(root)
+	_title = UiKit.label("", 46, BossChest.GOLD)
+	_title.add_theme_constant_override("outline_size", 10)
+	root.add_child(_title)
+	_sub = UiKit.label("", 24, Color("f0e0c0"))
+	root.add_child(_sub)
+	_cards = HBoxContainer.new()
+	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cards.add_theme_constant_override("separation", 18)
+	root.add_child(_cards)
+	_skip = UiKit.button("", 22, Vector2(260, 56), Color("5a4570"))
+	_skip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_skip.pressed.connect(_close)
+	root.add_child(_skip)
+
+
+func open() -> void:
+	_offers = ShopLogic.boss_chest_offers(RunState.wave)
+	_title.text = tr("BOSS_CHEST_TITLE")
+	_sub.text = tr("BOSS_CHEST_SUB")
+	_skip.text = tr("BOSS_CHEST_SKIP")
+	_build_cards()
+	visible = true
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
+	Sfx.play(&"level_up", 0.0, 0.8)
+
+
+## Test/bot: alınabilen ilk teklifi seçer
+static func auto_pick() -> String:
+	for o in ShopLogic.boss_chest_offers(RunState.wave):
+		if ShopLogic.can_take(o) and ShopLogic.take_free(o):
+			var what: String = o.get("family", o.get("id", "?")) + ("_%d" % int(o["tier"]) if o["type"] == "weapon" else "")
+			RunState.boss_chests = maxi(RunState.boss_chests - 1, 0)
+			print("[Vlys] Boss sandığı açıldı: %s" % what)
+			return what
+	RunState.boss_chests = maxi(RunState.boss_chests - 1, 0)
+	print("[Vlys] Boss sandığı açıldı: (alınabilecek teklif yok)")
+	return ""
+
+
+func _build_cards() -> void:
+	for c in _cards.get_children():
+		_cards.remove_child(c)
+		c.queue_free()
+	for o in _offers:
+		_cards.add_child(_card(o))
+
+
+func _card(offer: Dictionary) -> Control:
+	var border: Color
+	var head: String
+	var name_text: String
+	var desc: String
+	var icon: Control
+	var ok := ShopLogic.can_take(offer)
+	if offer["type"] == "weapon":
+		var data := WeaponDB.get_weapon(offer["family"], int(offer["tier"]))
+		border = data.get_tier_color()
+		head = "%s · %s %s" % [tr("SHOP_WEAPON"), tr("SHOP_TIER"), GameConst.TIER_NUMERALS[data.tier - 1]]
+		name_text = tr(data.name_key)
+		desc = UiKit.weapon_desc(data)
+		icon = UiKit.icon_box(UiKit.weapon_icon(data, 1.6), Vector2(0, 84), UiKit.weapon_offset(data))
+		if not ok:
+			desc += "\n" + tr("SHOP_NO_SLOT")
+	else:
+		var item := ItemDB.get_item(offer["id"])
+		border = GameConst.RARITY_COLORS[int(item.rarity)]
+		head = "%s · %s" % [tr("SHOP_ITEM"), tr(GameConst.RARITY_KEYS[int(item.rarity)])]
+		name_text = tr(item.name_key)
+		desc = ItemDB.describe(item)
+		icon = UiKit.icon_box(UiKit.item_icon(item, 1.1), Vector2(0, 84))
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = CARD_SIZE
+	panel.add_theme_stylebox_override("panel", UiKit.card_style(border, 0.05, 6))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	panel.add_child(box)
+	box.add_child(UiKit.label(head, 17, border.lightened(0.3)))
+	var nl := UiKit.label(name_text, 26)
+	nl.clip_text = true
+	box.add_child(nl)
+	box.add_child(icon)
+	var dl := UiKit.label(desc, 18, Color("e8e0f0"))
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(dl)
+	var take := UiKit.button(tr("BOSS_CHEST_TAKE"), 24, Vector2(0, 60), Color("b0802a"))
+	take.disabled = not ok
+	take.pressed.connect(_on_take.bind(offer))
+	box.add_child(take)
+	return panel
+
+
+func _on_take(offer: Dictionary) -> void:
+	if not ShopLogic.take_free(offer):
+		Sfx.play(&"deny")
+		return
+	Sfx.play(&"buy")
+	Settings.vibrate(40)
+	print("[Vlys] Boss sandığı açıldı: %s" % offer.get("family", offer.get("id", "?")))
+	_close()
+
+
+func _close() -> void:
+	RunState.boss_chests = maxi(RunState.boss_chests - 1, 0)
+	RunState.save_to_disk()
+	visible = false
+	finished.emit()

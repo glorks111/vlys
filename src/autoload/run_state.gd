@@ -21,6 +21,7 @@ var xp: float = 0.0
 var level: int = 0
 var pending_level_ups: int = 0
 var pending_wave_rewards: int = 0   ## dalga sonu ödülü: her dalga sonunda 1 ücretsiz stat seçimi
+var boss_chests: int = 0            ## açılmamış Boss Sandığı (dalga arasında ücretsiz epik/efsanevi seçim)
 
 var current_hp: float = -1.0    ## -1 = dalga başında maks can.
 var stat_bonuses: Dictionary = {}   ## stat_key -> float (level-up'lardan gelen kalıcı artışlar)
@@ -56,6 +57,7 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	_rules_level = -1
 	wave = 1
 	endless = false
+	boss_chests = 0
 	materials = MetaProgress.starting_materials()   # Sığınak: Cephanelik
 	banked_materials = 0
 	xp = 0.0
@@ -345,6 +347,7 @@ func to_dict() -> Dictionary:
 		"level": level,
 		"pending_level_ups": pending_level_ups,
 		"pending_wave_rewards": pending_wave_rewards,
+		"boss_chests": boss_chests,
 		"stat_bonuses": stat_bonuses,
 		"weapons": weapons,
 		"items": items,
@@ -377,6 +380,7 @@ func from_dict(d: Dictionary) -> void:
 	level = int(d.get("level", 0))
 	pending_level_ups = int(d.get("pending_level_ups", 0))
 	pending_wave_rewards = int(d.get("pending_wave_rewards", 0))
+	boss_chests = int(d.get("boss_chests", 0))
 	current_hp = -1.0
 	stat_bonuses = d.get("stat_bonuses", {})
 	weapons = []

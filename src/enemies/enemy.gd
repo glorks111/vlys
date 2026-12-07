@@ -67,6 +67,7 @@ var attached: bool = false        ## sülük: oyuncuya yapıştı
 var _attach_offset: Vector2 = Vector2.ZERO
 var _leech_t: float = 0.0
 var _block_ms: int = 0
+var _lunge_cd: float = 2.0
 
 @onready var visual: ZombieVisual = $Visual
 @onready var shape: CollisionShape2D = $CollisionShape2D
@@ -102,7 +103,10 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	_phase_t = randf_range(1.5, 3.0)
 	attached = false
 	visual.scream = 0.0
+	if brain:
+		brain.on_removed()
 	brain = BossBrain.create(data.boss_kind, self) if data.behavior == EnemyData.Behavior.BOSS else null
+	_lunge_cd = randf_range(1.0, 2.5)
 	queue_redraw()
 
 
@@ -121,6 +125,8 @@ func on_spawn() -> void:
 
 
 func on_despawn() -> void:
+	if brain:
+		brain.on_removed()
 	_detach()
 	is_alive = false
 	active.erase(self)
@@ -189,7 +195,9 @@ func _physics_process(delta: float) -> void:
 		EnemyData.Behavior.ELITE:
 			move = _ai_elite(delta, dir, dist)
 		EnemyData.Behavior.BOSS:
-			move = brain.tick(delta, dir, dist, player)
+			move = brain.update(delta, dir, dist, player)
+		EnemyData.Behavior.CHASER, EnemyData.Behavior.SPLITTER:
+			move = _ai_lunge(delta, dir, dist)
 		_:
 			move = dir * speed
 
@@ -223,6 +231,35 @@ func _physics_process(delta: float) -> void:
 
 
 # ---------------- Yeni türler ----------------
+
+## Koşan/sürünen/kokuşmuş: oyuncuya çok yaklaşınca kısa bir atılma yapar (hızla yanından sıyrılıp geçmek
+## cezasız kalmasın). Kısa bir çömelme (gövde parlar) uyarı verir. İlk dalgalarda yok, sıklığı dalgayla artar.
+func _ai_lunge(delta: float, dir: Vector2, dist: float) -> Vector2:
+	var cfg := RunState.get_config()
+	if RunState.wave < cfg.lunge_from_wave:
+		return dir * speed
+	_lunge_cd -= delta
+	if _state == AiState.CHARGE:
+		_state_timer -= delta
+		if _state_timer <= 0.0:
+			_state = AiState.MOVE
+			_lunge_cd = cfg.lunge_cooldown * randf_range(0.8, 1.3)
+		return _charge_dir * speed * cfg.lunge_speed_mult
+	if _state == AiState.WINDUP:
+		_state_timer -= delta
+		if _state_timer <= 0.0:
+			_state = AiState.CHARGE
+			_state_timer = cfg.lunge_time
+			_charge_dir = dir
+			DangerLog.once("lunge", "[Vlys] Zombi atıldı")
+		return dir * speed * 0.35
+	if _lunge_cd <= 0.0 and dist < cfg.lunge_range + radius:
+		_state = AiState.WINDUP
+		_state_timer = 0.16
+		visual.hit_flash(0.16)
+		return dir * speed * 0.35
+	return dir * speed
+
 
 ## Çığlıkçı: mesafe korur, aralıklarla bağırıp çevresindeki zombileri hızlandırır
 func _ai_screamer(delta: float, dir: Vector2, dist: float) -> Vector2:
@@ -528,6 +565,8 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 			_detach()
 		else:
 			info.amount = maxi(1, roundi(info.amount * 0.5))
+	if brain:
+		info.amount = maxi(1, roundi(info.amount * brain.damage_taken_mult()))
 	hp -= info.amount
 	if info.source != &"":
 		last_hit_source = info.source
@@ -605,7 +644,7 @@ func remove_silently() -> void:
 
 func _draw() -> void:
 	if brain:
-		brain.draw(self)   # boss uyarıları (can barı HUD'da)
+		brain.draw_all(self)   # boss uyarıları (can barı HUD'da)
 		return
 	if not is_elite():
 		return

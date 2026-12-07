@@ -27,6 +27,7 @@ var state: State = State.WAVE
 @onready var intermission: IntermissionPanel = $UI/IntermissionPanel
 @onready var level_up_screen: LevelUpScreen = $UI/LevelUpScreen
 @onready var shop: ShopScreen = $UI/ShopScreen
+var boss_chest_screen: BossChestScreen
 
 var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
 var _probe: BalanceProbe = null   ## --balance: denge ölçüm botu
@@ -126,6 +127,10 @@ func _ready() -> void:
 	intermission.continue_pressed.connect(_on_intermission_continue)
 	intermission.secondary_pressed.connect(_start_endless)
 
+	boss_chest_screen = BossChestScreen.new()
+	$UI.add_child(boss_chest_screen)
+	$UI.move_child(boss_chest_screen, shop.get_index() + 1)
+
 	_emit_initial_hud_state()
 	if RunState.resumed:
 		# Kayıttan devam: kayıt dalga arasında alınır -> bekleyen seçimler + mağaza
@@ -219,6 +224,15 @@ func _run_intermission() -> void:
 			level_up_screen.open()
 			await level_up_screen.finished
 		RunState.save_to_disk()
+	# Boss Sandığı: garantili epik/efsanevi ücretsiz seçim (marketten önce)
+	while RunState.boss_chests > 0:
+		if _auto_test:
+			BossChestScreen.auto_pick()
+		else:
+			boss_chest_screen.open()
+			await boss_chest_screen.finished
+		if state != State.INTERMISSION:
+			return
 	if _auto_test:
 		if _probe and _probe.smart:
 			RunState.shop_offers = _probe.smart_shop(ShopLogic.refill(RunState.shop_offers))
@@ -320,7 +334,7 @@ func _apply_test_args() -> void:
 		elif arg == "--auto-stats":
 			_auto_stats = true
 		elif arg == "--weak-bosses":
-			WaveManager.test_boss_hp_scale = 0.03
+			WaveManager.test_boss_hp_scale = 0.015
 			WaveManager.test_boss_only = true
 			print("[Vlys] Test: zayıf boss'lar")
 		elif arg.begins_with("--map="):
@@ -333,6 +347,10 @@ func _apply_test_args() -> void:
 			RunEvents.test_all = true
 		elif arg == "--full-rage":
 			player.actions.add_rage(PlayerActions.RAGE_MAX)
+		elif arg == "--chest-screen":   # CI ekran görüntüsü: Boss Sandığı seçim ekranı
+			RunState.boss_chests = 1
+			RunState.wave = maxi(RunState.wave, 12)
+			(func() -> void: boss_chest_screen.open()).call_deferred()
 		elif arg == "--god":
 			player.god_mode = true
 			print("[Vlys] Test: ölümsüzlük açık")

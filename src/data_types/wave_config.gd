@@ -17,8 +17,11 @@ extends Resource
 @export var bracket_material_multiplier: PackedFloat32Array = PackedFloat32Array([1.1, 1.12, 1.08, 1.0, 1.0])
 ## Sonsuz Mod (21+): sabit süre
 @export var endless_wave_duration: float = 60.0
-@export var mini_boss_waves: PackedInt32Array = PackedInt32Array([10])
+## Boss dalgaları (ana oyun): her 4 dalgada bir. Boss dalgasında geri sayım durur, dalga boss ölünce biter.
+@export var boss_waves: PackedInt32Array = PackedInt32Array([4, 8, 12, 16, 20])
 @export var final_boss_wave: int = 20
+## Sonsuz Mod: 21+ dalgalarda her N dalgada bir boss (25, 30, 35...)
+@export var endless_boss_interval: int = 5
 
 @export_group("Düşman yoğunluğu")
 @export var base_spawn_rate: float = 1.2       ## 1. dalgada saniyedeki düşman
@@ -49,10 +52,31 @@ extends Resource
 @export var max_speed_multiplier: float = 1.4
 ## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
 @export var endless_growth: float = 1.10
-## Boss can çarpanı = 1 + boss_hp_growth*(d-1)
-@export var boss_hp_growth: float = 0.12
+@export_group("Boss canı (dinamik, src/enemies/bosses/boss_balance.gd)")
+## Boss canı = E(d) × diziliş çarpanı × EnemyData.boss_ttk × tehlike can çarpanı (× sonsuz büyümesi).
+##  E(d) = boss'a fiilen vurulan ortalama DPS = taban × d^üs  (denge botunun boss savaşı ölçümü: can / süre;
+##         alan hasarı, yanma/kanama, Tier IV güçleri, taretler dahil)
+##  diziliş çarpanı = (oyuncunun silah verisinden hesaplanan etkin DPS / o dalgadaki tipik değer)^üs, sınırlı:
+##         güçlü diziliş daha dayanıklı boss'la karşılaşır, zayıf diziliş boss'u bedavaya getirmez.
+@export var boss_dps_base: float = 0.62
+@export var boss_dps_exponent: float = 2.8
+## Oyuncu silah DPS tahmininin dalgadaki tipik değeri: taban × d^üs (bot ölçümü)
+@export var boss_sheet_base: float = 1.88
+@export var boss_sheet_exponent: float = 2.17
+@export var boss_player_exponent: float = 0.4
+@export var boss_dps_min_ratio: float = 0.75
+@export var boss_dps_max_ratio: float = 1.4
+## Silah DPS'inin boss'a fiilen ulaşan payı (kaçma, uyarı alanları, menzil, kemik kalkan). Ölçüm: menzilli
+## silahlar ~%25-50, yakın dövüş ~%10-20 (boss'un dibinde durmak saldırılar yüzünden zor).
+@export var boss_uptime_ranged: float = 0.35
+@export var boss_uptime_melee: float = 0.18
+## Sonsuz Mod: her yeni sonsuz boss'ta can ek olarak bu oranla katlanır
+@export var endless_boss_growth: float = 1.15
 ## Boss dalgasında boss yaşarken normal doğma hızı bu oranla çarpılır
-@export var boss_wave_spawn_multiplier: float = 0.55
+@export var boss_wave_spawn_multiplier: float = 0.4
+## Boss dalgası süresiz: normal zombiler birikmesin diye canlı zombi tavanı = taban + dalga_başına × dalga
+@export var boss_wave_alive_base: int = 26
+@export var boss_wave_alive_per_wave: float = 2.5
 
 @export_group("Tehlike kademeleri (0-5)")
 @export var danger_levels: Array[DangerLevelData] = []
@@ -72,6 +96,18 @@ extends Resource
 ## taban + dalga_başına × (dalga-1). Erken dalgada sarılmak affedilir, geç dalgada ortada durmak öldürür.
 @export var contact_hits_base: float = 2.0
 @export var contact_hits_per_wave: float = 0.25
+@export_group("Kalabalık baskısı (zombilerin arasından cezasız geçilmesin)")
+## Koşan/sürünen/kokuşmuş zombiler yakına gelince kısa atılma yapar
+@export var lunge_from_wave: int = 3
+@export var lunge_range: float = 125.0
+@export var lunge_speed_mult: float = 2.7
+@export var lunge_time: float = 0.3
+@export var lunge_cooldown: float = 2.2
+## Zombi gövdeleri oyuncunun yolunu keser (0 = içinden geçilir, 1 = tam duvar). Kaçış (dash) geçer.
+@export_range(0.0, 1.0) var body_block: float = 0.85
+## Oyuncuya değen her zombi onu tutup yavaşlatır (zombi başına oran, en fazla max)
+@export var grab_slow_per_zombie: float = 0.07
+@export var grab_slow_max: float = 0.5
 @export_group("Doğma yeri")
 ## Grubun oyuncu çevresindeki halkada doğma ihtimali: baş + dalga_başına × (dalga-1), en fazla tavan.
 ## Geri kalanı arena kenarından gelir. Halka X işaretiyle önceden gösterilir.
@@ -134,17 +170,46 @@ func material_multiplier(wave: int) -> float:
 
 
 func is_boss_wave(wave: int) -> bool:
-	return wave in mini_boss_waves or wave == final_boss_wave or (wave > total_waves and wave % 10 == 0)
+	if wave > total_waves:
+		return endless_boss_interval > 0 and wave % endless_boss_interval == 0
+	return wave in boss_waves
 
 
-## Final boss mu (20. dalga; sonsuz modda her 10 dalgada bir)? Değilse ara boss.
 func is_final_boss_wave(wave: int) -> bool:
-	return wave == final_boss_wave or (wave > total_waves and wave % 10 == 0)
+	return wave == final_boss_wave
 
 
-## Boss canı dalga ile doğrusal artar (normal düşmanların karesel eğrisi boss'u aşırı şişirirdi)
-func boss_hp_multiplier(wave: int, danger: int) -> float:
-	return (1.0 + boss_hp_growth * float(wave - 1)) * get_danger(danger).enemy_hp_multiplier * _endless_factor(wave)
+## Sonsuz Mod boss sırası: 25 → 0, 30 → 1, ... (sonsuz boss değilse -1)
+func endless_boss_index(wave: int) -> int:
+	if wave <= total_waves or not is_boss_wave(wave):
+		return -1
+	return (wave - total_waves - 1) / maxi(endless_boss_interval, 1)
+
+
+## Boss'a fiilen vurulan ortalama DPS (sonsuz modda 20. dalgada sabitlenir; büyüme endless_boss_growth'tan)
+func expected_boss_dps(wave: int) -> float:
+	return boss_dps_base * pow(float(clampi(wave, 1, total_waves)), boss_dps_exponent)
+
+
+## Silah verisinden hesaplanan etkin DPS'in dalgadaki tipik değeri
+func typical_player_dps(wave: int) -> float:
+	return boss_sheet_base * pow(float(clampi(wave, 1, total_waves)), boss_sheet_exponent)
+
+
+## Diziliş çarpanı (oyuncunun silahları tipik değerin ne kadar üstünde/altında)
+func boss_player_factor(wave: int, player_dps: float) -> float:
+	if player_dps <= 0.0:
+		return 1.0
+	return clampf(pow(player_dps / typical_player_dps(wave), boss_player_exponent), boss_dps_min_ratio, boss_dps_max_ratio)
+
+
+## Boss canı: ttk = hedef savaş süresi (sn), player_dps = BossBalance.player_dps (bilinmiyorsa < 0)
+func boss_hp(ttk: float, wave: int, danger: int, player_dps: float = -1.0) -> float:
+	var hp := expected_boss_dps(wave) * boss_player_factor(wave, player_dps) * ttk * get_danger(danger).enemy_hp_multiplier
+	var k := endless_boss_index(wave)
+	if k >= 0:
+		hp *= pow(endless_boss_growth, k + 1)
+	return hp
 
 
 func group_size(base: int, wave: int) -> int:

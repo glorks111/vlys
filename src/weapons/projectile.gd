@@ -80,6 +80,9 @@ func _physics_process(delta: float) -> void:
 	if traveled >= max_distance:
 		_finish()
 		return
+	if not BossBrain.shielded.is_empty() and BossBrain.blocks_projectile(global_position):
+		_finish()   # Nekro-Parazit'in kemik kalkanı mermiyi yuttu
+		return
 	var arena := Game.get_arena()
 	if arena and not arena.get_rect().grow(20.0).has_point(global_position):
 		_finish()

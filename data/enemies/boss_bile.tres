@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/enemy_data.gd" id="1_ed"]
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"boss_bile"
+name_key = "ENEMY_BOSS_BILE"
+behavior = 6
+scene = ExtResource("2_scene")
+max_hp = 2000.0
+speed = 72.0
+contact_damage = 3.5
+knockback_resistance = 1.0
+first_wave = 99
+spawn_weight = 0.0
+group_size = 1
+material_drop = 90
+species = 16
+color = Color(0.435, 0.561, 0.227, 1)
+radius = 66.0
+outline_width = 4.0
+projectile_damage = 2.5
+projectile_speed = 290.0
+attack_cooldown = 2.5
+boss_kind = &"bile"
+boss_ttk = 42.0

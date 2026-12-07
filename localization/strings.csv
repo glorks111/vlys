@@ -197,7 +197,7 @@ ACH_MIRACLE_DESC,Finish a wave with 3 HP or less.,Canın 3 veya altındayken bir
 ACH_ARCHITECT,Architect,Mimar
 ACH_ARCHITECT_DESC,Kill 300 zombies with turrets as the Engineer in a single run.,Mühendis ile tek run'da taretlerle 300 zombi öldür.
 ACH_BOSS_HUNTER,Boss Hunter,Boss Avcısı
-ACH_BOSS_HUNTER_DESC,Defeat the wave 20 final boss (Patient Zero).,20. dalganın final boss'u Sıfır Hasta'yı yen.
+ACH_BOSS_HUNTER_DESC,Defeat the wave 20 final boss (Apex Abomination).,20. dalganın final boss'u Kıyamet Lordu'nu yen.
 ACH_APOCALYPSE_NIGHT,Apocalypse Night,Kıyamet Gecesi
 ACH_APOCALYPSE_NIGHT_DESC,Win on Danger 5.,Tehlike 5'te kazan.
 ITEM_RABBIT_FOOT,Rabbit's Foot,Tavşan Ayağı
@@ -205,8 +205,6 @@ ITEM_WEAPON_BELT,Weapon Belt,Silah Kemeri
 ITEM_TOOL_KIT,Tool Kit,Takım Çantası
 ITEM_TOOL_KIT_DESC,Turret damage +25%,Taret hasarı +%25
 ITEM_APOCALYPSE_CROWN,Apocalypse Crown,Kıyamet Tacı
-ENEMY_CRUSHER,The Crusher,Ezici
-ENEMY_PATIENT_ZERO,Patient Zero,Sıfır Hasta
 BOSS_INCOMING,{name} IS COMING!,{name} GELİYOR!
 BOSS_DEFEATED,BOSS DEFEATED!,BOSS YENİLDİ!
 BOSS_ENRAGED,ENRAGED!,ÖFKELENDİ!
@@ -386,3 +384,28 @@ MENU_T_AWARDS,AWARDS,BAŞARIMLAR
 MENU_T_SETTINGS,SETTINGS,AYARLAR
 MENU_T_QUIT,QUIT,ÇIKIŞ
 MENU_BEST,BEST WAVE {n},EN İYİ DALGA {n}
+ENEMY_BOSS_TANKER,Armored Firefighter,Zırhlı İtfaiyeci
+ENEMY_BOSS_BILE,Bile Spitter,Asit Kusan Mutant
+ENEMY_BOSS_BUTCHER,Butcher Chef,Kasap Şefi
+ENEMY_BOSS_MOTHER,Horde Mother,Nekro-Parazit
+ENEMY_BOSS_APEX,Apex Abomination,Kıyamet Lordu
+BOSS_MUT_TANKER,Inferno Tanker,Alev İtfaiyeci
+BOSS_MUT_BILE,Plague Geyser,Veba Fıskiyesi
+BOSS_MUT_BUTCHER,Blood Chef,Kanlı Şef
+BOSS_MUT_MOTHER,Bone Queen,Kemik Kraliçe
+BOSS_MUT_APEX,Doom Twin,Kıyamet İkizi
+MUT_HASTE,Swift,Hızlı
+MUT_TOXIC,Toxic,Zehirli
+MUT_BONE,Bone-armored,Kemik Zırhlı
+MUT_REGEN,Regenerating,Yenilenen
+MUT_FRENZY,Frenzied,Kan Öfkeli
+BOSS_CLONE,(Clone),(Klon)
+BOSS_CLONE_SPAWN,CLONE!,KLON!
+BOSS_BONE_BROKEN,CRACK!,KIRILDI!
+HUD_KILL_BOSS,KILL THE BOSS,BOSS'U YOK ET
+BOSS_CHEST_DROP,BOSS CHEST!,BOSS SANDIĞI!
+BOSS_CHEST_GOT,+1 BOSS CHEST,+1 BOSS SANDIĞI
+BOSS_CHEST_TITLE,BOSS CHEST,BOSS SANDIĞI
+BOSS_CHEST_SUB,Pick one reward for FREE,Bir ödülü ÜCRETSİZ seç
+BOSS_CHEST_TAKE,TAKE (FREE),AL (ÜCRETSİZ)
+BOSS_CHEST_SKIP,Skip,Geç

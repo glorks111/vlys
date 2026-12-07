@@ -20,7 +20,8 @@ signal ultimate_pressed
 var _wave: int = 1
 var _danger_label: Label   ## "Tehlike 3" rozeti (+ gece dalgasında ay simgesi)
 var _night: bool = false
-var _boss_box: VBoxContainer   ## alt ortada boss can barları
+var _boss_box: VBoxContainer   ## üst ortada büyük boss can barları
+var _boss_wave: bool = false
 var _boss_bars: Array = []     ## [{enemy, bar, label}]
 var _banner: Label             ## "EZİCİ GELİYOR!" duyurusu
 var ult_button: ActionButton
@@ -168,13 +169,13 @@ func _tick_combo(delta: float) -> void:
 
 func _build_boss_ui() -> void:
 	_boss_box = VBoxContainer.new()
-	_boss_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_boss_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_boss_box.offset_bottom = -18
-	_boss_box.custom_minimum_size = Vector2(620, 0)
-	_boss_box.offset_left = -310
-	_boss_box.offset_right = 310
+	_boss_box.grow_vertical = Control.GROW_DIRECTION_END
+	_boss_box.offset_top = 168
+	_boss_box.custom_minimum_size = Vector2(760, 0)
+	_boss_box.offset_left = -380
+	_boss_box.offset_right = 380
 	_boss_box.add_theme_constant_override("separation", 4)
 	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_boss_box)
@@ -196,12 +197,13 @@ func _on_boss_spawned(enemy: Node2D) -> void:
 	var e := enemy as Enemy
 	if e == null:
 		return
-	var name_text := tr(e.data.name_key)
-	var label := UiKit.label(name_text.to_upper(), 22, Color("ffd84a"))
+	var name_text := e.brain.display_name() if e.brain else tr(e.data.name_key)
+	var label := UiKit.label(name_text.to_upper(), 26, Color("ffd84a"))
+	label.add_theme_constant_override("outline_size", 8)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(620, 22)
+	bar.custom_minimum_size = Vector2(760, 30 if _boss_bars.is_empty() else 22)
 	bar.max_value = e.max_hp
 	bar.value = e.hp
 	var bg := StyleBoxFlat.new()
@@ -218,7 +220,7 @@ func _on_boss_spawned(enemy: Node2D) -> void:
 	_boss_box.add_child(label)
 	_boss_box.add_child(bar)
 	_boss_bars.append({"enemy": e, "bar": bar, "label": label, "id": e.get_instance_id()})
-	_banner.text = tr("BOSS_INCOMING").format({"name": name_text.to_upper()})
+	_banner.text = tr("BOSS_INCOMING").format({"name": tr(e.brain.name_key if e.brain and e.brain.name_key != "" else e.data.name_key).to_upper()})
 	_banner.visible = true
 	_banner.modulate.a = 1.0
 	var tw := create_tween()
@@ -287,15 +289,23 @@ func _on_bank_changed(amount: int) -> void:
 
 func _on_wave_started(wave: int, duration: float) -> void:
 	_wave = wave
+	_boss_wave = RunState.get_config().is_boss_wave(wave)
 	_refresh_texts()
+	if _boss_wave:
+		# Boss dalgası: geri sayım durur, dalga boss ölünce biter
+		timer_label.text = tr("HUD_KILL_BOSS")
+		timer_label.add_theme_font_size_override("font_size", 44)
+		timer_label.modulate = Color("ff4f5e")
+		return
+	timer_label.add_theme_font_size_override("font_size", 60)
 	_on_timer_changed(duration)
 
 
 func _on_timer_changed(time_left: float) -> void:
+	if _boss_wave:
+		return
 	var secs := ceili(time_left)
 	timer_label.text = str(secs)
-	if secs <= 0 and not _boss_bars.is_empty():
-		timer_label.text = tr("HUD_BOSS")
 	timer_label.modulate = Color("ff4f5e") if secs <= 5 else Color.WHITE
 
 

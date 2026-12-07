@@ -15,6 +15,8 @@ var _kills := 0
 var _ttk_sum := 0.0
 var _ttk_n := 0
 var _taken := 0.0
+var _boss_frame: Dictionary = {}   ## boss örnek kimliği -> doğduğu fizik karesi
+var _boss_taken: float = 0.0
 var _healed := 0.0
 var _last_hp := -1.0
 var _min_hp_ratio := 1.0
@@ -49,6 +51,8 @@ func setup(p: Player, p_mode: String) -> void:
 	Events.wave_started.connect(func(_w: int, _d: float) -> void: _reset())
 	Events.wave_finished.connect(_on_wave_finished)
 	Events.player_died.connect(_on_died)
+	Events.boss_spawned.connect(_on_boss_spawned)
+	Events.enemy_killed.connect(_on_boss_killed)
 	print("[Denge] başladı | mod: %s | karakter: %s | tehlike: %d" % [mode, RunState.character_id, RunState.danger])
 
 
@@ -88,11 +92,16 @@ func _physics_process(_delta: float) -> void:
 	var flee := 95.0 if melee * 2 > RunState.weapons.size() else 190.0
 	var nearest_d := INF
 	var nearest := Vector2.ZERO
+	var is_melee := melee * 2 > RunState.weapons.size()
 	for e in Enemy.active:
 		if not e.is_alive:
 			continue
 		var d := e.global_position - p
 		var l := d.length()
+		if e.is_boss():   # boss: uyarı alanlarından kaçılır (aşağıda); yakın dövüşçü dibine girer, menzilli ~300 px'te durur
+			var want := e.radius + (55.0 if is_melee else 300.0)
+			push += d / maxf(l, 1.0) * clampf((l - want) / 120.0, -1.5, 1.0)
+			continue
 		if l < nearest_d:
 			nearest_d = l
 			nearest = e.global_position
@@ -111,6 +120,18 @@ func _physics_process(_delta: float) -> void:
 			push += (gem - p).normalized() * 1.2
 		elif nearest_d > flee + 140.0 and nearest_d < INF:
 			push += (nearest - p).normalized() * 0.7
+	# Boss uyarı alanlarından kaç (insan oyuncu kırmızı alanı görüp çıkar)
+	if WaveManager.instance:
+		for b in WaveManager.instance.bosses:
+			if not is_instance_valid(b) or not b.is_alive or b.brain == null:
+				continue
+			for t: Vector3 in b.brain.threats():
+				var c := Vector2(t.x, t.y)
+				var dd := p - c
+				var l := dd.length()
+				if l < t.z + 50.0:
+					var away := dd / l if l > 1.0 else Vector2.from_angle(randf() * TAU)
+					push += away * 4.0
 	var arena := Game.get_arena()
 	if arena:
 		var to_c := arena.get_center() - p
@@ -253,13 +274,27 @@ func _weapons() -> String:
 	return ",".join(parts)
 
 
+func _on_boss_spawned(e: Node2D) -> void:
+	_boss_frame[e.get_instance_id()] = Engine.get_physics_frames()
+	_boss_taken = _taken
+
+
+func _on_boss_killed(e: Node2D, _pos: Vector2) -> void:
+	if not _boss_frame.has(e.get_instance_id()):
+		return
+	var secs := float(Engine.get_physics_frames() - int(_boss_frame[e.get_instance_id()])) / Engine.physics_ticks_per_second
+	_boss_frame.erase(e.get_instance_id())
+	print("[Denge] boss %s | süre %.1fs | can %d | boss savaşında alınan hasar %.0f | oyuncu dps %.0f" % [
+		(e as Enemy).data.id, secs, (e as Enemy).max_hp, _taken - _boss_taken, BossBalance.player_dps(_player)])
+
+
 func _on_wave_finished(w: int) -> void:
 	# Oyun süresi --fixed-fps ile hızlandırılmış olabilir: süreyi dalga uzunluğundan değil, sayaçlardan okuruz
 	var avg_ttk := _ttk_sum / maxf(_ttk_n, 1)
-	print("[Denge] d%02d | kazanılan %4d harcanan %4d kasa %4d | öldürme %4d ttk %.1fs | sağ kalan %3d tepe %3d | temas %4d/%4d | hasar %5.0f iyileşme %5.0f min_can %3.0f%% | sv %d | %s | %s" % [
+	print("[Denge] d%02d | kazanılan %4d harcanan %4d kasa %4d | öldürme %4d ttk %.1fs | sağ kalan %3d tepe %3d | temas %4d/%4d | hasar %5.0f iyileşme %5.0f min_can %3.0f%% | sv %d | dps %.0f | %s | %s" % [
 		w, _earned, _spent, RunState.materials, _kills, avg_ttk, Enemy.active.size(), _peak_alive,
 		_player.contact_hits, _player.contact_attempts, _taken, _healed, _min_hp_ratio * 100.0,
-		RunState.level, _stats(), _weapons()])
+		RunState.level, BossBalance.player_dps(_player), _stats(), _weapons()])
 	print("[Denge]      hasar kaynağı: %s | %s" % [_src(), WaveManager.instance.director.debug_text() if WaveManager.instance else ""])
 	if RunState.is_final_wave():
 		print("[Denge] SONUÇ | mod %s | zafer | toplam malzeme %d" % [mode, _total_earned])
