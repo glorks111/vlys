@@ -111,6 +111,8 @@ jobs:
           ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
           test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
           cp build/android/deadwave.apk build/web/deadwave.apk
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
+          if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; fi
           ls -la build/android
 
       - name: Script hatası kontrolü
@@ -309,6 +311,10 @@ jobs:
           if [ -z "$URL" ]; then echo "Dünya sıralaması kapalı"; exit 0; fi
           curl -s -m 20 -w "\nHTTP %{http_code}\n" "$URL/rest/v1/scores?select=name,char:hero,wave,score&order=score.desc&limit=5" -H "apikey: $KEY" | tee online.txt
           grep -q "HTTP 200" online.txt
+          # yazma denemesi: kurala AYKIRI satır (tehlike 9) -> RLS reddetmeli (401/403). 400 = sütun/biçim hatası demektir. Tabloya bir şey yazılmaz.
+          curl -s -m 20 -w "\nHTTP %{http_code}\n" -X POST "$URL/rest/v1/scores" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d '[{"name":"ci","hero":"butcher","danger":9,"wave":1,"kills":1,"bosses":0,"score":1,"time":1,"ver":"ci"}]' | tee online_post.txt
+          grep -qE "HTTP 40[13]" online_post.txt && grep -q "row-level security" online_post.txt
 
       - name: "Duman testi 12 (Sonsuz Mod gerçek arayüzle - boss, sandık, mağaza; takılma/siyah ekran yok)"
         run: |

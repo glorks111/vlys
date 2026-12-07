@@ -62,17 +62,22 @@ static func submit(entry: Dictionary) -> void:
 	flush()
 
 
-static func flush() -> void:
+## then (isteğe bağlı): gönderim bitince (başarılı/başarısız) çağrılır; liste ekranı önce bekleyen skoru yollar, sonra çeker
+static func flush(then: Callable = Callable()) -> void:
 	if not enabled():
 		return
 	var pending: Array = SaveManager.meta.get("online_pending", [])
 	if pending.is_empty():
+		if then.is_valid():
+			then.call()
 		return
 	var h := _http()
 	if h == null:
+		if then.is_valid():
+			then.call()
 		return
 	var sent := pending.duplicate()
-	h.request_completed.connect(func(result: int, code: int, _hd: PackedStringArray, _body: PackedByteArray) -> void:
+	h.request_completed.connect(func(result: int, code: int, _hd: PackedStringArray, body: PackedByteArray) -> void:
 		h.queue_free()
 		if result == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300:
 			var now: Array = SaveManager.meta.get("online_pending", [])
@@ -82,7 +87,9 @@ static func flush() -> void:
 			SaveManager.save_meta()
 			print("[Vlys] Dünya sıralamasına gönderildi: %d skor" % sent.size())
 		else:
-			print("[Vlys] Dünya sıralaması gönderilemedi (sonra denenecek) | sonuç %d kod %d" % [result, code]))
+			print("[Vlys] Dünya sıralaması gönderilemedi (sonra denenecek) | sonuç %d kod %d | %s" % [result, code, body.get_string_from_utf8().left(200)])
+		if then.is_valid():
+			then.call())
 	h.request("%s/rest/v1/%s" % [_url, TABLE], _headers(), HTTPClient.METHOD_POST, JSON.stringify(sent))
 
 
@@ -91,7 +98,10 @@ static func fetch(character: String, done: Callable) -> void:
 	if not enabled():
 		done.call(false, [])
 		return
-	flush()
+	flush(func() -> void: _fetch_now(character, done))
+
+
+static func _fetch_now(character: String, done: Callable) -> void:
 	var h := _http()
 	if h == null:
 		done.call(false, [])
