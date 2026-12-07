@@ -96,6 +96,9 @@ func start_wave(p_wave: int) -> void:
 	if RunState.endless and wave > config.total_waves:
 		_rules = _endless_rules(wave)
 	var new_curse := EndlessCurse.setup(wave)
+	var new_adapt := Adaptation.setup(wave)
+	if RunState.endless and wave > config.total_waves:
+		Adaptation.apply_rules(_rules)
 	director.setup(config)
 	director.wave_start(wave)
 	_elite_wave = not config.is_boss_wave(wave) and (spawn_table.is_elite_wave(
@@ -111,6 +114,8 @@ func start_wave(p_wave: int) -> void:
 	Events.wave_started.emit(wave, time_left)
 	if new_curse != &"":
 		_announce_curse(new_curse)
+	elif new_adapt != &"" and Game.current and Game.current.hud:   # aynı anda iki duyuru üst üste binmesin
+		Game.current.hud.announce(tr("ADAPT_NEW").format({"name": Adaptation.title(new_adapt), "n": roundi(Adaptation.resist * 100.0)}), Color("ff9a3a"))
 	if _boss_wave and (test_boss_only or test_boss_now):   # test: normal aşamayı atla, boss hemen gelsin
 		_begin_boss_phase()
 
@@ -273,7 +278,7 @@ func _begin_celebration() -> void:
 	var player := Game.get_player()
 	if player:
 		player.grant_invulnerability(CELEBRATE_TIME + 0.5)
-	RunState.boss_chests += 1
+	RunState.boss_chests += 1 + Weekly.extra_boss_chests()
 	if Game.current:
 		BossChest.spawn(_last_boss_pos, Game.current.pickups_root)
 	Sfx.play(&"victory", -4.0)

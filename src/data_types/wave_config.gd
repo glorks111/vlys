@@ -252,6 +252,7 @@ func boss_player_factor(wave: int, player_dps: float) -> float:
 ## Boss canı: ttk = hedef savaş süresi (sn), player_dps = BossBalance.player_dps (bilinmiyorsa < 0)
 func boss_hp(ttk: float, wave: int, danger: int, player_dps: float = -1.0) -> float:
 	var hp := expected_boss_dps(wave) * boss_player_factor(wave, player_dps) * ttk * get_danger(danger).enemy_hp_multiplier
+	hp *= Weekly.boss_hp_mult()
 	if endless_boss_index(wave) >= 0:
 		hp *= _endless_factor(wave)   # zombilerle aynı: dalga başına ×endless_growth
 	return hp
@@ -303,9 +304,15 @@ func _endless_waves(wave: int) -> int:
 	return maxi(wave - total_waves, 0)
 
 
+## Haftalık meydan okuma: o run'ın tehlike kademesinin değiştirilmiş kopyası (Weekly.activate kurar)
+var override_danger: DangerLevelData = null
+
+
 func get_danger(index: int) -> DangerLevelData:
 	if danger_levels.is_empty():
 		return DangerLevelData.new()
+	if override_danger and index == override_danger.level:
+		return override_danger
 	return danger_levels[clampi(index, 0, danger_levels.size() - 1)]
 
 

@@ -59,7 +59,13 @@ enum Style {
 @export var custom_scene: PackedScene      ## boşsa genel silah sahnesi kullanılır
 
 
+## Evrimleşmiş silah (Evolution.data_for üretir; .tres'i yok)
+var evolved: bool = false
+
+
 func get_tier_color() -> Color:
+	if evolved:
+		return Evolution.EVO_COLOR
 	return GameConst.TIER_COLORS[clampi(tier - 1, 0, 3)]
 
 

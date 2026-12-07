@@ -129,7 +129,7 @@ static func buy(offer: Dictionary) -> bool:
 
 static func sell_price(index: int) -> int:
 	var w: Dictionary = RunState.weapons[index]
-	var data := WeaponDB.get_weapon(w["family"], int(w["tier"]))
+	var data := Evolution.data_for(w)
 	return maxi(1, int(round(scaled_price(data.price) * config().sell_ratio))) if data else 1
 
 

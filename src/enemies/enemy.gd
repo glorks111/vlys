@@ -578,6 +578,10 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 			info.amount = maxi(1, roundi(info.amount * 0.5))
 	if brain:
 		info.amount = maxi(1, roundi(info.amount * brain.damage_taken_mult()))
+	var adapt := Adaptation.mult(info.source)   # sonsuz uyum: build'in ana hasar kaynağına direnç
+	if adapt < 1.0:
+		info.amount = maxi(1, roundi(info.amount * adapt))
+	Adaptation.record(info.source, minf(float(info.amount), maxf(hp, 0.0)))
 	hp -= info.amount
 	if info.source != &"":
 		last_hit_source = info.source

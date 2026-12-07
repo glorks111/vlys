@@ -2,7 +2,7 @@ class_name AchievementToast
 extends CanvasLayer
 ## Başarım açılınca üstten kayan bildirim. Sıradakiler kuyrukta bekler.
 
-var _queue: Array[AchievementData] = []
+var _queue: Array = []   ## AchievementData ya da {"title", "body"} (günlük görev, evrim)
 var _panel: PanelContainer
 var _title: Label
 var _body: Label
@@ -36,15 +36,27 @@ func show_achievement(a: AchievementData) -> void:
 		_next()
 
 
+## Genel bildirim (günlük görev tamamlandı, silah evrimi keşfedildi...)
+func show_text(title: String, body: String) -> void:
+	_queue.append({"title": title, "body": body})
+	if not _busy:
+		_next()
+
+
 func _next() -> void:
 	if _queue.is_empty():
 		_busy = false
 		_panel.visible = false
 		return
 	_busy = true
-	var a: AchievementData = _queue.pop_front()
-	_title.text = tr("ACH_UNLOCKED").format({"name": tr(a.name_key)})
-	_body.text = tr("ACH_REWARD").format({"r": Achievements.reward_text(a)})
+	var item: Variant = _queue.pop_front()
+	if item is Dictionary:
+		_title.text = String(item["title"])
+		_body.text = String(item["body"])
+	else:
+		var a: AchievementData = item
+		_title.text = tr("ACH_UNLOCKED").format({"name": tr(a.name_key)})
+		_body.text = tr("ACH_REWARD").format({"r": Achievements.reward_text(a)})
 	_panel.visible = true
 	_panel.reset_size()
 	var w := _panel.size.x

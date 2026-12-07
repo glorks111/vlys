@@ -42,6 +42,8 @@ var event_material_bonus: float = 0.0   ## kan ayı / lanetli dalga (RunEvents y
 var combo_bonus: float = 0.0   ## kombo 50+: malzeme +%20 (PlayerActions yazar)
 var kills_by_type: Dictionary = {}   ## kod defteri için tür başına öldürme (run sonunda meta'ya eklenir)
 var daily_date: String = ""          ## günlük meydan okuma run'ı ise tarih
+var weekly_week: String = ""         ## haftalık meydan okuma run'ı ise hafta ("W2918")
+var weekly_mutators: Array = []      ## o haftanın kuralları (kayıttan dönüşte yeniden kurulur)
 var last_gem_reward: int = 0
 var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
@@ -54,6 +56,10 @@ var _rules_level: int = -1
 func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	is_active = true
 	EndlessCurse.clear()
+	Adaptation.clear()
+	Weekly.clear()
+	weekly_week = ""
+	weekly_mutators = []
 	tutorial = false
 	character_id = p_character_id
 	danger = clampi(p_danger, WAVE_CONFIG.min_danger(), WAVE_CONFIG.max_danger())
@@ -97,6 +103,11 @@ func get_config() -> WaveConfig:
 
 func get_danger() -> DangerLevelData:
 	return WAVE_CONFIG.get_danger(danger)
+
+
+## Tehlike kuralları önbelleğini boşaltır (haftalık kopya kurulunca)
+func invalidate_rules() -> void:
+	_rules_level = -1
 
 
 ## Tehlike kademesinin kuralları (asit gölü, görüş yarıçapı, tür ağırlıkları...)
@@ -283,7 +294,7 @@ func load_from_disk() -> bool:
 func end_run(victory: bool = false) -> void:
 	if is_active:
 		if wave >= 1 and kills > 0:   # sıralamaya gir (Leaderboard: dalga, öldürme, boss, tehlike)
-			last_rank = Leaderboard.submit(String(character_id), danger, wave, kills, boss_kills, daily_date != "")
+			last_rank = Leaderboard.submit(String(character_id), danger, wave, kills, boss_kills, daily_date != "", weekly_week)
 		_record_meta(victory)
 	is_active = false
 	SaveManager.clear_run()
@@ -394,6 +405,8 @@ func to_dict() -> Dictionary:
 		"ach": ach,
 		"kills_by_type": kills_by_type,
 		"daily_date": daily_date,
+		"weekly_week": weekly_week,
+		"weekly_mutators": weekly_mutators,
 		"revive_used": revive_used,
 		"kills": kills,
 		"boss_kills": boss_kills,
@@ -409,6 +422,9 @@ func from_dict(d: Dictionary) -> void:
 	map_id = str(d.get("map_id", "city"))
 	kills_by_type = d.get("kills_by_type", {})
 	daily_date = str(d.get("daily_date", ""))
+	weekly_week = str(d.get("weekly_week", ""))
+	weekly_mutators = d.get("weekly_mutators", [])
+	Weekly.activate(weekly_week, weekly_mutators)
 	_rules_level = -1
 	wave = int(d.get("wave", 1))
 	endless = bool(d.get("endless", false))
@@ -425,7 +441,10 @@ func from_dict(d: Dictionary) -> void:
 	for w in d.get("weapons", []):   # JSON sayıları float döner, int'e çeviriyoruz
 		if not WeaponDB.exists(str(w.get("family", ""))):
 			continue   # oyundan kaldırılmış silah (eski kayıt)
-		weapons.append({"family": str(w.get("family", "")), "tier": int(w.get("tier", 1))})
+		var entry := {"family": str(w.get("family", "")), "tier": int(w.get("tier", 1))}
+		if bool(w.get("evo", false)):
+			entry["evo"] = true
+		weapons.append(entry)
 	items = {}
 	var raw_items: Dictionary = d.get("items", {})
 	for k in raw_items:

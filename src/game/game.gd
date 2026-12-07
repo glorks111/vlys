@@ -60,6 +60,12 @@ func _ready() -> void:
 		MetaProgress.start_daily_run()
 		RunEvents.no_offers = true
 		_apply_test_args()
+	if not RunState.is_active and "--weekly" in GameArgs.user():   # CI/test: bu haftanın meydan okuması
+		var wk := Weekly.setup()
+		RunState.start_new_run(StringName(_test_character()), int(wk["danger"]))
+		Weekly.begin_run(wk)
+		RunEvents.no_offers = true
+		_apply_test_args()
 	if not RunState.is_active:
 		RunEvents.no_offers = true   # sahne doğrudan açıldı (test): teklif penceresi akışı bekletmesin
 		RunState.start_new_run(StringName(_test_character()), _test_danger())
@@ -78,6 +84,11 @@ func _ready() -> void:
 		RunState.weapons = [{"family": "pistol", "tier": 4}, {"family": "molotov", "tier": 4}, {"family": "smg", "tier": 4},
 			{"family": "flamethrower", "tier": 4}, {"family": "machete", "tier": 4}, {"family": "revolver", "tier": 4}]
 		for id in ["gunpowder", "magnet_glove", "adrenaline", "shelter_map", "vaccine", "bloody_bag"]:
+			RunState.add_item(id)
+	if "--evo-test" in GameArgs.user():   # CI: Tier IV + tarif eşyaları -> ilk dalga sonunda evrim
+		RunState.weapons = [{"family": "pistol", "tier": 4}, {"family": "machete", "tier": 4}, {"family": "shotgun", "tier": 4},
+			{"family": "smg", "tier": 4, "evo": true}]
+		for id in ["scope", "whetstone", "gunpowder"]:
 			RunState.add_item(id)
 	arena.apply_theme(MapDB.get_map(RunState.map_id))
 	print("[Vlys] Harita: %s" % RunState.map_id)
@@ -112,6 +123,7 @@ func _ready() -> void:
 
 	achievements = AchievementTracker.new()
 	add_child(achievements)
+	add_child(QuestTracker.new())   # günlük görevler
 	run_events = RunEvents.new()
 	$World.add_child(run_events)
 	add_child(GameAudio.new())   # efektler, müzik geçişleri, hitstop
@@ -203,6 +215,7 @@ func _on_wave_finished(finished_wave: int) -> void:
 		RunState.materials, leftover, RunState.level])
 	RunState.bank_leftovers(leftover)
 	achievements.on_wave_finished(finished_wave, player)
+	Evolution.check_run()   # Tier IV + tarif eşyası -> evrimleşmiş silah
 	if "--end-after-wave" in GameArgs.user():   # CI: run sonu (elmas, kod defteri, günlük skor)
 		_clear_battlefield()
 		_end_run(false)
@@ -325,7 +338,11 @@ func _end_run(victory: bool) -> void:
 	if RunState.win_recorded:
 		msg = tr("RUN_SURVIVED").format({"n": RunState.wave})
 	var lr := RunState.last_rank
-	if not lr.is_empty():
+	if not lr.is_empty() and lr.get("weekly", false):
+		msg += "\n" + tr("WEEKLY_RUN_SCORE").format({"score": UiKit.thousands(int(lr["score"]))})
+		if lr.get("best", false):
+			msg += "\n" + tr("WEEKLY_NEW_RECORD")
+	elif not lr.is_empty():
 		msg += "\n" + tr("RUN_SCORE").format({"score": UiKit.thousands(int(lr["score"])), "rank": int(lr["rank"]), "total": int(lr["total"])})
 		if lr.get("best", false):
 			msg += "\n" + tr("RUN_NEW_RECORD")

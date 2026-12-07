@@ -22,3 +22,11 @@ static func user() -> PackedStringArray:
 
 static func has(flag: String) -> bool:
 	return flag in user()
+
+
+## --anahtar=değer biçimindeki argümanın değeri (yoksa def)
+static func value(key: String, def: String = "") -> String:
+	for a in user():
+		if a.begins_with(key + "="):
+			return a.substr(key.length() + 1)
+	return def

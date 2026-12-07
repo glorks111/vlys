@@ -30,6 +30,11 @@ func _ready() -> void:
 	add_child(_toast)
 
 
+## Başarım dışı bildirim (günlük görev, silah evrimi)
+func toast(title: String, body: String) -> void:
+	_toast.show_text(title, body)
+
+
 func all() -> Array[AchievementData]:
 	return table.achievements
 

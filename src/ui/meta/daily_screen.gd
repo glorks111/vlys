@@ -4,6 +4,7 @@ extends MetaScreen
 
 func _ready() -> void:
 	build(tr("DAILY_TITLE"))
+	_quests()
 	var d := MetaProgress.daily_setup()
 	var c := CharacterDB.get_character(d["character"])
 	var m := MapDB.get_map(d["map"])
@@ -34,6 +35,40 @@ func _ready() -> void:
 		var line := "%s   %s %d   ·   %s %d   ·   %s %d" % [k, tr("DAILY_SCORE"), int(s["score"]), tr("DAILY_WAVE"), int(s["wave"]), tr("DAILY_KILLS"), int(s["kills"])]
 		content.add_child(UiKit.label(line, 20, Color("ffd84a") if k == d["date"] else Color("e8e0f0")))
 	info_label.text = tr("DAILY_INFO")
+
+
+## Günlük görevler (üstte): 3 görev, ilerleme çubuğu, ödül
+func _quests() -> void:
+	var head := HBoxContainer.new()
+	content.add_child(head)
+	var t := UiKit.label(tr("QUEST_TITLE") + "  (%d/3)" % Quests.done_count(), 28, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var now := Time.get_datetime_dict_from_system()
+	head.add_child(UiKit.label(tr("QUEST_RESET").format({"h": maxi(24 - int(now["hour"]), 1)}), 20, Color("a8a0b0"), HORIZONTAL_ALIGNMENT_RIGHT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_child(row)
+	for q: Dictionary in Quests.current():
+		var done: bool = q["done"]
+		var col := Color("4fc06a") if done else Color("e0a040")
+		var p := card(col)
+		p.custom_minimum_size = Vector2(395, 120)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		p.add_child(box)
+		var l := UiKit.label(Quests.text(q), 21, Color.WHITE if not done else Color("bfe8c8"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(l)
+		var bar := ProgressBar.new()
+		bar.max_value = float(q["target"])
+		bar.value = float(q["progress"])
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		box.add_child(bar)
+		box.add_child(UiKit.label("%d / %d   ·   %s" % [int(q["progress"]), int(q["target"]), tr("QUEST_REWARD").format({"n": int(q["reward"])})], 18, col.lightened(0.3)))
+		row.add_child(p)
 
 
 func _tile(head: String, name_text: String, icon: Control, col: Color) -> Control:

@@ -20,6 +20,16 @@ create policy okuma on public.scores for select to anon using (true);
 create policy ekleme on public.scores for insert to anon with check (char_length(name) between 1 and 18 and danger between 0 and 5 and wave between 1 and 1000 and score between 0 and 2000000000);
 ```
 
+### Haftalık sıralama için ek sütun (bir kez)
+Haftalık Meydan Okuma skorları aynı tabloda `week` sütunuyla ayrılır ("W2918" gibi; genel sıralamada `week` boştur):
+
+```sql
+alter table public.scores add column if not exists week text;
+create index if not exists scores_week_idx on public.scores (week, score desc);
+```
+
+Sütun yokken oyun bozulmaz: genel sıralama çalışır, haftalık skorlar cihazda kuyrukta bekler (CI uyarı verir).
+
 ## 3. Oyuna bağla
 `data/online/leaderboard.cfg`:
 

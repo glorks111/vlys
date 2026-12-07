@@ -49,5 +49,9 @@
   Siyah ekran düzeltmesi: SpriteBaker sıfırlama zinciri (en az 2 sn arayla). Test: --ui-auto (arayüzü gerçekten tıklar, takılırsa yazar).
   Karakter kilitleri: en iyi dalga + öldürme her dalga sonunda kaydedilir (RunState.bank_progress), açılınca duyuru.
   İlk açılışta takma ad penceresi (src/ui/main_menu/nick_dialog.gd; test: --nick). Otomatik grafik oyun içinde çözünürlük değiştirmez.
+- Bitti: tekrar oynanabilirlik paketi (docs/TASARIM.md "Tekrar oynanabilirlik"): Haftalık Meydan Okuma (src/meta/weekly.gd, 12 kural,
+  haftalık sıralama; Supabase'e week sütunu: docs/SIRALAMA.md; test: --weekly --weekly-index=N), sonsuz uyum (src/wave/adaptation.gd)
+  + azalan getiri (Player.soft_cap), günlük görevler (src/meta/quests.gd), silah evrimleri (src/weapons/evolution.gd, 25 gizli tarif;
+  test: --evo-test). Temas hasarı Brotato tarzı (grup art arda vurur), taban can 15.
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

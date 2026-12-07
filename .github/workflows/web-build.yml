@@ -303,6 +303,24 @@ jobs:
             grep -qE "\[Vlys\] $m" smoke5.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
+      - name: "Duman testi 13 (haftalık meydan okuma, silah evrimi, sonsuz uyum, günlük görev)"
+        run: |
+          : > smoke13.log
+          for i in 2918 2919 2920 2921 2922 2923 2924 2925; do   # farklı haftalar: tüm kural değiştiriciler denensin
+            timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 2600 res://src/game/game.tscn -- --weekly --weekly-index=$i --god --end-after-wave --character=butcher 2>&1 | tee -a smoke13.log | grep "Haftalık" || true
+          done
+          timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 2600 res://src/game/game.tscn -- --test-wave=4 --weekly --weekly-index=2930 --god --boss-now --weak-bosses --character=veteran 2>&1 | tee -a smoke13.log | grep -E "Haftalık|Boss" || true
+          timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 2600 res://src/game/game.tscn -- --evo-test --god --end-after-wave --character=veteran 2>&1 | tee -a smoke13.log | grep "evrim" || true
+          timeout 400 ~/godot/godot --headless --fixed-fps 60 --quit-after 9000 res://src/game/game.tscn -- --test-wave=22 --god --ui-auto --character=veteran 2>&1 | tee -a smoke13.log | grep -E "Uyum|Günlük görev" || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke13.log; then
+            echo "::error::Yeni sistemlerde hata (yukarıya bakın)"; exit 1
+          fi
+          grep -q "\[Vlys\] Haftalık skor" smoke13.log || { echo "::error::Haftalık skor kaydedilmedi"; exit 1; }
+          n=$(grep -o "kurallar: .*" smoke13.log | tr ',' '\n' | sed 's/kurallar: //; s/ //g' | sort -u | wc -l)
+          echo "Denenen farklı kural: $n"
+          grep -q "\[Vlys\] Silah evrimi: pistol" smoke13.log || { echo "::error::Silah evrimi olmadı"; exit 1; }
+          grep -q "\[Vlys\] Uyum: dalga 23" smoke13.log || { echo "::error::Sonsuz uyum hesaplanmadı"; exit 1; }
+
       - name: "Dünya sıralaması bağlantı testi (yalnız okuma, yazmaz)"
         continue-on-error: true
         run: |
@@ -315,6 +333,10 @@ jobs:
           curl -s -m 20 -w "\nHTTP %{http_code}\n" -X POST "$URL/rest/v1/scores" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
             -d '[{"name":"ci","hero":"butcher","danger":9,"wave":1,"kills":1,"bosses":0,"score":1,"time":1,"ver":"ci"}]' | tee online_post.txt
           grep -qE "HTTP 40[13]" online_post.txt && grep -q "row-level security" online_post.txt
+          # haftalık sıralama için "week" sütunu (docs/SIRALAMA.md): 401 = var, 400 = yok (haftalık skorlar kuyrukta bekler)
+          curl -s -m 20 -w "\nHTTP %{http_code}\n" -X POST "$URL/rest/v1/scores" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d '[{"name":"ci","hero":"butcher","danger":9,"wave":1,"kills":1,"bosses":0,"score":1,"time":1,"ver":"ci","week":"W0"}]' | tee online_week.txt
+          if grep -q "HTTP 400" online_week.txt; then echo "::warning::Supabase tablosunda week sütunu yok: haftalık dünya sıralaması için docs/SIRALAMA.md'deki tek satırlık SQL çalıştırılmalı"; fi
 
       - name: "Duman testi 12 (Sonsuz Mod gerçek arayüzle - boss, sandık, mağaza; takılma/siyah ekran yok)"
         run: |
@@ -389,7 +411,7 @@ jobs:
           done
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 80 res://src/game/game.tscn -- --tutorial --god --shot=$S/tutorial.png@58 2>&1 | grep "\[Vlys\]" || true
-          for scr in daily codex shelter; do
+          for scr in daily codex shelter weekly; do
             xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
               --fixed-fps 60 --quit-after 50 res://src/ui/meta/${scr}_screen.tscn -- --shot=$S/meta_$scr.png@40 2>&1 | grep "\[Vlys\]" || true
           done

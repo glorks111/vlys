@@ -304,7 +304,7 @@ func _refresh_weapons() -> void:
 	for i in RunState.max_weapon_slots():
 		if i < RunState.weapons.size():
 			var w: Dictionary = RunState.weapons[i]
-			var data := WeaponDB.get_weapon(w["family"], int(w["tier"]))
+			var data := Evolution.data_for(w)
 			var b := Button.new()
 			b.focus_mode = Control.FOCUS_NONE
 			b.custom_minimum_size = Vector2(104, 92)
@@ -317,7 +317,7 @@ func _refresh_weapons() -> void:
 			var icon := UiKit.icon_box(UiKit.weapon_icon(data, 0.95), Vector2(104, 92), UiKit.weapon_offset(data))
 			icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 			b.add_child(icon)
-			var tl := UiKit.label(GameConst.TIER_NUMERALS[data.tier - 1], 18, col.lightened(0.3), HORIZONTAL_ALIGNMENT_RIGHT)
+			var tl := UiKit.label("EVO" if data.evolved else GameConst.TIER_NUMERALS[data.tier - 1], 18, col.lightened(0.3), HORIZONTAL_ALIGNMENT_RIGHT)
 			tl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 			tl.position = Vector2(70, 2)
 			tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -332,8 +332,11 @@ func _refresh_weapons() -> void:
 
 	if _selected_weapon >= 0 and _selected_weapon < RunState.weapons.size():
 		var w: Dictionary = RunState.weapons[_selected_weapon]
-		var data := WeaponDB.get_weapon(w["family"], int(w["tier"]))
-		_info.text = "%s %s" % [tr(data.name_key), GameConst.TIER_NUMERALS[data.tier - 1]]
+		var data := Evolution.data_for(w)
+		_info.text = tr(data.name_key) if data.evolved else "%s %s" % [tr(data.name_key), GameConst.TIER_NUMERALS[data.tier - 1]]
+		var fam := str(w["family"])
+		if not data.evolved and data.tier >= GameConst.MAX_TIER and Evolution.has_recipe(fam):   # evrim ipucu
+			_info.text += "  ·  " + (tr("EVO_HINT_KNOWN").format({"item": Evolution.item_name(fam)}) if Evolution.is_known(fam) else tr("EVO_HINT_UNKNOWN"))
 		_sell.visible = true
 		_merge.visible = true
 		_sell.text = tr("SHOP_SELL").format({"c": ShopLogic.sell_price(_selected_weapon)})

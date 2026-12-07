@@ -466,3 +466,92 @@ BOSS_CHEST_TITLE,BOSS CHEST,BOSS SANDIĞI
 BOSS_CHEST_SUB,Pick one reward for FREE,Bir ödülü ÜCRETSİZ seç
 BOSS_CHEST_TAKE,TAKE (FREE),AL (ÜCRETSİZ)
 BOSS_CHEST_SKIP,Skip,Geç
+RANK_TAB_WEEKLY,This Week,Bu Hafta
+MENU_WEEKLY,Weekly,Haftalık
+WEEKLY_TITLE,Weekly Challenge,Haftalık Meydan Okuma
+WEEKLY_HEAD,"{range} · same rules for everyone · ends in {left}","{range} · herkese aynı kurallar · bitmesine {left}"
+WEEKLY_LEFT_DH,{d}d {h}h,{d} gün {h} sa
+WEEKLY_LEFT_H,{h}h,{h} sa
+WEEKLY_RULE,THIS WEEK'S RULE,BU HAFTANIN KURALI
+WEEKLY_BEST,"Your best this week: {score} (wave {wave}, {char})","Bu haftaki rekorun: {score} (dalga {wave}, {char})"
+WEEKLY_NO_BEST,You haven't played this week's challenge yet.,Bu haftanın meydan okumasını henüz oynamadın.
+WEEKLY_START,CHOOSE SURVIVOR,KARAKTER SEÇ
+WEEKLY_WORLD_TOP,This week's world top 10,Bu haftanın dünya ilk 10'u
+WEEKLY_WORLD_EMPTY,No scores yet this week. Be the first!,Bu hafta henüz skor yok. İlk sen ol!
+WEEKLY_INFO,"Map, danger and seed are fixed; pick any survivor and weapon. New rules every Monday — last week's build may not work.","Harita, tehlike ve tohum sabit; karakter ve silah serbest. Her pazartesi yeni kurallar: geçen haftanın build'i bu hafta işe yaramayabilir."
+WEEKLY_RUN_SCORE,Weekly score: {score},Haftalık skor: {score}
+WEEKLY_NEW_RECORD,NEW WEEKLY RECORD!,YENİ HAFTALIK REKOR!
+WEEKLY_MUT_HORDE,Horde,Sürü
+WEEKLY_MUT_HORDE_DESC,"45% more zombies, but 25% less health.","%45 daha çok zombi ama canları %25 az."
+WEEKLY_MUT_TANKY,Thick Skin,Kalın Deri
+WEEKLY_MUT_TANKY_DESC,"Zombies have 45% more health; 35% more materials.","Zombilerin canı %45 fazla; malzeme %35 fazla."
+WEEKLY_MUT_INFLATION,Inflation,Enflasyon
+WEEKLY_MUT_INFLATION_DESC,"Shop is 50% pricier; 30% more materials.","Mağaza %50 pahalı; malzeme %30 fazla."
+WEEKLY_MUT_ELITES,Elite Pack,Elit Sürü
+WEEKLY_MUT_ELITES_DESC,"Elite zombies every wave; 15% more materials.","Her dalgada elit zombi; malzeme %15 fazla."
+WEEKLY_MUT_GLASS,Glass Cannon,Cam Top
+WEEKLY_MUT_GLASS_DESC,"+40% damage, but max health ×0.6.","+%40 hasar ama maks can ×0,6."
+WEEKLY_MUT_FAST,Rush,Hücum
+WEEKLY_MUT_FAST_DESC,"Zombies are 25% faster, shorter spawn warning; 20% more materials.","Zombiler %25 hızlı, doğma uyarısı kısa; malzeme %20 fazla."
+WEEKLY_MUT_EXPLOSIVE,Volatile,Patlak
+WEEKLY_MUT_EXPLOSIVE_DESC,Some zombies explode when they die.,Bazı zombiler ölünce patlar.
+WEEKLY_MUT_ACID,Acid Rain,Asit Yağmuru
+WEEKLY_MUT_ACID_DESC,Dead zombies can leave acid pools.,Ölen zombiler asit gölü bırakabilir.
+WEEKLY_MUT_VAMPIRE,Vampire,Vampir
+WEEKLY_MUT_VAMPIRE_DESC,"No health regen, but +8% life steal.","Can yenileme yok ama +%8 can çalma."
+WEEKLY_MUT_NIGHT,Long Night,Uzun Gece
+WEEKLY_MUT_NIGHT_DESC,Every other wave is pitch dark.,Dalgaların yarısı zifiri karanlık.
+WEEKLY_MUT_BIGBOSS,Giant Bosses,Dev Boss'lar
+WEEKLY_MUT_BIGBOSS_DESC,"Bosses have 40% more health, but drop 2 chests.","Boss'ların canı %40 fazla ama 2 sandık düşürür."
+WEEKLY_MUT_LUCKY,Lucky Day,Şanslı Gün
+WEEKLY_MUT_LUCKY_DESC,"+30 luck and 20% cheaper shop, but zombies hit 30% harder.","+30 şans ve %20 ucuz mağaza ama zombiler %30 sert vurur."
+ADAPT_NEW,"ZOMBIES ADAPTED: {name} (-{n}%)","ZOMBİLER UYUM SAĞLADI: {name} (-%{n})"
+ADAPT_MELEE,resistant to melee,yakın dövüşe dirençli
+ADAPT_RANGED,resistant to bullets,mermiye dirençli
+ADAPT_TURRET,resistant to turrets,taretlere dirençli
+ADAPT_STATUS,resistant to burn & poison,yanma ve zehre dirençli
+QUEST_DONE,DAILY QUEST COMPLETE!,GÜNLÜK GÖREV TAMAMLANDI!
+QUEST_KILLS,Kill {n} zombies today,Bugün {n} zombi öldür
+QUEST_MELEE_KILLS,Kill {n} zombies with melee weapons,Yakın dövüş silahıyla {n} zombi öldür
+QUEST_RANGED_KILLS,Kill {n} zombies with ranged weapons,Uzak silahla {n} zombi öldür
+QUEST_ELITE_KILLS,Kill {n} elite zombies,{n} elit zombi öldür
+QUEST_BOSS_KILLS,Defeat {n} boss(es),{n} boss kes
+QUEST_COMBO,Reach a {n} kill combo,{n}'lik kombo yap
+QUEST_CHAR_WAVE,Reach wave {n} with {char},{char} ile {n}. dalgaya ulaş
+QUEST_DANGER_WAVE,Reach wave {n} on Danger 3 or higher,Tehlike 3+ ile {n}. dalgaya ulaş
+QUEST_WEEKLY_WAVE,Reach wave {n} in the Weekly Challenge,Haftalık meydan okumada {n}. dalgaya ulaş
+QUEST_ENDLESS_WAVE,Reach wave {n} in Endless Mode,Sonsuz Mod'da {n}. dalgaya ulaş
+QUEST_TITLE,Daily Quests,Günlük Görevler
+QUEST_RESET,New quests in {h}h,Yeni görevler {h} sa sonra
+QUEST_REWARD,+{n} gems,+{n} elmas
+EVO_NEW,NEW EVOLUTION DISCOVERED!,YENİ EVRİM KEŞFEDİLDİ!
+EVO_DONE,WEAPON EVOLVED!,SİLAH EVRİMLEŞTİ!
+EVO_HINT_KNOWN,Evolves with: {item},Evrim için: {item}
+EVO_HINT_UNKNOWN,Can evolve — needs a secret item,Evrimleşebilir: gizli bir eşya gerekiyor
+EVO_CODEX_TITLE,Weapon Evolutions {n}/{m},Silah Evrimleri {n}/{m}
+EVO_CODEX_HINT,"A Tier IV weapon plus the right item evolves at the end of the wave. Recipes are secret: find them and they are recorded here.","Tier IV silah + doğru eşya, dalga sonunda evrimleşir. Tarifler gizli: bulduğunda buraya yazılır."
+EVO_BAT,Thunder Slugger,Gök Gürültüsü Sopası
+EVO_SPIKED_BAT,Lucky Nailer,Uğurlu Çivili
+EVO_MACHETE,Bloodletter,Kan Pala
+EVO_WRENCH,Bonebreaker,Kemik Kıran
+EVO_CHAINSAW,Hellfire Saw,Cehennem Testeresi
+EVO_KATANA,Moonblade,Ay Kılıcı
+EVO_KNIFE,Fang,Diş
+EVO_SWORD,Iron Cyclone,Demir Kasırga
+EVO_HAMMER,Titan Maul,Titan Balyozu
+EVO_SPEAR,Hawk Lance,Şahin Mızrağı
+EVO_AXE,Berserker's Reaper,Çılgın Biçici
+EVO_SCYTHE,Death's Harvest,Ölüm Hasadı
+EVO_WHIP,Viper Lash,Engerek Kırbacı
+EVO_PISTOL,Twin Hawks,İkiz Şahinler
+EVO_REVOLVER,Jackpot,Büyük İkramiye
+EVO_DART,Plague Dart,Veba Dartı
+EVO_NAILGUN,Rivet Storm,Perçin Fırtınası
+EVO_MOLOTOV,Rot Bomb,Çürük Bombası
+EVO_SHOTGUN,Dragon's Breath,Ejder Nefesi
+EVO_SMG,Hornet Swarm,Eşek Arısı Sürüsü
+EVO_SNIPER,Eye of God,Tanrı'nın Gözü
+EVO_ROCKET,Warlord,Savaş Ağası
+EVO_BOW,Feather Storm,Tüy Fırtınası
+EVO_CROSSBOW,Four-Leaf Bolt,Dört Yapraklı Ok
+EVO_FLAMETHROWER,Phoenix Breath,Anka Nefesi

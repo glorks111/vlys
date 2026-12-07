@@ -16,7 +16,7 @@ func rebuild(entries: Array, player: Player) -> void:
 	var n := entries.size()
 	for i in n:
 		var entry: Dictionary = entries[i]
-		var data := WeaponDB.get_weapon(str(entry.get("family", "")), int(entry.get("tier", 1)))
+		var data := Evolution.data_for(entry)
 		if data == null:
 			continue
 		var w := Weapon.new()

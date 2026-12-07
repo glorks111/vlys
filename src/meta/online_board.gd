@@ -62,12 +62,17 @@ static func submit(entry: Dictionary) -> void:
 	flush()
 
 
-## then (isteğe bağlı): gönderim bitince (başarılı/başarısız) çağrılır; liste ekranı önce bekleyen skoru yollar, sonra çeker
+## then (isteğe bağlı): gönderim bitince (başarılı/başarısız) çağrılır; liste ekranı önce bekleyen skoru yollar, sonra çeker.
+## Satırlar tek tek gönderilir: biri reddedilse (ör. tabloda "week" sütunu yoksa haftalık satır) diğerleri takılmaz.
 static func flush(then: Callable = Callable()) -> void:
 	if not enabled():
 		return
 	var pending: Array = SaveManager.meta.get("online_pending", [])
-	if pending.is_empty():
+	_send_next(pending.duplicate(), then)
+
+
+static func _send_next(queue: Array, then: Callable) -> void:
+	if queue.is_empty():
 		if then.is_valid():
 			then.call()
 		return
@@ -76,32 +81,30 @@ static func flush(then: Callable = Callable()) -> void:
 		if then.is_valid():
 			then.call()
 		return
-	var sent := pending.duplicate()
+	var row: Dictionary = queue.pop_front()
 	h.request_completed.connect(func(result: int, code: int, _hd: PackedStringArray, body: PackedByteArray) -> void:
 		h.queue_free()
 		if result == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300:
 			var now: Array = SaveManager.meta.get("online_pending", [])
-			for r in sent:
-				now.erase(r)
+			now.erase(row)
 			SaveManager.meta["online_pending"] = now
 			SaveManager.save_meta()
-			print("[Vlys] Dünya sıralamasına gönderildi: %d skor" % sent.size())
+			print("[Vlys] Dünya sıralamasına gönderildi: %s dalga %d" % [String(row.get("name", "")), int(row.get("wave", 0))])
 		else:
 			print("[Vlys] Dünya sıralaması gönderilemedi (sonra denenecek) | sonuç %d kod %d | %s" % [result, code, body.get_string_from_utf8().left(200)])
-		if then.is_valid():
-			then.call())
-	h.request("%s/rest/v1/%s" % [_url, TABLE], _headers(), HTTPClient.METHOD_POST, JSON.stringify(sent))
+		_send_next(queue, then))
+	h.request("%s/rest/v1/%s" % [_url, TABLE], _headers(), HTTPClient.METHOD_POST, JSON.stringify([row]))
 
 
-## Dünya listesini çeker: done.call(ok: bool, rows: Array)
-static func fetch(character: String, done: Callable) -> void:
+## Dünya listesini çeker: done.call(ok: bool, rows: Array). week "" = genel sıralama, "W2918" = o haftanın tablosu
+static func fetch(character: String, done: Callable, week: String = "") -> void:
 	if not enabled():
 		done.call(false, [])
 		return
-	flush(func() -> void: _fetch_now(character, done))
+	flush(func() -> void: _fetch_now(character, done, week, true))
 
 
-static func _fetch_now(character: String, done: Callable) -> void:
+static func _fetch_now(character: String, done: Callable, week: String, filter_week: bool) -> void:
 	var h := _http()
 	if h == null:
 		done.call(false, [])
@@ -109,9 +112,18 @@ static func _fetch_now(character: String, done: Callable) -> void:
 	var q := "%s/rest/v1/%s?select=name,char:hero,danger,wave,kills,bosses,score,time&order=score.desc&limit=100" % [_url, TABLE]
 	if character != "":
 		q += "&hero=eq." + character.uri_encode()
+	if week != "":
+		q += "&week=eq." + week.uri_encode()
+	elif filter_week:
+		q += "&week=is.null"   # haftalık run'lar genel tabloda görünmez
 	h.request_completed.connect(func(result: int, code: int, _hd: PackedStringArray, body: PackedByteArray) -> void:
 		h.queue_free()
+		if result == HTTPRequest.RESULT_SUCCESS and code == 400 and week == "" and filter_week:
+			_fetch_now(character, done, week, false)   # tabloda "week" sütunu henüz yok: filtresiz dene
+			return
 		if result != HTTPRequest.RESULT_SUCCESS or code < 200 or code >= 300:
+			if week != "":
+				print("[Vlys] Haftalık dünya tablosu okunamadı | kod %d | %s" % [code, body.get_string_from_utf8().left(160)])
 			done.call(false, [])
 			return
 		var data: Variant = JSON.parse_string(body.get_string_from_utf8())
@@ -120,9 +132,12 @@ static func _fetch_now(character: String, done: Callable) -> void:
 
 
 static func _row(e: Dictionary) -> Dictionary:
-	return {
+	var r := {
 		"name": String(e.get("name", "?")).left(18), "hero": String(e.get("char", "")),   # tablo sütunu: hero (okurken char:hero)
 		"danger": int(e.get("danger", 1)), "wave": int(e.get("wave", 0)), "kills": int(e.get("kills", 0)),
 		"bosses": int(e.get("bosses", 0)), "score": int(e.get("score", 0)), "time": int(e.get("time", 0)),
 		"ver": String(ProjectSettings.get_setting("application/config/version", "")),
 	}
+	if String(e.get("week", "")) != "":
+		r["week"] = String(e["week"])
+	return r

@@ -14,6 +14,7 @@ var _next: Button
 var _step: int = 0
 var _danger: int = 1
 var _map: String = "city"
+var _weekly: Dictionary = {}   ## haftalık meydan okuma: tehlike + harita sabit, yalnız karakter + silah seçilir
 
 
 func _ready() -> void:
@@ -67,6 +68,10 @@ func _ready() -> void:
 	_map = String(SaveManager.meta.get("last_map", "city"))
 	if not _map in MapDB.IDS:
 		_map = "city"
+	if Weekly.pending or GameArgs.has("--weekly-select"):   # CI: haftalık karakter seçimi
+		_weekly = Weekly.setup()
+		_danger = int(_weekly["danger"])
+		_map = String(_weekly["map"])
 	if "--map-step" in GameArgs.user():
 		_show_maps()
 	elif "--danger-step" in GameArgs.user():   # CI ekran görüntüsü
@@ -404,6 +409,12 @@ func _show_weapons() -> void:
 
 
 func _start_run(family: String) -> void:
+	if not _weekly.is_empty():
+		RunState.start_new_run(_selected.id, int(_weekly["danger"]))
+		Weekly.begin_run(_weekly)
+		RunState.add_weapon(family, 1)
+		SceneRouter.go_to(GameConst.SCENE_GAME)
+		return
 	SaveManager.meta["last_character"] = String(_selected.id)
 	SaveManager.meta["last_danger"] = _danger
 	SaveManager.meta["last_map"] = _map
@@ -415,7 +426,9 @@ func _start_run(family: String) -> void:
 
 
 func _on_next() -> void:
-	if _step == 0 and CharacterDB.is_unlocked(_selected):
+	if _step == 0 and CharacterDB.is_unlocked(_selected) and not _weekly.is_empty():
+		_show_weapons()
+	elif _step == 0 and CharacterDB.is_unlocked(_selected):
 		_show_dangers()
 	elif _step == 1 and RunState.is_danger_unlocked(_danger):
 		_show_maps()
@@ -424,7 +437,12 @@ func _on_next() -> void:
 
 
 func _on_back() -> void:
-	if _step == 3:
+	if _step == 3 and not _weekly.is_empty():
+		_show_characters()
+	elif _step == 0 and not _weekly.is_empty():
+		Weekly.pending = false
+		SceneRouter.go_to(GameConst.SCENE_WEEKLY)
+	elif _step == 3:
 		_show_maps()
 	elif _step == 2:
 		_show_dangers()

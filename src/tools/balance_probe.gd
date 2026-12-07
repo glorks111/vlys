@@ -270,7 +270,7 @@ func _src() -> String:
 func _weapons() -> String:
 	var parts: PackedStringArray = []
 	for w in RunState.weapons:
-		parts.append("%s%d" % [w["family"], int(w["tier"])])
+		parts.append("%s%d%s" % [w["family"], int(w["tier"]), "*" if w.get("evo", false) else ""])
 	return ",".join(parts)
 
 

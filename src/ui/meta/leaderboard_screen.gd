@@ -6,10 +6,12 @@ const COLS := [[0.07, "RANK_COL_POS"], [0.25, "RANK_COL_NAME"], [0.16, "RANK_COL
 	[0.09, "RANK_COL_WAVE"], [0.11, "RANK_COL_KILLS"], [0.08, "RANK_COL_BOSS"], [0.15, "RANK_COL_SCORE"]]
 
 var _world: bool = false
+var _weekly: bool = false   ## dünya tablosunun haftalık görünümü
 var _char: String = ""
 var _rows: VBoxContainer
 var _tab_local: Button
 var _tab_world: Button
+var _tab_weekly: Button
 var _status: Label
 var _best: Label
 var _name_edit: LineEdit
@@ -25,7 +27,7 @@ func _ready() -> void:
 	_name_edit = LineEdit.new()
 	_name_edit.text = Leaderboard.player_name()
 	_name_edit.max_length = 18
-	_name_edit.custom_minimum_size = Vector2(300, 56)
+	_name_edit.custom_minimum_size = Vector2(230, 56)
 	_name_edit.add_theme_font_size_override("font_size", 24)
 	_name_edit.text_submitted.connect(func(_t: String) -> void: _save_name())
 	top.add_child(_name_edit)
@@ -35,14 +37,17 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
-	_tab_local = UiKit.button(tr("RANK_TAB_LOCAL"), 22, Vector2(170, 56))
+	_tab_local = UiKit.button(tr("RANK_TAB_LOCAL"), 22, Vector2(140, 56))
 	_tab_local.pressed.connect(_set_world.bind(false))
 	top.add_child(_tab_local)
-	_tab_world = UiKit.button(tr("RANK_TAB_WORLD"), 22, Vector2(170, 56))
+	_tab_world = UiKit.button(tr("RANK_TAB_WORLD"), 22, Vector2(140, 56))
 	_tab_world.pressed.connect(_set_world.bind(true))
 	top.add_child(_tab_world)
+	_tab_weekly = UiKit.button(tr("RANK_TAB_WEEKLY"), 22, Vector2(150, 56))
+	_tab_weekly.pressed.connect(_set_weekly)
+	top.add_child(_tab_weekly)
 	var filter := OptionButton.new()
-	filter.custom_minimum_size = Vector2(230, 56)
+	filter.custom_minimum_size = Vector2(200, 56)
 	filter.add_theme_font_size_override("font_size", 22)
 	filter.add_item(tr("RANK_ALL_CHARS"))
 	filter.set_item_metadata(0, "")
@@ -87,12 +92,20 @@ func _save_name() -> void:
 
 func _set_world(on: bool) -> void:
 	_world = on
+	_weekly = false
+	_refresh()
+
+
+func _set_weekly() -> void:
+	_world = true
+	_weekly = true
 	_refresh()
 
 
 func _refresh() -> void:
 	_tab_local.modulate = Color.WHITE if not _world else Color(1, 1, 1, 0.55)
-	_tab_world.modulate = Color.WHITE if _world else Color(1, 1, 1, 0.55)
+	_tab_world.modulate = Color.WHITE if _world and not _weekly else Color(1, 1, 1, 0.55)
+	_tab_weekly.modulate = Color.WHITE if _weekly else Color(1, 1, 1, 0.55)
 	for c in _rows.get_children():
 		c.queue_free()
 	var mine := Leaderboard.filtered(_char)
@@ -113,7 +126,7 @@ func _refresh() -> void:
 		if not is_inside_tree() or not _world:
 			return
 		_status.text = "" if ok and not rows.is_empty() else (tr("RANK_EMPTY") if ok else tr("RANK_WORLD_ERROR"))
-		_fill(rows, false))
+		_fill(rows, false), Weekly.week_id() if _weekly else "")
 
 
 func _fill(arr: Array, local: bool) -> void:

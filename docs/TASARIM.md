@@ -315,3 +315,34 @@ Denge botu ölçümü: sürekli dolaşan akıllı bot eski sürümde 20 dalgayı
 - **Tutunma:** oyuncuya değen her zombi onu %4 yavaşlatır (en çok %30): içinden geçilir ama kalabalıkta ağırlaşılır.
 - **Atılma:** koşan/sürünen/kokuşmuş zombiler 3. dalgadan itibaren 125 px'e girince kısa bir parlamayla uyarıp 0,3 sn atılır (×2,7 hız, 2,2 sn'de bir).
 Değerler `wave_config.tres` > Kalabalık baskısı.
+
+
+## Tekrar oynanabilirlik (Megabonk tarzı: build bir kere çözülüp bitmesin)
+Amaç: oyuncu her girişte farklı bir şey denesin, sıralamalarda kasılsın; internette paylaşılan tek "en iyi build" herkesi 40. dalgaya taşımasın.
+
+**Haftalık Meydan Okuma (src/meta/weekly.gd, ekran src/ui/meta/weekly_screen.gd, ana menüde PLAY altında)**
+- Hafta UTC pazartesi başlar (`Weekly.week_index`). Herkese aynı harita, tehlike (2-3), tohum ve 12 kuraldan 3'ü:
+  Sürü, Kalın Deri, Enflasyon, Elit Sürü, Cam Top, Hücum, Patlak, Asit Yağmuru, Vampir, Uzun Gece, Dev Boss'lar, Şanslı Gün.
+- Karakter ve başlangıç silahı serbest (karakter seçimi tehlike/harita adımlarını atlar).
+- Uygulama: tehlike kademesinin kopyası (`WaveConfig.override_danger`) + çarpanlar + kod içi `WeeklyMod`/`NightMod`;
+  oyuncu tarafı stat bonusu (Cam Top +%40 hasar / can ×0,6, Vampir +%8 can çalma / yenileme yok, Şanslı Gün +30 şans).
+- Skor ayrı: genel sıralamaya girmez; yerel haftalık rekor (`meta["weekly"]`, son 8 hafta) + dünya tablosunda `week` sütunu
+  (Sıralama > Bu Hafta, haftalık ekranda ilk 10). Kayıttan dönüşte kurallar yeniden kurulur (RunState.weekly_*).
+
+**Sonsuz uyum (src/wave/adaptation.gd)**
+- Oyuncunun zombilere verdiği hasar kaynağa göre sayılır (yakın / uzak / taret / durum = yanma, zehir, kanama); her dalga yarıya söner.
+- Sonsuzda (21+) bir kaynak %60'ı geçerse zombiler ona dirençli olur: −%15, sonsuzdaki her dalga +%1,5, en çok −%45;
+  karşı türler çoğalır (yakın: patlayan/tüküren/şişko; uzak: koşan/köpek/kalkanlı; taret: kazıcı/köpek/hayalet; durum: zırhlı/iri/sülük).
+  HUD duyurusu "ZOMBİLER UYUM SAĞLADI". Karışık build'e direnç yok.
+- Azalan getiri (Player.soft_cap): Hasar % ve Saldırı Hızı % 150'nin üstünde %60, 250'nin üstünde %35 etkili.
+
+**Günlük görevler (src/meta/quests.gd + quest_tracker.gd, Günlük ekranının üstü, menü kutusunda x/3)**
+- Her gün 3 görev (tarih tohumu; aynı gün yakın+uzak birlikte gelmez; sonsuz görevi yalnız 21+ görmüş oyuncuya):
+  öldürme, yakın/uzak öldürme, elit, boss, kombo, karakterle dalga, Tehlike 3+ dalga, haftalıkta dalga, sonsuzda dalga.
+- Ödül 6-15 elmas, tamamlanınca bildirim. İlerleme 10 sn'de bir / dalga sonunda yazılır.
+
+**Silah evrimleri (src/weapons/evolution.gd)**
+- Her silah ailesinin gizli bir tarifi var: Tier IV + belirli eşya -> dalga sonunda evrimleşir (girdi `"evo": true`).
+- Evrim: tier IV verisinin kopyası, hasar ×1,5, bekleme ×0,85, +%8 kritik, menzil ×1,1 + tarife özel etki
+  (geri itme+yavaşlatma, kritik, kanama, yanma, zehir, 360° savurma, uzun menzil+delme, çoklu mermi, seri atış, delme, büyük patlama).
+- Bulunan tarif kod defterine yazılır (Kod Defteri > Silah Evrimleri x/25); mağazada Tier IV silah seçilince ipucu.

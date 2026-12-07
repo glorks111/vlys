@@ -64,6 +64,16 @@ func _ready() -> void:
 	play.font_px = 40
 	play.pressed.connect(_on_play)
 	_buttons.add_child(play)
+	# Haftalık meydan okuma: herkese aynı kurallar, haftalık sıralama
+	var wk := Weekly.setup()
+	var names := PackedStringArray()
+	for m: StringName in wk["mutators"]:
+		names.append(Weekly.mutator_name(m))
+	var wb := ApocalypseButton.make("%s: %s" % [tr("MENU_WEEKLY").to_upper(), " · ".join(names)], ApocalypseButton.Icon.DAILY)
+	wb.min_size = Vector2(600, 60)
+	wb.font_px = 22
+	wb.pressed.connect(SceneRouter.go_to.bind(GameConst.SCENE_WEEKLY))
+	_buttons.add_child(wb)
 	# kare kutucuklar: günlük, sığınak, kod defteri, başarımlar, ayarlar (+ masaüstünde çıkış)
 	var tiles := HBoxContainer.new()
 	tiles.add_theme_constant_override("separation", 10)
@@ -71,7 +81,7 @@ func _ready() -> void:
 	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buttons.add_child(tiles)
 	_add_tile(tiles, tr("MENU_T_RANK"), ApocalypseButton.Icon.RANK, SceneRouter.go_to.bind(GameConst.SCENE_LEADERBOARD))
-	_add_tile(tiles, tr("MENU_T_DAILY"), ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
+	_add_tile(tiles, "%s %d/3" % [tr("MENU_T_DAILY"), Quests.done_count()], ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
 	_add_tile(tiles, tr("MENU_T_SHELTER"), ApocalypseButton.Icon.SHELTER, SceneRouter.go_to.bind(GameConst.SCENE_SHELTER))
 	_add_tile(tiles, tr("MENU_T_CODEX"), ApocalypseButton.Icon.BOOK, SceneRouter.go_to.bind(GameConst.SCENE_CODEX))
 	_add_tile(tiles, tr("MENU_T_AWARDS"), ApocalypseButton.Icon.TROPHY, SceneRouter.go_to.bind(GameConst.SCENE_ACHIEVEMENTS))

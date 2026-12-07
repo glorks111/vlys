@@ -95,9 +95,13 @@ func refresh_stats() -> void:
 	stats.max_hp += MetaProgress.bonus_max_hp()          # Sığınak: Revir
 	stats.hp_regen += MetaProgress.bonus_regen()         # Sığınak: Bahçe
 	stats.damage_pct += MetaProgress.codex_damage_pct()  # Kod defteri ustalığı
+	# Azalan getiri: tek stata yığmak sonsuza ölçeklenmesin (150 üstü %60, 250 üstü %35 etkili)
+	stats.damage_pct = soft_cap(stats.damage_pct)
+	stats.attack_speed_pct = soft_cap(stats.attack_speed_pct)
 	var old_max := max_hp
 	var hp_mult := character.max_hp_multiplier if character else 1.0
 	hp_mult *= pow(0.75, RunState.item_tag_count("max_hp_075"))   # Kanlı Çanta (lanetli)
+	hp_mult *= Weekly.hp_mult()   # haftalık: Cam Top
 	max_hp = maxf(1.0, roundf((base_max_hp + stats.max_hp + RunState.level) * hp_mult))
 	if max_hp > old_max:
 		hp += max_hp - old_max   # maks can artınca mevcut can da artar
@@ -217,7 +221,7 @@ func _recalculate_speed() -> void:
 ## Can Yenileme: N puanda her (5 / (1 + (N-1)*0.45)) saniyede 1 can
 func _tick_regen(delta: float) -> void:
 	var regen := stats.hp_regen
-	if regen <= 0.0 or is_dead or hp >= max_hp or RunState.item_tag_count("no_regen") > 0 or (character and character.no_regen):
+	if regen <= 0.0 or is_dead or hp >= max_hp or RunState.item_tag_count("no_regen") > 0 or Weekly.no_regen() or (character and character.no_regen):
 		_regen_timer = 0.0
 		return
 	_regen_timer += delta
@@ -279,6 +283,18 @@ func take_damage_from(amount: float, from: Vector2, crowd: bool = false) -> void
 		amount *= 1.0 - character.front_guard
 		DangerLog.once("guard", "[Vlys] Polis kalkanı hasarı azalttı")
 	take_damage(amount, crowd)
+
+
+const SOFT_CAP_A := 150.0
+const SOFT_CAP_B := 250.0
+
+
+static func soft_cap(x: float) -> float:
+	if x <= SOFT_CAP_A:
+		return x
+	if x <= SOFT_CAP_B:
+		return SOFT_CAP_A + (x - SOFT_CAP_A) * 0.6
+	return SOFT_CAP_A + (SOFT_CAP_B - SOFT_CAP_A) * 0.6 + (x - SOFT_CAP_B) * 0.35
 
 
 ## Temas vuruşu şu an geçer mi? (dokunulmazlık / kalabalık sınırı). Geçmezse zombi kendi aralığını harcamaz, bekler.

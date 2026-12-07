@@ -43,14 +43,19 @@ static func set_player_name(n: String) -> void:
 
 
 ## Run sonu: girdiyi ekler, sıralar, kesip kaydeder. Dönen: {rank (1'den), total, score, best (rekor mu)}
-static func submit(character: String, danger: int, wave: int, kills: int, bosses: int, daily: bool) -> Dictionary:
+static func submit(character: String, danger: int, wave: int, kills: int, bosses: int, daily: bool, week: String = "") -> Dictionary:
 	var score := compute_score(wave, kills, bosses, danger)
 	var arr := entries()
 	var prev_best := int(arr[0]["score"]) if not arr.is_empty() else -1
 	var e := {
 		"name": player_name(), "char": character, "danger": danger, "wave": wave, "kills": kills,
-		"bosses": bosses, "score": score, "time": int(Time.get_unix_time_from_system()), "daily": daily,
+		"bosses": bosses, "score": score, "time": int(Time.get_unix_time_from_system()), "daily": daily, "week": week,
 	}
+	if week != "":   # haftalık run: genel sıralamaya değil haftalık tabloya
+		var best := Weekly.record(week, e)
+		print("[Vlys] Haftalık skor: %d | hafta %s | dalga %d%s" % [score, week, wave, " | YENİ HAFTALIK REKOR" if best else ""])
+		OnlineBoard.submit(e)
+		return {"rank": 0, "total": 0, "score": score, "best": best, "entry": e, "weekly": true}
 	arr.append(e)
 	arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["score"]) > int(b["score"]))
 	var rank := arr.find(e) + 1

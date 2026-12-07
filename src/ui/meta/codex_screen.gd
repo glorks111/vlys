@@ -14,7 +14,36 @@ func _ready() -> void:
 	content.add_child(center)
 	for id in MetaProgress.CODEX_IDS:
 		grid.add_child(_card(id))
+	_evolutions()
 	info_label.text = tr("CODEX_INFO").format({"n": MetaProgress.codex_mastered(), "pct": int(MetaProgress.codex_damage_pct())})
+
+
+## Silah evrimleri: bulunan tarifler açık, diğerleri "Silah IV + ???"
+func _evolutions() -> void:
+	content.add_child(UiKit.label(tr("EVO_CODEX_TITLE").format({"n": Evolution.known_count(), "m": Evolution.RECIPES.size()}), 30, UiKit.GOLD))
+	var hint := UiKit.label(tr("EVO_CODEX_HINT"), 19, Color("d8d0e0"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(hint)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.add_child(grid)
+	content.add_child(center)
+	var fams: Array = Evolution.RECIPES.keys()
+	fams.sort_custom(func(a: String, b: String) -> bool: return int(Evolution.is_known(a)) > int(Evolution.is_known(b)))
+	for f: String in fams:
+		var known := Evolution.is_known(f) or Achievements.unlock_all_for_test()
+		var col := Evolution.EVO_COLOR if known else Color("5a5260")
+		var p := card(col)
+		p.custom_minimum_size = Vector2(395, 64)
+		var txt := Evolution.recipe_text(f) if known else "%s IV + ???" % WeaponDB.name_of(f)
+		var l := UiKit.label(txt, 19, col.lightened(0.25) if known else Color("a8a0b0"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p.add_child(l)
+		grid.add_child(p)
 
 
 func _card(id: String) -> Control:
