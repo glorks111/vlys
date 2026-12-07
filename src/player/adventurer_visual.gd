@@ -153,10 +153,7 @@ func _draw() -> void:
 	_circle(HEAD_C, HEAD_R, skin_color)
 	# kulak (ince konturlu, yüzü karartmasın)
 	draw_circle(Vector2(-1.5, -17.0), 2.6, _c(skin_color.darkened(0.12)))
-	draw_arc(Vector2(-1.5, -17.0), 2.6, 0.0, TAU, 12, Color(outline_color, 0.8), 1.1, true)
-	draw_arc(Vector2(-1.2, -17.0), 1.2, -1.2, 1.2, 6, _c(skin_color.darkened(0.35)), 0.9)
-	# çene gölgesi / sakal izi
-	draw_colored_polygon(DrawUtil.ellipse_points(Vector2(9, -11.0), 5.0, 2.2, 10), Color(0.2, 0.12, 0.08, 0.10))
+	draw_circle(Vector2(-1.2, -17.0), 1.0, _c(skin_color.darkened(0.3)))
 	# kısa dağınık saç (başın üstü ve arkası)
 	_shape(PackedVector2Array([Vector2(-7, -15.5), Vector2(-9.5, -21), Vector2(-6, -28), Vector2(1, -32),
 		Vector2(9, -31), Vector2(14.5, -26.5), Vector2(15.2, -23), Vector2(12, -25), Vector2(9, -23.2),
@@ -171,10 +168,9 @@ func _draw() -> void:
 	# kaşlar (içe doğru inen: kararlı)
 	draw_line(Vector2(4.0, -21.6), Vector2(9.2, -20.4), outline_color, 2.3, true)
 	draw_line(Vector2(10.6, -20.6), Vector2(14.8, -21.6), outline_color, 2.1, true)
-	# burun + ağız
-	draw_line(Vector2(15.2, -17), Vector2(16.3, -14.2), _c(skin_color.darkened(0.35)), 1.5, true)
-	draw_line(Vector2(16.3, -14.2), Vector2(14.6, -13.6), _c(skin_color.darkened(0.35)), 1.3, true)
-	draw_line(Vector2(10.0, -11.9), Vector2(13.6, -12.2), _c(skin_color.darkened(0.6)), 1.2, true)
+	# ağız (burun çizgisi yok: kafa kenarından taşıp bulanık çıkıntı gibi görünüyordu)
+	draw_colored_polygon(PackedVector2Array([Vector2(8.6, -13.9), Vector2(12.4, -14.3), Vector2(12.4, -13.5), Vector2(8.6, -13.2)]),
+		_c(skin_color.darkened(0.55)))   # ağız: keskin, çene kenarının içinde
 	# yanakta yara bandı
 	draw_set_transform(origin + sc * Vector2(4.2, -12.6), -0.5 * signf(sc.x), sc)
 	draw_rect(Rect2(-2.0, -0.9, 4.0, 1.8), _c(Color("efe0c0")))
