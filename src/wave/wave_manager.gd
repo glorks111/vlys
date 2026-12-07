@@ -42,8 +42,9 @@ var _elite_wave: bool = false
 var _elite_queued: bool = false
 var _surge_timer: float = 0.0
 var _boss_wave: bool = false
+var _boss_phase: bool = false        ## boss dalgasında süre bitti, boss(lar) sahada: sayaç durur
 var _boss_pending: int = 0           ## planlanmış/uyarısı süren ama henüz doğmamış boss
-var _elapsed: float = 0.0            ## boss dalgasında geçen süre (geri sayım yerine; planlı gruplar buna bakar)
+var _elapsed: float = 0.0            ## boss aşamasında geçen süre
 var _celebrate: float = -1.0         ## boss yenildikten sonra dalga bitene kadar kalan kutlama süresi
 var _last_boss_pos: Vector2 = Vector2.ZERO
 const CELEBRATE_TIME := 2.0
@@ -62,6 +63,8 @@ static var instance: WaveManager
 static var test_boss_hp_scale: float = 1.0
 ## Test: boss dalgasında normal düşman doğmasın (otomatik oyuncu boss'a ulaşabilsin)
 static var test_boss_only: bool = false
+## Test: boss dalgasında normal aşamayı atla, boss hemen gelsin (--boss-now; ekran görüntüleri)
+static var test_boss_now: bool = false
 ## Test: yalnızca bu türler doğsun (--new-enemies)
 static var test_pool: Array[StringName] = []
 
@@ -101,22 +104,43 @@ func start_wave(p_wave: int) -> void:
 	bosses.clear()
 	_boss_pending = 0
 	_boss_wave = config.is_boss_wave(wave)
-	if _boss_wave:
-		_schedule_bosses()
+	_boss_phase = false
 	Events.wave_started.emit(wave, time_left)
+	if _boss_wave and (test_boss_only or test_boss_now):   # test: normal aşamayı atla, boss hemen gelsin
+		_begin_boss_phase()
 
 
-## Boss dalgası: dalga başlar başlamaz boss gelir (BossBalance.plan: Tehlike 5 finalde ikili, sonsuzda mutantlar)
-func _schedule_bosses() -> void:
-	var i := 0
+## Boss dalgası, 2. aşama: dalga süresi bitti. Normal zombiler temizlenir, boss(lar) gelir
+## (BossBalance.plan: Tehlike 5 finalde ikili, sonsuzda mutantlar). Sayaç durur, dalga boss ölünce biter.
+func _begin_boss_phase() -> void:
+	_boss_phase = true
+	_elapsed = 0.0
+	time_left = 0.0
+	_scheduled.clear()
+	clear_pending()
+	for e in Enemy.active.duplicate():
+		if e.is_alive and not e.is_boss():
+			e.remove_silently()
+	_spawn_budget = 0.0
+	_surge_timer = config.surge_interval
 	for b: Dictionary in BossBalance.plan(wave, config, _rules, RunState.rng):
-		schedule_group(b["data"], 1, 0.97 - 0.02 * i, "", b["hp"], {"mut": b["mut"], "name": b["name"]})
+		_queue_group(b["data"], 1, b["hp"], {"mut": b["mut"], "name": b["name"]})
 		_boss_pending += 1
-		i += 1
+	var player := Game.get_player()
+	if player:
+		Fx.text(player.global_position + Vector2(0, -120), tr("BOSS_INCOMING"), Color("ff4f5e"), true)
+	Events.screen_shake_requested.emit(0.5, 0.4)
+	Sfx.play(&"scream", 0.0, 0.5)
+	Events.boss_phase_started.emit(wave)
+	print("[Vlys] Boss aşaması başladı | dalga: %d" % wave)
 
 
 func is_boss_wave() -> bool:
 	return _boss_wave
+
+
+func is_boss_phase() -> bool:
+	return _boss_phase
 
 
 func _alive_bosses() -> int:
@@ -160,9 +184,9 @@ func schedule_group(data: EnemyData, count: int, at_time_ratio: float, label: St
 	_scheduled.append({"data": data, "count": count, "at": at_time_ratio, "label": label, "hp": hp_ratio, "extra": extra})
 
 
-## Dalganın kalan süresi; boss dalgasında sayaç durduğu için geçen süreden hesaplanır (planlı gruplar için)
+## Dalganın kalan süresi (planlı gruplar için); boss aşamasında 0
 func _clock_left() -> float:
-	return maxf(_duration - _elapsed, 0.0) if _boss_wave else time_left
+	return 0.0 if _boss_phase else time_left
 
 
 func find_enemy(id: StringName) -> EnemyData:
@@ -177,8 +201,8 @@ func find_enemy(id: StringName) -> EnemyData:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	if _boss_wave:
-		_elapsed += delta   # boss dalgası: geri sayım durur (HUD "BOSS'U YOK ET" yazar)
+	if _boss_phase:
+		_elapsed += delta   # boss aşaması: geri sayım durur (HUD "BOSS'U YOK ET" yazar)
 	else:
 		time_left = maxf(time_left - delta, 0.0)
 		var whole := ceili(time_left)
@@ -190,16 +214,19 @@ func _process(delta: float) -> void:
 		if _celebrate <= 0.0:
 			_finish()
 		return
-	if _boss_wave:
+	if _boss_phase:
 		if _boss_pending <= 0 and _alive_bosses() == 0:
 			_begin_celebration()   # boss(lar) yenildi: kutlama + sandık, sonra dalga biter
 			return
 	elif time_left <= 0.0:
-		_finish()
+		if _boss_wave:
+			_begin_boss_phase()   # süre bitti: şimdi boss
+		else:
+			_finish()
 		return
 	director.update(delta, Game.get_player())
 	drop_scale = 1.0 / director.spawn_mult()
-	if time_left > 1.0 and not (_boss_wave and test_boss_only):   # son saniyede yeni düşman doğmasın
+	if (time_left > 1.0 or _boss_phase) and not (_boss_wave and test_boss_only):   # son saniyede yeni düşman doğmasın
 		_spawn_tick(delta)
 		_surge_tick(delta)
 	_tick_pending(delta)
@@ -245,11 +272,11 @@ func _spawn_tick(delta: float) -> void:
 	var alive := Enemy.active.size() + _pending_count
 	if alive >= config.max_alive_enemies:
 		return
-	if _boss_wave and alive >= config.boss_wave_alive_base + roundi(config.boss_wave_alive_per_wave * wave):
-		return   # süresiz boss dalgasında zombiler birikmesin
+	if _boss_phase and alive >= _boss_alive_cap():
+		return   # süresiz boss aşamasında zombiler birikmesin
 	var rate := config.spawn_rate(wave, RunState.danger) * event_spawn_mult * director.spawn_mult()
-	if _boss_wave and not bosses.is_empty():
-		rate *= config.boss_wave_spawn_multiplier
+	if _boss_phase:
+		rate *= config.boss_easy_spawn_multiplier if config.is_easy_boss_wave(wave) else config.boss_wave_spawn_multiplier
 	_spawn_budget += delta * rate
 	if _next_pick == null and not test_pool.is_empty():
 		_next_pick = find_enemy(test_pool[RunState.rng.randi() % test_pool.size()])
@@ -265,16 +292,25 @@ func _spawn_tick(delta: float) -> void:
 
 
 ## Aralıklarla tek noktadan kalabalık grup (dalganın türlerinden karışık değil: tek tür)
+## Boss aşamasında canlı normal zombi tavanı (ilk boss'larda çok düşük)
+func _boss_alive_cap() -> int:
+	if config.is_easy_boss_wave(wave):
+		return config.boss_easy_alive_cap
+	return config.boss_wave_alive_base + roundi(config.boss_wave_alive_per_wave * wave)
+
+
 func _surge_tick(delta: float) -> void:
-	if config.surge_interval <= 0.0 or time_left < 4.0:
+	if config.surge_interval <= 0.0 or (time_left < 4.0 and not _boss_phase):
 		return
+	if _boss_phase and config.is_easy_boss_wave(wave):
+		return   # ilk boss'larda sürü yok
 	_surge_timer -= delta
 	if _surge_timer > 0.0:
 		return
 	_surge_timer = config.surge_interval * RunState.rng.randf_range(0.85, 1.15)
 	var room := config.max_alive_enemies - Enemy.active.size() - _pending_count
-	if _boss_wave:
-		room = mini(room, config.boss_wave_alive_base + roundi(config.boss_wave_alive_per_wave * wave) - Enemy.active.size() - _pending_count)
+	if _boss_phase:
+		room = mini(room, _boss_alive_cap() - Enemy.active.size() - _pending_count)
 	var n := mini(config.surge_size(wave, RunState.danger), room)
 	if n < 3:
 		return

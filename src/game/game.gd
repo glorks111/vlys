@@ -333,6 +333,8 @@ func _apply_test_args() -> void:
 			_probe.setup(player, mode)
 		elif arg == "--auto-stats":
 			_auto_stats = true
+		elif arg == "--boss-now":
+			WaveManager.test_boss_now = true
 		elif arg == "--weak-bosses":
 			WaveManager.test_boss_hp_scale = 0.015
 			WaveManager.test_boss_only = true

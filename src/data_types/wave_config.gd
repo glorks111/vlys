@@ -72,9 +72,14 @@ extends Resource
 @export var boss_uptime_melee: float = 0.18
 ## Sonsuz Mod: her yeni sonsuz boss'ta can ek olarak bu oranla katlanır
 @export var endless_boss_growth: float = 1.15
-## Boss dalgasında boss yaşarken normal doğma hızı bu oranla çarpılır
-@export var boss_wave_spawn_multiplier: float = 0.4
-## Boss dalgası süresiz: normal zombiler birikmesin diye canlı zombi tavanı = taban + dalga_başına × dalga
+## Boss dalgası iki aşamalıdır: önce normal dalga süresi (normal zombiler), süre bitince alan temizlenir ve
+## boss gelir (sayaç durur). Boss aşamasında normal doğma hızı bu oranla çarpılır:
+@export var boss_wave_spawn_multiplier: float = 1.0
+## İlk boss'larda (4, 8) oyuncu henüz zayıf: boss aşamasında çok az zombi gelir
+@export var boss_easy_waves: PackedInt32Array = PackedInt32Array([4, 8])
+@export var boss_easy_spawn_multiplier: float = 0.15
+@export var boss_easy_alive_cap: int = 6
+## Boss aşaması süresiz: normal zombiler birikmesin diye canlı zombi tavanı = taban + dalga_başına × dalga
 @export var boss_wave_alive_base: int = 26
 @export var boss_wave_alive_per_wave: float = 2.5
 
@@ -104,10 +109,11 @@ extends Resource
 @export var lunge_time: float = 0.3
 @export var lunge_cooldown: float = 2.2
 ## Zombi gövdeleri oyuncunun yolunu keser (0 = içinden geçilir, 1 = tam duvar). Kaçış (dash) geçer.
-@export_range(0.0, 1.0) var body_block: float = 0.85
+## Oyuncu isteğiyle kapalı: zombilerin içinden geçilebilir.
+@export_range(0.0, 1.0) var body_block: float = 0.0
 ## Oyuncuya değen her zombi onu tutup yavaşlatır (zombi başına oran, en fazla max)
-@export var grab_slow_per_zombie: float = 0.07
-@export var grab_slow_max: float = 0.5
+@export var grab_slow_per_zombie: float = 0.04
+@export var grab_slow_max: float = 0.3
 @export_group("Doğma yeri")
 ## Grubun oyuncu çevresindeki halkada doğma ihtimali: baş + dalga_başına × (dalga-1), en fazla tavan.
 ## Geri kalanı arena kenarından gelir. Halka X işaretiyle önceden gösterilir.
@@ -173,6 +179,11 @@ func is_boss_wave(wave: int) -> bool:
 	if wave > total_waves:
 		return endless_boss_interval > 0 and wave % endless_boss_interval == 0
 	return wave in boss_waves
+
+
+## 4. ve 8. dalga gibi ilk boss'lar: boss aşamasında çok az zombi
+func is_easy_boss_wave(wave: int) -> bool:
+	return wave in boss_easy_waves
 
 
 func is_final_boss_wave(wave: int) -> bool:

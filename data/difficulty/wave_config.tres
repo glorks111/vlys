@@ -38,7 +38,6 @@ damage_growth_linear = 0.1
 speed_growth_linear = 0.025
 max_speed_multiplier = 1.6
 endless_growth = 1.1
-boss_wave_spawn_multiplier = 0.4
 danger_levels = Array[ExtResource("2_dl")]([ExtResource("d0"), ExtResource("d1"), ExtResource("d2"), ExtResource("d3"), ExtResource("d4"), ExtResource("d5")])
 leftover_material_carry = 1.0
 material_drop_start = 1.0

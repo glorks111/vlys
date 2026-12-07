@@ -38,7 +38,9 @@
 - Bitti: performans (SpriteBaker atlası: zombi/kristal/zemin detayı tek dokuda; Grafik Otomatik/Yüksek/Düşük,
   FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız; test imza anahtarı Actions önbelleğinde, repoda değil; simge+açılış: tools/gen_icon.py -> icon.png, assets/icons, assets/splash.png; menüyle aynı kan ayı/silüet dili).
 - Bitti: yeni boss sistemi (4 İtfaiyeci, 8 Asit Kusan, 12 Kasap Şefi, 16 Nekro-Parazit, 20 Kıyamet Lordu; sonsuzda 25/30/35... mutantlar,
-  her 4.'sü ikili). Boss dalgasında sayaç durur, boss ölünce 2 sn kutlama + Boss Sandığı (ücretsiz epik/efsanevi seçim).
-  Dinamik boss canı (WaveConfig.boss_hp, docs/TASARIM.md). Kalabalık baskısı: gövde engeli, tutunma, zombi atılması.
+  her 4.'sü ikili). Boss dalgası 2 aşamalı: önce normal süre + normal zombiler, süre bitince boss gelir ve sayaç durur;
+  4/8'de boss aşamasında çok az zombi, diğerlerinde normal oran. Boss ölünce 2 sn kutlama + Boss Sandığı.
+  Dinamik boss canı (WaveConfig.boss_hp, docs/TASARIM.md). Zombilerin içinden geçilir (gövde engeli kapalı, kullanıcı isteği);
+  hafif tutunma yavaşlatması + zombi atılması var. Test: --boss-now (boss hemen), --weak-bosses.
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

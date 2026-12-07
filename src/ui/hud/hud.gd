@@ -40,6 +40,7 @@ func _ready() -> void:
 	Events.bank_changed.connect(_on_bank_changed)
 	_on_bank_changed(RunState.banked_materials)
 	Events.wave_started.connect(_on_wave_started)
+	Events.boss_phase_started.connect(_on_boss_phase_started)
 	Events.wave_timer_changed.connect(_on_timer_changed)
 	Events.settings_changed.connect(_refresh_texts)
 	pause_button.pressed.connect(pause_pressed.emit)
@@ -289,16 +290,18 @@ func _on_bank_changed(amount: int) -> void:
 
 func _on_wave_started(wave: int, duration: float) -> void:
 	_wave = wave
-	_boss_wave = RunState.get_config().is_boss_wave(wave)
+	_boss_wave = false   # boss dalgası önce normal süreyle başlar; süre bitince boss_phase_started gelir
 	_refresh_texts()
-	if _boss_wave:
-		# Boss dalgası: geri sayım durur, dalga boss ölünce biter
-		timer_label.text = tr("HUD_KILL_BOSS")
-		timer_label.add_theme_font_size_override("font_size", 44)
-		timer_label.modulate = Color("ff4f5e")
-		return
 	timer_label.add_theme_font_size_override("font_size", 60)
 	_on_timer_changed(duration)
+
+
+## Boss dalgasında süre bitti: boss geldi, geri sayım durur, dalga boss ölünce biter
+func _on_boss_phase_started(_wave_no: int) -> void:
+	_boss_wave = true
+	timer_label.text = tr("HUD_KILL_BOSS")
+	timer_label.add_theme_font_size_override("font_size", 44)
+	timer_label.modulate = Color("ff4f5e")
 
 
 func _on_timer_changed(time_left: float) -> void:

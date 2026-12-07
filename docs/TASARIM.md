@@ -237,8 +237,12 @@ Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyu
 
 ## Boss sistemi (src/enemies/bosses, data/enemies/boss_*.tres)
 
-**Akış:** boss dalgalarında (4, 8, 12, 16, 20; Sonsuz Mod'da 25, 30, 35...) geri sayım **durur**, HUD'da süre yerine
-"BOSS'U YOK ET" yazar; dalga yalnızca boss(lar) ölünce biter. Normal zombiler boss yaşarken %40 hızla gelmeye devam eder.
+**Akış:** boss dalgaları (4, 8, 12, 16, 20; Sonsuz Mod'da 25, 30, 35...) iki aşamalıdır:
+1. **Normal aşama:** dalga süresi normal işler, normal zombiler normal hızla gelir.
+2. **Boss aşaması:** süre bitince sahadaki normal zombiler temizlenir, "BOSS GELİYOR!" uyarısıyla boss(lar) doğar, geri sayım
+   **durur** ve HUD'da süre yerine "BOSS'U YOK ET" yazar; dalga yalnızca boss(lar) ölünce biter.
+   - 4 ve 8. dalga (`boss_easy_waves`): boss aşamasında çok az zombi (doğma ×0,15, en fazla 6 canlı, sürü yok) — oyuncu henüz zayıf.
+   - Diğer boss dalgaları: normal zombiler normal hızla gelmeye devam eder (tavan 26 + 2,5 × dalga).
 Boss ölünce 2 sn kutlama (oyuncu dokunulmaz), düştüğü yerde altın **Boss Sandığı** belirip oyuncuya uçar. Dalga arasında
 (marketten önce) sandık ekranı açılır: 3 teklif, biri **ücretsiz** (eşya: epik/efsanevi; silah: Tier III, 12. dalgadan sonra
 efsanevi şansıyla Tier IV). Her saldırıdan **1 sn önce** yerde kırmızı uyarı alanı; ekranın üstünde büyük boss can barı.
@@ -266,7 +270,7 @@ Can her sonsuz boss'ta ayrıca ×1,15 katlanır.
 
 ## Kalabalık baskısı (kaçarak zombilerin arasından cezasız geçilmesin)
 Denge botu ölçümü: sürekli dolaşan akıllı bot eski sürümde 20 dalgayı canı neredeyse hiç %90'ın altına inmeden bitiriyordu.
-- **Gövde engeli:** zombiler oyuncunun yolunu keser (`body_block` 0,85; kütleye göre). Kalabalıktan geçmek için boşluk ya da kaçış (dash) gerekir.
-- **Tutunma:** oyuncuya değen her zombi onu %7 yavaşlatır (en çok %50).
+- **Gövde engeli:** kapalı (`body_block` 0) — oyuncu isteğiyle zombilerin içinden geçilebilir.
+- **Tutunma:** oyuncuya değen her zombi onu %4 yavaşlatır (en çok %30): içinden geçilir ama kalabalıkta ağırlaşılır.
 - **Atılma:** koşan/sürünen/kokuşmuş zombiler 3. dalgadan itibaren 125 px'e girince kısa bir parlamayla uyarıp 0,3 sn atılır (×2,7 hız, 2,2 sn'de bir).
 Değerler `wave_config.tres` > Kalabalık baskısı.

@@ -131,6 +131,7 @@ jobs:
             exit 1
           fi
           grep -q "\[Vlys\] Dalga 5 bitti" smoke.log || { echo "::error::5. dalgaya ulaşılamadı"; exit 1; }
+          grep -q "\[Vlys\] Boss aşaması başladı | dalga: 4" smoke.log || { echo "::error::4. dalgada süre bitince boss aşaması başlamadı"; exit 1; }
           grep -q "\[Vlys\] Boss yenildi: boss_tanker" smoke.log || { echo "::error::4. dalga boss'u (tam can) yenilmedi"; exit 1; }
           grep -q "\[Vlys\] Boss sandığı açıldı" smoke.log || { echo "::error::Boss sandığı açılmadı"; exit 1; }
           grep -q "level-up'lar otomatik" smoke.log || { echo "::error::Hiç seviye atlanmadı"; exit 1; }
@@ -328,11 +329,11 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --shot=$S/achievements.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=12 --god --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=12 --god --boss-now --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 420 res://src/game/game.tscn -- --test-wave=16 --god --shot=$S/boss3.png@400 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 420 res://src/game/game.tscn -- --test-wave=16 --god --boss-now --shot=$S/boss3.png@400 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/game/game.tscn -- --chest-screen --god --character=butcher --shot=$S/boss_chest.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \

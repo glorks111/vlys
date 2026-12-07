@@ -27,6 +27,7 @@ signal bank_changed(amount: int)
 # --- Savaş ---
 signal enemy_killed(enemy: Node2D, at_position: Vector2)
 signal boss_spawned(enemy: Node2D)
+signal boss_phase_started(wave: int)   ## boss dalgasında süre bitti: boss geliyor, sayaç durur
 signal rage_changed(value: float, max_value: float)
 signal combo_changed(count: int)
 signal dash_changed(ratio: float)
