@@ -301,7 +301,7 @@ jobs:
             grep -qE "\[Vlys\] $m" smoke5.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
-      - name: Duman testi 12 (Sonsuz Mod gerçek arayüzle: boss -> sandık -> mağaza, takılma/siyah ekran yok)
+      - name: "Duman testi 12 (Sonsuz Mod gerçek arayüzle - boss, sandık, mağaza; takılma/siyah ekran yok)"
         run: |
           timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 10500 res://src/game/game.tscn -- --test-wave=24 --danger=4 --god --weak-bosses --ui-auto --test-t4 --character=veteran 2>&1 | tee smoke12.log || true
           grep "\[Vlys\]" smoke12.log | grep -v "Zombi atıldı" || true
