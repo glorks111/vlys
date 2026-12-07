@@ -26,6 +26,7 @@ var _fps_layer: CanvasLayer
 var _fps_label: Label
 var _fps_t: float = 0.0
 var _perf: bool = false
+var _scale_pending: bool = false
 var _perf_t: float = 2.0
 
 
@@ -98,9 +99,24 @@ func _apply_quality() -> void:
 	DrawUtil.shading = not low
 	# Düşük: sahne temel çözünürlükte (1280x720 tabanı) çizilip ekrana büyütülür;
 	# yüksek DPI telefonlarda/tarayıcıda piksel yükünü büyük ölçüde azaltır.
-	var root := get_tree().root
-	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT if low else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	_apply_scale_mode()
 	print("[Vlys] Grafik kalitesi: %s" % ("düşük" if low else "yüksek"))
+
+
+## Düşük: sahne temel çözünürlükte çizilip büyütülür. Bu geçiş OYUN SIRASINDA yapılmaz: boss ölümünde FPS düşüp
+## otomatik kalite devreye girince bazı telefon/tarayıcılarda ekran siyah kalıyordu. Oyun sürerken yalnızca
+## gölgelendirme kapanır; çözünürlük geçişi oyundan çıkınca (menüde) uygulanır.
+func _apply_scale_mode() -> void:
+	var want := Window.CONTENT_SCALE_MODE_VIEWPORT if low_graphics else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	var root := get_tree().root
+	if root.content_scale_mode == want:
+		_scale_pending = false
+		return
+	if Game.current != null and is_instance_valid(Game.current) and Game.current.is_inside_tree():
+		_scale_pending = true
+		return
+	root.content_scale_mode = want
+	_scale_pending = false
 
 
 ## Otomatik kalite izleme: test/CI argümanlarıyla çalışırken kapalı (ekran görüntüleri sabit kalsın)
@@ -110,6 +126,8 @@ func _auto_enabled() -> bool:
 
 
 func _process(delta: float) -> void:
+	if _scale_pending and (Game.current == null or not is_instance_valid(Game.current)):
+		_apply_scale_mode()
 	if _auto_enabled() and not get_tree().paused and Engine.time_scale > 0.5:
 		_fps_acc += delta
 		_fps_frames += 1
