@@ -25,6 +25,7 @@ func _ready() -> void:
 	box.add_child(_title)
 	_body = UiKit.label("", 20, Color("e8e0f0"))
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.custom_minimum_size = Vector2(500, 0)   # genişlik yoksa ilk bildirimde harf harf kaydırıp dev bir kutu oluşturuyordu
 	box.add_child(_body)
 	_panel.visible = false
 
