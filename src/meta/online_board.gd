@@ -30,8 +30,10 @@ static func enabled() -> bool:
 
 
 static func _headers() -> PackedStringArray:
-	return PackedStringArray(["apikey: " + _key, "Authorization: Bearer " + _key,
-		"Content-Type: application/json", "Prefer: return=minimal"])
+	var h := PackedStringArray(["apikey: " + _key, "Content-Type: application/json", "Prefer: return=minimal"])
+	if _key.begins_with("eyJ"):   # eski JWT anon anahtarı; yeni sb_publishable_ anahtarı yalnız apikey başlığıyla gider
+		h.append("Authorization: Bearer " + _key)
+	return h
 
 
 static func _http() -> HTTPRequest:
@@ -48,6 +50,10 @@ static func _http() -> HTTPRequest:
 ## Skoru gönderir; başarısız olursa kuyruğa koyar (bir sonraki gönderimde/listede yeniden denenir)
 static func submit(entry: Dictionary) -> void:
 	if not enabled():
+		return
+	# test/hile argümanlı (--god, --test-wave, ?play&test-wave ...) ve headless (CI) run'lar dünyaya gitmez
+	if not GameArgs.user().is_empty() or DisplayServer.get_name() == "headless":
+		print("[Vlys] Dünya sıralaması: test run'ı gönderilmedi")
 		return
 	var pending: Array = SaveManager.meta.get("online_pending", [])
 	pending.append(_row(entry))

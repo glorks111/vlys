@@ -301,6 +301,15 @@ jobs:
             grep -qE "\[Vlys\] $m" smoke5.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
+      - name: "Dünya sıralaması bağlantı testi (yalnız okuma, yazmaz)"
+        continue-on-error: true
+        run: |
+          URL=$(grep '^url=' data/online/leaderboard.cfg | cut -d'"' -f2)
+          KEY=$(grep '^key=' data/online/leaderboard.cfg | cut -d'"' -f2)
+          if [ -z "$URL" ]; then echo "Dünya sıralaması kapalı"; exit 0; fi
+          curl -s -m 20 -w "\nHTTP %{http_code}\n" "$URL/rest/v1/scores?select=name,char:hero,wave,score&order=score.desc&limit=5" -H "apikey: $KEY" | tee online.txt
+          grep -q "HTTP 200" online.txt
+
       - name: "Duman testi 12 (Sonsuz Mod gerçek arayüzle - boss, sandık, mağaza; takılma/siyah ekran yok)"
         run: |
           timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 10500 res://src/game/game.tscn -- --test-wave=24 --danger=4 --god --weak-bosses --ui-auto --test-t4 --character=veteran 2>&1 | tee smoke12.log || true

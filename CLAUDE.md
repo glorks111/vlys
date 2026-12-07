@@ -43,7 +43,7 @@
   4/8'de boss aşamasında çok az zombi, diğerlerinde normal oran. Boss ölünce 2 sn kutlama + Boss Sandığı.
   Dinamik boss canı (WaveConfig.boss_hp, docs/TASARIM.md). Zombilerin içinden geçilir (gövde engeli kapalı, kullanıcı isteği);
   hafif tutunma yavaşlatması + zombi atılması var. Test: --boss-now (boss hemen), --weak-bosses.
-- Bitti: Sonsuz Mod paketi — sıralama (src/meta/leaderboard.gd, ana menü SIRALAMA; Dünya sekmesi isteğe bağlı Supabase:
+- Bitti: Sonsuz Mod paketi — sıralama (src/meta/leaderboard.gd, ana menü SIRALAMA; Dünya sekmesi Supabase (proje cpckucyhihnptjchnokx, tablo scores, sütun hero; publishable anahtar cfg içinde; test/headless run gönderilmez):
   docs/SIRALAMA.md, data/online/leaderboard.cfg), sonsuz zombi zorlaşması + birikmeli sonsuz lanetler (src/wave/endless_curse.gd),
   sonsuz boss'lar: Kovan Titanı / Gölge İkizler / Çürümüş Tank + görünür mutasyonlar + boss canı zombilerle aynı büyür + turda büyüme.
   Siyah ekran düzeltmesi: SpriteBaker sıfırlama zinciri (en az 2 sn arayla). Test: --ui-auto (arayüzü gerçekten tıklar, takılırsa yazar).
