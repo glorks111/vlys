@@ -33,6 +33,8 @@ var reroll_count: int = 0
 var levelup_reroll_count: int = 0
 var revive_used: bool = false
 var kills: int = 0
+var boss_kills: int = 0         ## sıralama skoru için
+var last_rank: Dictionary = {}  ## son run'ın sıralama sonucu (Leaderboard.submit): rank, total, score, best
 var run_seed: int = 0
 var win_recorded: bool = false  ## 20. dalga kazanıldı (sonsuz moda geçilse de galibiyet sayılır)
 var event_material_bonus: float = 0.0   ## kan ayı / lanetli dalga (RunEvents yazar)
@@ -50,6 +52,7 @@ var _rules_level: int = -1
 
 func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	is_active = true
+	EndlessCurse.clear()
 	tutorial = false
 	character_id = p_character_id
 	danger = clampi(p_danger, WAVE_CONFIG.min_danger(), WAVE_CONFIG.max_danger())
@@ -79,6 +82,8 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	levelup_reroll_count = 0
 	revive_used = false
 	kills = 0
+	boss_kills = 0
+	last_rank = {}
 	run_seed = randi()
 	rng.seed = run_seed
 	SaveManager.clear_run()
@@ -275,6 +280,8 @@ func load_from_disk() -> bool:
 
 func end_run(victory: bool = false) -> void:
 	if is_active:
+		if wave >= 1 and kills > 0:   # sıralamaya gir (Leaderboard: dalga, öldürme, boss, tehlike)
+			last_rank = Leaderboard.submit(String(character_id), danger, wave, kills, boss_kills, daily_date != "")
 		_record_meta(victory)
 	is_active = false
 	SaveManager.clear_run()
@@ -359,6 +366,7 @@ func to_dict() -> Dictionary:
 		"daily_date": daily_date,
 		"revive_used": revive_used,
 		"kills": kills,
+		"boss_kills": boss_kills,
 		"run_seed": run_seed,
 		"rng_state": str(rng.state),
 	}
@@ -411,6 +419,7 @@ func from_dict(d: Dictionary) -> void:
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))
 	kills = int(d.get("kills", 0))
+	boss_kills = int(d.get("boss_kills", 0))
 	run_seed = int(d.get("run_seed", 0))
 	rng.seed = run_seed
 	var state_str := str(d.get("rng_state", ""))

@@ -10,6 +10,7 @@ const SCENE_ACHIEVEMENTS := "res://src/ui/achievements/achievements_screen.tscn"
 const SCENE_DAILY := "res://src/ui/meta/daily_screen.tscn"
 const SCENE_CODEX := "res://src/ui/meta/codex_screen.tscn"
 const SCENE_SHELTER := "res://src/ui/meta/shelter_screen.tscn"
+const SCENE_LEADERBOARD := "res://src/ui/meta/leaderboard_screen.tscn"
 
 # ---------------- Fizik katmanları (bit maskeleri) ----------------
 # project.godot > layer_names ile aynı sırada.

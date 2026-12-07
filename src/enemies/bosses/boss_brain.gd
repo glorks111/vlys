@@ -30,6 +30,7 @@ var _bone_regrow_time: float = 7.0
 # Uyarılı çağırma: {at: Array[Vector2], id, t}
 var _summons: Array = []
 var _trail_t: float = 0.0
+var _bone_throw_t: float = 5.0
 var _last_hp: float = 0.0
 
 
@@ -41,6 +42,9 @@ static func create(kind: StringName, e: Enemy) -> BossBrain:
 		&"butcher": b = ButcherBrain.new()
 		&"mother": b = MotherBrain.new()
 		&"apex": b = ApexBrain.new()
+		&"hive": b = HiveBrain.new()
+		&"shade": b = ShadeBrain.new()
+		&"rottank": b = RotTankBrain.new()
 		_: b = TankerBrain.new()
 	b.enemy = e
 	b.start()
@@ -134,8 +138,44 @@ func draw_all(ci: CanvasItem) -> void:
 	_draw_bones(ci)
 	_draw_cleavers(ci)
 	if not mutations.is_empty():
-		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
-		ci.draw_arc(Vector2.ZERO, enemy.radius * 1.3, 0.0, TAU, 40, Color(0.75, 0.3, 1.0, 0.25 + 0.25 * pulse), 4.0, true)
+		_draw_mutations(ci)
+
+
+## Her mutasyonun görünür işareti: hızlı = kırmızı hız izi, zehirli = yeşil hale + kabarcık,
+## yenilenme = yeşil artı nabzı, kan öfkesi = alevler (yarı canın altında büyür). Kemik zırh kemiklerle görünür.
+func _draw_mutations(ci: CanvasItem) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	var r := enemy.radius
+	var pulse := 0.5 + 0.5 * sin(t * 6.0)
+	ci.draw_arc(Vector2.ZERO, r * 1.3, 0.0, TAU, 40, Color(0.75, 0.3, 1.0, 0.2 + 0.2 * pulse), 3.0, true)
+	if has_mut(&"toxic"):
+		ci.draw_circle(Vector2(0, r * 0.3), r * 1.15, Color(0.45, 0.9, 0.2, 0.10 + 0.06 * pulse))
+		for i in 5:
+			var a := t * 0.9 + TAU * i / 5.0
+			var y := -fmod(t * 30.0 + i * 13.0, r * 1.4)
+			ci.draw_circle(Vector2(cos(a) * r * 0.8, r * 0.5 + y), 4.0 + 2.0 * sin(a + t), Color(0.55, 1.0, 0.3, 0.55))
+	if has_mut(&"haste"):
+		var back := -enemy.visual.facing
+		for i in 3:
+			var y := (float(i) - 1.0) * r * 0.45
+			var ln := r * (0.9 + 0.3 * sin(t * 12.0 + i))
+			ci.draw_line(Vector2(back * r * 0.7, y), Vector2(back * (r * 0.7 + ln), y), Color(1.0, 0.25, 0.2, 0.55), 4.0, true)
+	if has_mut(&"regen"):
+		var k := fmod(t * 0.8, 1.0)
+		var at := Vector2(r * 0.6, -r * 1.6 - k * 30.0)
+		var col := Color(0.4, 1.0, 0.45, 1.0 - k)
+		ci.draw_line(at + Vector2(-8, 0), at + Vector2(8, 0), col, 5.0)
+		ci.draw_line(at + Vector2(0, -8), at + Vector2(0, 8), col, 5.0)
+	if has_mut(&"frenzy"):
+		var n := 7 if hp_ratio() < 0.5 else 4
+		var h := (1.6 if hp_ratio() < 0.5 else 0.9) * r * 0.35
+		for i in n:
+			var a := PI + PI * (float(i) + 0.5) / n
+			var base := Vector2(cos(a) * r * 0.95, sin(a) * r * 0.7 + r * 0.2)
+			var flick := 0.7 + 0.3 * sin(t * 18.0 + i * 1.7)
+			var tip := base + Vector2(0, -h * flick)
+			ci.draw_colored_polygon(PackedVector2Array([base + Vector2(-6, 0), tip, base + Vector2(6, 0)]), Color(1.0, 0.45, 0.1, 0.75))
+			ci.draw_colored_polygon(PackedVector2Array([base + Vector2(-3, 0), base + Vector2(0, -h * flick * 0.6), base + Vector2(3, 0)]), Color(1.0, 0.85, 0.3, 0.85))
 
 
 ## Uyarı alanları (dünya koordinatı, Vector3(x, y, yarıçap)): denge botu bunlardan kaçar (insan gibi)
@@ -217,6 +257,13 @@ func _tick_common(delta: float, player: Player) -> void:
 			AcidPool.spawn(enemy.global_position + Vector2(0, enemy.radius * 0.5), {"acid_pool": {"duration": 4.0, "damage": 2.0, "radius": 50.0}})
 	if has_mut(&"frenzy") and hp_ratio() < 0.5 and not enraged:
 		enrage(String(enemy.data.id))
+	if has_mut(&"bone") and player and not player.is_dead:   # kemik zırh: ara ara 3 kemik fırlatır (bumerang)
+		_bone_throw_t -= delta
+		if _bone_throw_t <= 0.0:
+			_bone_throw_t = 7.0 * cd_mult()
+			var d := (player.global_position - enemy.global_position).normalized()
+			throw_cleavers([d, d.rotated(0.35), d.rotated(-0.35)], 430.0, 520.0)
+			log_once("bone_throw", "[Vlys] Mutant boss kemik fırlattı")
 	_tick_bones(delta)
 	_tick_cleavers(delta, player)
 	_tick_summons(delta)

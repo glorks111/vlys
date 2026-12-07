@@ -4,7 +4,7 @@ extends Button
 ## primary: kan kırmızısı gradyan + nabız gibi atan parıltı + kayan parlama. tile: kare kutucuk
 ## (ortada ikon, altında küçük yazı). Üzerine gelince/dokununca büyür, vurgu rengi yanar, ses çıkar.
 
-enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK }
+enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK, RANK }
 
 const ACCENT := Color("e8412f")
 const RUST := Color("8a3a24")
@@ -248,6 +248,11 @@ func _draw_icon() -> void:
 			_poly(PackedVector2Array([c + Vector2(-15, -13), c + Vector2(-1, -10), c + Vector2(-1, 15), c + Vector2(-15, 12)]), col, ol)
 			_poly(PackedVector2Array([c + Vector2(1, -10), c + Vector2(15, -13), c + Vector2(15, 12), c + Vector2(1, 15)]), col, ol)
 			_icon.draw_circle(c + Vector2(-8, 0), 3.0, accent.darkened(0.2))
+		Icon.RANK:   # podyum (sıralama)
+			_icon.draw_rect(Rect2(c + Vector2(-6, -8), Vector2(12, 22)), col)
+			_icon.draw_rect(Rect2(c + Vector2(-17, -1), Vector2(11, 15)), col.darkened(0.15))
+			_icon.draw_rect(Rect2(c + Vector2(6, 3), Vector2(11, 11)), col.darkened(0.3))
+			_poly(PackedVector2Array([c + Vector2(0, -19), c + Vector2(3, -13), c + Vector2(-3, -13)]), accent, ol)
 		Icon.EXIT:
 			_icon.draw_rect(Rect2(c + Vector2(-14, -15), Vector2(16, 30)), col, false, 3.5)
 			_icon.draw_line(c + Vector2(-2, 0), c + Vector2(16, 0), col, 4.0)

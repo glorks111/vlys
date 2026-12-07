@@ -8,7 +8,8 @@ extends EntityVisual
 
 enum Species { RUNNER, CRAWLER, BLOATER, SPITTER, ARMORED, FATTY, BRUTE, CRUSHER, PATIENT_ZERO,
 	SCREAMER, RIOT, DIGGER, LEECH, GHOST, DOG,
-	TANKER, BILE, CHEF, MOTHER, APEX }   ## boss'lar: İtfaiyeci, Asit Kusan, Kasap Şefi, Nekro-Parazit, Kıyamet Lordu
+	TANKER, BILE, CHEF, MOTHER, APEX,   ## boss'lar: İtfaiyeci, Asit Kusan, Kasap Şefi, Nekro-Parazit, Kıyamet Lordu
+	HIVE, SHADE, ROTTANK }   ## sonsuz boss'ları: Kovan Titanı, Gölge İkiz, Çürümüş Tank
 
 const SKIN := Color("9db38a")
 const SKIN_DARK := Color("7d9470")
@@ -44,6 +45,7 @@ var _sprite: Sprite2D
 var _cells: Array = []
 var _bake: float = 1.0
 var baking: bool = false   ## true: yalnızca atlasa çizim yapan yardımcı örnek
+var _retry_t: float = 0.0  # atlas yeni dolduysa geçici hücre alındı: bu süre sonra yeniden dene
 
 
 func _ready() -> void:
@@ -74,6 +76,7 @@ func refresh() -> void:
 	var bs := bake_scale(radius)
 	var half := Vector2(radius * 2.2 + 8.0, radius * 2.4 + 8.0) * bs
 	_cells.clear()
+	_retry_t = 0.0
 	for i in 2:
 		var k := key + "|%d" % i
 		var c: Dictionary = SpriteBaker.cached(k)
@@ -85,6 +88,11 @@ func refresh() -> void:
 			painter.radius = radius
 			painter.outline_width = outline_width
 			c = SpriteBaker.cell(k, half, painter.bake_paint.bind(i, bs), painter)
+		if c.is_empty():   # atlas boş ve dolu olamaz; yine de güvenli taraf
+			_retry_t = 0.5
+			c = {"tex": null, "rect": Rect2()}
+		elif c.get("fallback", false):
+			_retry_t = 2.2
 		_cells.append(c)
 	SpriteBaker.apply(_sprite, _cells[_frame])
 	_sprite.scale = Vector2(facing, 1.0) / bs
@@ -126,6 +134,10 @@ func _draw() -> void:
 
 
 func _process(delta: float) -> void:
+	if _retry_t > 0.0:
+		_retry_t -= delta
+		if _retry_t <= 0.0:
+			refresh()
 	_anim_t += delta
 	var interval := 0.14 if species in [Species.RUNNER, Species.DOG, Species.LEECH] else (0.26 if species == Species.CRAWLER else 0.2)
 	if _anim_t >= interval:
@@ -175,6 +187,9 @@ func _render_body() -> void:
 		Species.CHEF: _draw_chef()
 		Species.MOTHER: _draw_mother()
 		Species.APEX: _draw_apex()
+		Species.HIVE: _draw_hive()
+		Species.SHADE: _draw_shade()
+		Species.ROTTANK: _draw_rottank()
 	_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -598,6 +613,86 @@ func _draw_apex() -> void:
 
 
 # ---------------- Parçalar ----------------
+
+## Sonsuz boss: Kovan Titanı — dev şişkin gövde, içinden zombi kolları ve delikler (kovan) çıkar
+func _draw_hive() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	_legs(f * 0.4, main_color.darkened(0.45), 1.6)
+	# kovan gövde: üst üste şişkin ur katmanları
+	_ell(Vector2(-2, 0), 19.0, 17.0, main_color)
+	_ell(Vector2(-9, -10), 10.0, 9.0, main_color.lightened(0.08))
+	_ell(Vector2(8, -9), 9.0, 8.0, main_color.darkened(0.08))
+	# petek delikleri, içlerinde parlayan gözler
+	for h in [[Vector2(-8, -2), 3.6], [Vector2(2, 4), 3.0], [Vector2(-12, 7), 2.6], [Vector2(9, -2), 2.8], [Vector2(-3, -12), 2.4], [Vector2(6, 10), 2.4]]:
+		_ci.draw_circle(h[0], h[1], _c(Color("2a0e12")))
+		_ci.draw_circle(h[0] + Vector2(0.6, -0.4), h[1] * 0.35, _c(Color("ffe45c")))
+	# delikten uzanan zombi kolları
+	for arm in [[Vector2(-14, -6), Vector2(-24, -14 + f * 2.0)], [Vector2(12, 4), Vector2(22, 10 - f * 2.0)], [Vector2(-4, 12), Vector2(-8, 22)]]:
+		_ci.draw_line(arm[0], arm[1], _ol, 3.4 + _w, true)
+		_ci.draw_line(arm[0], arm[1], _c(SKIN_DARK), 3.4, true)
+		_ci.draw_circle(arm[1], 2.4, _c(SKIN))
+	_blood_spots([Vector2(-10, 10), Vector2(10, -12), Vector2(0, 0)])
+	# küçük gömülü kafa
+	_head(Vector2(6, -20), 7.0, 0.2, true, Color("ffb020"))
+
+
+## Sonsuz boss: Gölge İkiz — uzun, ince, pelerinli karanlık figür; mor yanan gözler, pençe kollar
+func _draw_shade() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	var cloak := main_color
+	# yırtık pelerin (aşağıda dalgalanan uçlar)
+	var pts := PackedVector2Array([Vector2(-12, -14), Vector2(10, -15), Vector2(15, 6)])
+	for i in 6:
+		var x := 15.0 - i * 5.6
+		pts.append(Vector2(x, 20.0 + (3.0 if (i + int(f > 0.0)) % 2 == 0 else -1.0)))
+	pts.append(Vector2(-16, 8))
+	_shape(pts, cloak)
+	_ci.draw_line(Vector2(-2, -14), Vector2(-4, 16), _c(cloak.darkened(0.4)), 1.6)
+	# kapüşon + boşlukta yanan gözler
+	var hood := PackedVector2Array()
+	for i in 11:
+		var a := PI * 0.85 + PI * 1.3 * i / 10.0
+		hood.append(Vector2(3, -21) + Vector2(cos(a) * 10.0, sin(a) * 10.5))
+	_shape(hood, cloak.darkened(0.2))
+	_ell(Vector2(5, -20), 6.0, 5.5, Color("0a0610"))
+	_ci.draw_circle(Vector2(3, -21), 1.9, _c(Color("d060ff")))
+	_ci.draw_circle(Vector2(8, -21), 1.9, _c(Color("d060ff")))
+	# uzun pençe kollar
+	_arm(Vector2(9, -8), Vector2(22, -1 - f * 3.0), 6.0)
+	for k in 3:
+		var tip := Vector2(29, -6 + k * 3.5 - f * 3.0)
+		_ci.draw_line(Vector2(22, -1 - f * 3.0), tip, _ol, 2.0 + _w, true)
+		_ci.draw_line(Vector2(22, -1 - f * 3.0), tip, _c(Color("e0d8f0")), 1.8, true)
+	_arm(Vector2(-9, -8), Vector2(-18, 3 + f * 3.0), 6.0)
+
+
+## Sonsuz boss: Çürümüş Tank — paslı zırhlı araç gövdesine kaynaşmış dev zombi; namlu, paletler
+func _draw_rottank() -> void:
+	var f := 1.0 if _frame == 0 else -1.0
+	# paletler
+	for y in [10.0]:
+		_shape(PackedVector2Array([Vector2(-24, y), Vector2(22, y), Vector2(25, y + 9), Vector2(-26, y + 9)]), Color("2a2a2a"))
+		for i in 9:
+			var x := -22.0 + i * 5.5 + (1.5 if f > 0.0 else -1.0)
+			_ci.draw_circle(Vector2(x, y + 4.5), 2.0, _c(Color("5a5a52")))
+	# paslı zırh gövde
+	_shape(PackedVector2Array([Vector2(-22, -4), Vector2(-16, -12), Vector2(16, -12), Vector2(22, -4), Vector2(22, 11), Vector2(-22, 11)]), main_color)
+	for x in [-14.0, -2.0, 10.0]:
+		_ci.draw_circle(Vector2(x, 0), 1.6, _c(main_color.darkened(0.5)))   # perçin
+	_ci.draw_rect(Rect2(-18, 4, 10, 4), _c(Color("8a4a22")))   # pas lekesi
+	_ci.draw_rect(Rect2(6, -6, 8, 3), _c(Color("8a4a22")))
+	# kule: içinden çıkan zombi gövdesi
+	_ell(Vector2(-2, -15), 11.0, 7.0, main_color.darkened(0.15))
+	_torso(Rect2(-7, -28, 12, 13), Color("4a5a3a"), true)
+	_head(Vector2(-1, -31), 6.5, -0.1, true, Color("ff6a2a"))
+	# namlu
+	_ci.draw_line(Vector2(6, -16), Vector2(32, -18 - f), _ol, 6.0 + _w, true)
+	_ci.draw_line(Vector2(6, -16), Vector2(32, -18 - f), _c(Color("4a4f48")), 6.0, true)
+	_ci.draw_circle(Vector2(32, -18 - f), 3.4, _c(Color("1a1a1a")))
+	_blood_spots([Vector2(-10, -2), Vector2(14, 6)])
+	# zincirle bağlı kol
+	_arm(Vector2(-6, -24), Vector2(-16, -10 + f * 2.0), 5.5)
+
 
 func _legs(f: float, col: Color, scale_w: float) -> void:
 	var w := 5.0 * scale_w

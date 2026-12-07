@@ -93,10 +93,13 @@ func start_wave(p_wave: int) -> void:
 	clear_pending()
 	_danger = RunState.get_danger()
 	_rules = RunState.danger_rules()
+	if RunState.endless and wave > config.total_waves:
+		_rules = _endless_rules(wave)
+	var new_curse := EndlessCurse.setup(wave)
 	director.setup(config)
 	director.wave_start(wave)
 	_elite_wave = not config.is_boss_wave(wave) and (spawn_table.is_elite_wave(
-		wave, _danger, RunState.rng) or (RunState.endless and wave % 3 == 0))
+		wave, _danger, RunState.rng) or (RunState.endless and wave % 2 == 1))
 	_elite_queued = false
 	running = true
 	for m in _danger.modifiers:
@@ -106,8 +109,28 @@ func start_wave(p_wave: int) -> void:
 	_boss_wave = config.is_boss_wave(wave)
 	_boss_phase = false
 	Events.wave_started.emit(wave, time_left)
+	if new_curse != &"":
+		_announce_curse(new_curse)
 	if _boss_wave and (test_boss_only or test_boss_now):   # test: normal aşamayı atla, boss hemen gelsin
 		_begin_boss_phase()
+
+
+## Sonsuz Mod: zırhlı / kalkanlı / şişko / kazıcı zombiler dalga dalga daha sık çıkar
+func _endless_rules(w: int) -> Dictionary:
+	var r := _rules.duplicate()
+	var k := 1.0 + minf(config.endless_heavy_weight_per_wave * float(w - config.total_waves), config.endless_heavy_weight_max)
+	for id: String in ["armored", "riot", "fatty", "digger", "bloater"]:
+		r["weight_" + id] = float(r.get("weight_" + id, 1.0)) * k
+	return r
+
+
+func _announce_curse(c: StringName) -> void:
+	var names := []
+	for a: StringName in EndlessCurse.active:
+		names.append(EndlessCurse.title(a))
+	if Game.current and Game.current.hud:
+		Game.current.hud.announce(tr("CURSE_NEW").format({"name": EndlessCurse.title(c)}), Color("c060ff"))
+	print("[Vlys] Sonsuz lanet: %s | etkin: %s" % [String(c), ", ".join(names)])
 
 
 ## Boss dalgası, 2. aşama: dalga süresi bitti. Normal zombiler temizlenir, boss(lar) gelir
@@ -157,6 +180,7 @@ func _on_enemy_killed(enemy: Node2D, pos: Vector2) -> void:
 	if not e.is_boss():
 		director.on_kill(float(Engine.get_physics_frames() - e.spawn_frame) / float(Engine.physics_ticks_per_second))
 		return
+	RunState.boss_kills += 1
 	print("[Vlys] Boss yenildi: %s | dalga: %d" % [e.data.id, wave])
 	_last_boss_pos = pos
 	Fx.explosion(pos, e.radius * 3.0)
@@ -232,7 +256,7 @@ func _process(delta: float) -> void:
 	_tick_pending(delta)
 	if _elite_wave and not _elite_queued and time_left <= _duration * 0.6:
 		_elite_queued = true
-		_queue_group(spawn_table.elite, 1)
+		_queue_group(spawn_table.elite, config.elite_count(wave))
 	for i in range(_scheduled.size() - 1, -1, -1):
 		var s: Dictionary = _scheduled[i]
 		if _clock_left() <= _duration * float(s["at"]):
@@ -412,6 +436,9 @@ func spawn_boss(data: EnemyData, pos: Vector2, hp_ratio: float = 1.0, muts: Arra
 		return null
 	e.max_hp *= hp_ratio
 	e.hp = e.max_hp
+	var grow := config.endless_boss_size(wave, BossBalance.ENDLESS_ORDER.size())
+	if grow > 1.0 and not clone:   # sonsuz: boss'lar her turda büyür
+		e.resize(e.radius * grow)
 	if e.brain:
 		e.brain.is_clone = clone
 		e.brain.apply_mutations(muts, name_key)

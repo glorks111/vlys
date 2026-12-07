@@ -9,7 +9,8 @@ extends RefCounted
 const CODEX_DISCOVER := 25
 const CODEX_MASTER := 250
 const CODEX_IDS := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute", "screamer", "riot",
-	"digger", "leech", "ghost", "dog", "boss_tanker", "boss_bile", "boss_butcher", "boss_mother", "boss_apex"]
+	"digger", "leech", "ghost", "dog", "boss_tanker", "boss_bile", "boss_butcher", "boss_mother", "boss_apex",
+	"boss_hive", "boss_shade", "boss_rottank"]
 
 ## id: {max, base_cost, step}  -> seviye n'nin fiyatı = base_cost + step * (n-1)
 const BUILDINGS := {

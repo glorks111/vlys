@@ -10,6 +10,10 @@ extends Node
 const PAGE_SIZE := 3072   ## tek sayfa yeterli olmalı (çok sayfada doku karışması görüldü)
 const PAD := 2
 const PREMULT_MATERIAL := preload("res://src/core/premult_material.tres")
+## İki sıfırlama arası en az bu kadar ms. Sıfırlamadan sonra gereken hücreler sayfaya sığmazsa
+## (sonsuz modda çok renk/boy çeşidi) sıfırlama kendini aynı karede tekrar tetikleyip oyunu
+## kilitliyordu ("boss sonrası siyah ekran"). Artık bu sürede taşan zombi hücresi yedek hücre alır.
+const MIN_RESET_MS := 2000
 
 ## Atlas temizlendi: hücre kullanan herkes yeniden istemeli
 signal atlas_reset
@@ -18,6 +22,8 @@ var _pages: Array[SubViewport] = []
 var _cursor := Vector2i.ZERO     # sıradaki hücrenin sol üstü (raf paketleme)
 var _shelf_h := 0
 var _cells: Dictionary = {}       # key -> {"tex": Texture2D, "rect": Rect2}
+var _last_reset_ms: int = -100000
+var resets: int = 0               ## test/perf günlüğü için
 
 
 ## key ile önbellekteki hücreyi döndürür; yoksa painter(ci: Node2D) ile çizip ekler.
@@ -32,6 +38,10 @@ func cell(key: String, half: Vector2, painter: Callable, painter_owner: Node = n
 	if _pages.is_empty():
 		_new_page()
 	elif not _fits(sz):
+		if key.begins_with("z|") and Time.get_ticks_msec() - _last_reset_ms < MIN_RESET_MS:
+			if painter_owner:
+				painter_owner.free()
+			return _fallback(key)
 		_reset()
 	if _cursor.x + sz.x > PAGE_SIZE:
 		_cursor = Vector2i(0, _cursor.y + _shelf_h)
@@ -71,8 +81,33 @@ func _fits(sz: Vector2i) -> bool:
 	return y + sz.y <= PAGE_SIZE and sz.x <= PAGE_SIZE
 
 
+## Sayfa yeni doldu: aynı türün (yoksa herhangi bir zombinin) aynı animasyon karesini geçici olarak döndürür.
+## "fallback" işaretli hücre alan görsel kısa süre sonra yeniden dener.
+func _fallback(key: String) -> Dictionary:
+	var parts := key.split("|")
+	var pre := "z|%s|" % parts[1]
+	var frame := "|" + parts[parts.size() - 1]
+	var any: Dictionary = {}
+	for k: String in _cells:
+		if not (k.begins_with("z|") and k.ends_with(frame)):
+			continue
+		if k.begins_with(pre):
+			return _mark(_cells[k])
+		if any.is_empty():
+			any = _cells[k]
+	return _mark(any)
+
+
+func _mark(c: Dictionary) -> Dictionary:
+	var d := c.duplicate()
+	d["fallback"] = true
+	return d
+
+
 ## Sayfa doldu: tek sayfayı temizle, görseller hücrelerini yeniden istesin (atlas_reset)
 func _reset() -> void:
+	_last_reset_ms = Time.get_ticks_msec()
+	resets += 1
 	print("[Vlys] Sprite atlası doldu, yeniden kuruluyor (%d hücre)" % _cells.size())
 	for c in _pages[0].get_children():
 		c.queue_free()

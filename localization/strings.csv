@@ -141,6 +141,41 @@ HUD_WAVE,Wave {n}/{m},Dalga {n}/{m}
 HUD_WAVE_ENDLESS,Endless · Wave {n},Sonsuz · Dalga {n}
 ENDLESS_OFFER,You survived 20 waves. Keep going?,20 dalga hayatta kaldın. Devam mı?
 ENDLESS_START,Endless Mode,Sonsuz Mod
+SURVIVE_TITLE,SURVIVE!,HAYATTA KAL!
+SURVIVE_SUB,20 waves cleared · Every wave now counts for the ranking,20 dalga bitti · Artık her dalga sıralamaya yazılıyor
+SURVIVE_MILESTONE,Wave {n} · Keep going!,Dalga {n} · Devam et!
+CURSE_NEW,ENDLESS CURSE: {name},SONSUZ LANET: {name}
+CURSE_ACID,Acid blood,Asitli kan
+CURSE_REGEN,Regenerating dead,Yenilenen ölüler
+CURSE_LUNGE,Restless lunges,Durmayan atılmalar
+CURSE_REVIVE,They rise again,Yeniden kalkanlar
+CURSE_BLAST,Volatile corpses,Patlayan cesetler
+RUN_SURVIVED,You fell on wave {n}.,{n}. dalgada düştün.
+RUN_SCORE,Score {score} · Rank #{rank} / {total},Skor {score} · Sıra #{rank} / {total}
+RUN_NEW_RECORD,NEW RECORD!,YENİ REKOR!
+RANK_TITLE,Ranking,Sıralama
+MENU_T_RANK,RANKING,SIRALAMA
+RANK_DEFAULT_NAME,Survivor #{n},Hayatta Kalan #{n}
+RANK_NAME,Name:,Adın:
+RANK_SAVE_NAME,Save,Kaydet
+RANK_TAB_LOCAL,My Runs,Benim
+RANK_TAB_WORLD,World,Dünya
+RANK_ALL_CHARS,All characters,Tüm karakterler
+RANK_COL_POS,#,#
+RANK_COL_NAME,Name,Ad
+RANK_COL_CHAR,Survivor,Karakter
+RANK_COL_DANGER,Danger,Tehlike
+RANK_COL_WAVE,Wave,Dalga
+RANK_COL_KILLS,Kills,Öldürme
+RANK_COL_BOSS,Boss,Boss
+RANK_COL_SCORE,Score,Skor
+RANK_YOUR_BEST,Your best: {score} points · wave {wave},En iyin: {score} puan · {wave}. dalga
+RANK_NO_RUNS,No runs yet. Survive as long as you can!,Henüz run yok. Olabildiğince uzun hayatta kal!
+RANK_EMPTY,The list is empty.,Liste boş.
+RANK_LOADING,Loading the world ranking...,Dünya sıralaması yükleniyor...
+RANK_WORLD_OFF,The world ranking is not online yet. Your runs are saved and will be sent when it opens.,Dünya sıralaması henüz açık değil. Run'ların kaydediliyor; açılınca gönderilecek.
+RANK_WORLD_ERROR,Could not reach the world ranking (no internet?).,Dünya sıralamasına ulaşılamadı (internet yok mu?).
+"RANK_INFO","Score = (wave × 1000 + kills + boss × 2500 + each wave after 20 × 2000) × danger (+25% per level). The run never ends after wave 20: survive!","Skor = (dalga × 1000 + öldürme + boss × 2500 + 20'den sonraki her dalga × 2000) × tehlike (kademe başına +%25). 20. dalgadan sonra run bitmez: hayatta kal!"
 BTN_MAIN_MENU,Main Menu,Ana Menü
 ENEMY_RUNNER,Runner,Koşan Zombi
 ENEMY_CRAWLER,Crawler,Sürünen Zombi
@@ -348,6 +383,14 @@ CODEX_GHOST,"Phases out: bullets pass through it while transparent.","Faza geçe
 CODEX_DOG,"Hunts in packs and lunges at you.","Sürü halinde avlanır ve üstüne atılır."
 CODEX_CRUSHER,"Wave 10 boss. Charges and slams the ground.","10. dalga boss'u. Hücum eder, yeri döver."
 CODEX_PATIENT_ZERO,"Wave 20 final boss. Where it all began.","20. dalga final boss'u. Her şeyin başladığı yer."
+CODEX_BOSS_TANKER,"Wave 4 boss. Charges into walls and gets stunned: hit it then!","4. dalga boss'u. Duvara hücum edip sersemler: o an vur!"
+CODEX_BOSS_BILE,"Wave 8 boss. Acid geysers and spit rings.","8. dalga boss'u. Asit fıskiyeleri ve tükürük halkaları."
+CODEX_BOSS_BUTCHER,"Wave 12 boss. Throws boomerang cleavers.","12. dalga boss'u. Bumerang satırlar fırlatır."
+CODEX_BOSS_MOTHER,"Wave 16 boss. A bone shield blocks bullets.","16. dalga boss'u. Kemik kalkanı mermileri durdurur."
+CODEX_BOSS_APEX,"Wave 20 final boss. Leaps, roars and clones itself.","20. dalga final boss'u. Sıçrar, kükrer, klonlanır."
+CODEX_BOSS_HIVE,"Endless boss. Spills zombies and splits into dog packs.","Sonsuz boss. Zombi döker, yarılınca köpek sürüsü saçar."
+CODEX_BOSS_SHADE,"Endless boss, always in pairs. Teleports next to you.","Sonsuz boss, hep ikili. Yanına ışınlanır."
+CODEX_BOSS_ROTTANK,"Endless boss. Armored: hit it while the barrel vents smoke.","Sonsuz boss. Zırhlı: namlusu tütüyorken vur."
 SHELTER_TITLE,Shelter,Sığınak
 SHELTER_INFO,"Earn gems by surviving waves. Buildings give permanent bonuses to every run.","Dalgalarda hayatta kalarak elmas kazan. Yapılar her run'a kalıcı bonus verir."
 SHELTER_LEVEL,Level {n}/{m},Seviye {n}/{m}
@@ -394,6 +437,12 @@ BOSS_MUT_BILE,Plague Geyser,Veba Fıskiyesi
 BOSS_MUT_BUTCHER,Blood Chef,Kanlı Şef
 BOSS_MUT_MOTHER,Bone Queen,Kemik Kraliçe
 BOSS_MUT_APEX,Doom Twin,Kıyamet İkizi
+ENEMY_BOSS_HIVE,Hive Titan,Kovan Titanı
+ENEMY_BOSS_SHADE,Shadow Twin,Gölge İkiz
+ENEMY_BOSS_ROTTANK,Rotten Tank,Çürümüş Tank
+BOSS_MUT_HIVE,Swarm Hive,Sürü Kovanı
+BOSS_MUT_SHADE,Night Twin,Gece İkizi
+BOSS_MUT_ROTTANK,Plague Tank,Veba Tankı
 MUT_HASTE,Swift,Hızlı
 MUT_TOXIC,Toxic,Zehirli
 MUT_BONE,Bone-armored,Kemik Zırhlı

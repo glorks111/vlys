@@ -52,6 +52,24 @@ extends Resource
 @export var max_speed_multiplier: float = 1.4
 ## Sonsuz Mod: son dalgadan sonra her dalga için ek üstel çarpan
 @export var endless_growth: float = 1.10
+@export_group("Sonsuz Mod (20 sonrası)")
+## Doğma hızı tavanı her dalga yükselir (canlı tavanı max_alive_enemies performans için sabit)
+@export var endless_spawn_rate_per_wave: float = 0.4
+@export var endless_max_spawn_rate: float = 24.0
+## Grup büyüklüğü 20'den sonra da büyür
+@export var endless_group_per_wave: float = 0.03
+@export var endless_max_group_size: int = 22
+@export var endless_surge_per_wave: float = 1.2
+@export var endless_surge_max: int = 50
+## Hız tavanı max_speed_multiplier'dan endless_max_speed'e kademeli yükselir
+@export var endless_speed_per_wave: float = 0.02
+@export var endless_max_speed: float = 2.0
+## Ağır zombilerin (zırhlı, kalkanlı, şişko, kazıcı) ağırlık artışı / dalga
+@export var endless_heavy_weight_per_wave: float = 0.08
+@export var endless_heavy_weight_max: float = 2.0
+## Elit sayısı: 1 + (dalga-20) / bu
+@export var endless_elite_every: int = 6
+@export_group("")
 @export_group("Boss canı (dinamik, src/enemies/bosses/boss_balance.gd)")
 ## Boss canı = E(d) × diziliş çarpanı × EnemyData.boss_ttk × tehlike can çarpanı (× sonsuz büyümesi).
 ##  E(d) = boss'a fiilen vurulan ortalama DPS = taban × d^üs  (denge botunun boss savaşı ölçümü: can / süre;
@@ -71,7 +89,13 @@ extends Resource
 @export var boss_uptime_ranged: float = 0.35
 @export var boss_uptime_melee: float = 0.18
 ## Sonsuz Mod: her yeni sonsuz boss'ta can ek olarak bu oranla katlanır
-@export var endless_boss_growth: float = 1.15
+@export var endless_boss_growth: float = 1.15   ## (eski) artık sonsuz boss canı zombilerle aynı büyür: _endless_factor
+## Sonsuzda güçlü dizilişe karşı boss can çarpanı tavanı her boss'ta gevşer (1,4 -> en fazla 2,5)
+@export var endless_boss_ratio_step: float = 0.15
+@export var endless_boss_ratio_max: float = 2.5
+## Sonsuz boss'lar her tam turda (8 boss) bu kadar büyür (tavan endless_boss_size_max)
+@export var endless_boss_size_per_cycle: float = 0.12
+@export var endless_boss_size_max: float = 1.45
 ## Boss dalgası iki aşamalıdır: önce normal dalga süresi (normal zombiler), süre bitince alan temizlenir ve
 ## boss gelir (sayaç durur). Boss aşamasında normal doğma hızı bu oranla çarpılır:
 @export var boss_wave_spawn_multiplier: float = 1.0
@@ -211,30 +235,65 @@ func typical_player_dps(wave: int) -> float:
 func boss_player_factor(wave: int, player_dps: float) -> float:
 	if player_dps <= 0.0:
 		return 1.0
-	return clampf(pow(player_dps / typical_player_dps(wave), boss_player_exponent), boss_dps_min_ratio, boss_dps_max_ratio)
+	var hi := boss_dps_max_ratio
+	var k := endless_boss_index(wave)
+	if k >= 0:
+		hi = minf(boss_dps_max_ratio + endless_boss_ratio_step * float(k + 1), endless_boss_ratio_max)
+	return clampf(pow(player_dps / typical_player_dps(wave), boss_player_exponent), boss_dps_min_ratio, hi)
 
 
 ## Boss canı: ttk = hedef savaş süresi (sn), player_dps = BossBalance.player_dps (bilinmiyorsa < 0)
 func boss_hp(ttk: float, wave: int, danger: int, player_dps: float = -1.0) -> float:
 	var hp := expected_boss_dps(wave) * boss_player_factor(wave, player_dps) * ttk * get_danger(danger).enemy_hp_multiplier
-	var k := endless_boss_index(wave)
-	if k >= 0:
-		hp *= pow(endless_boss_growth, k + 1)
+	if endless_boss_index(wave) >= 0:
+		hp *= _endless_factor(wave)   # zombilerle aynı: dalga başına ×endless_growth
 	return hp
 
 
+## Sonsuz boss boyutu (her tam boss turunda büyür)
+func endless_boss_size(wave: int, cycle_len: int) -> float:
+	var k := endless_boss_index(wave)
+	if k < 0:
+		return 1.0
+	return minf(1.0 + endless_boss_size_per_cycle * float(k / maxi(cycle_len, 1) + 1), endless_boss_size_max)
+
+
 func group_size(base: int, wave: int) -> int:
-	var g := roundi(float(maxi(base, 1)) * (1.0 + group_growth_per_wave * float(mini(wave, total_waves) - 1)))
-	return clampi(g, 1, max_group_size)
+	var growth := 1.0 + group_growth_per_wave * float(mini(wave, total_waves) - 1)
+	var cap := max_group_size
+	var e := _endless_waves(wave)
+	if e > 0:
+		growth *= 1.0 + endless_group_per_wave * float(e)
+		cap = endless_max_group_size
+	return clampi(roundi(float(maxi(base, 1)) * growth), 1, cap)
 
 
 func surge_size(wave: int, danger: int) -> int:
 	var n := float(surge_base) + surge_per_wave * float(wave - 1)
-	return mini(roundi(n * get_danger(danger).spawn_rate_multiplier), surge_max)
+	var cap := surge_max
+	var e := _endless_waves(wave)
+	if e > 0:
+		n += endless_surge_per_wave * float(e)
+		cap = endless_surge_max
+	return mini(roundi(n * get_danger(danger).spawn_rate_multiplier), cap)
 
 
 func speed_multiplier(wave: int) -> float:
-	return minf(1.0 + speed_growth_linear * float(wave - 1), max_speed_multiplier)
+	var cap := max_speed_multiplier
+	var e := _endless_waves(wave)
+	if e > 0:
+		cap = minf(max_speed_multiplier + endless_speed_per_wave * float(e), endless_max_speed)
+	return minf(1.0 + speed_growth_linear * float(wave - 1), cap)
+
+
+## Elit dalgasında gelen elit sayısı (sonsuzda artar)
+func elite_count(wave: int) -> int:
+	return 1 + _endless_waves(wave) / maxi(endless_elite_every, 1)
+
+
+## 20'den sonra geçen dalga sayısı (normal run'da 0)
+func _endless_waves(wave: int) -> int:
+	return maxi(wave - total_waves, 0)
 
 
 func get_danger(index: int) -> DangerLevelData:
@@ -279,7 +338,11 @@ func damage_multiplier(wave: int, danger: int) -> float:
 
 
 func spawn_rate(wave: int, danger: int) -> float:
-	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), max_spawn_rate)
+	var cap := max_spawn_rate
+	var e := _endless_waves(wave)
+	if e > 0:
+		cap = minf(max_spawn_rate + endless_spawn_rate_per_wave * float(e), endless_max_spawn_rate)
+	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), cap)
 	return r * spawn_bracket_multiplier(wave) * get_danger(danger).spawn_rate_multiplier
 
 

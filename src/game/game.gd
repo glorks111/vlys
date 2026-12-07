@@ -125,7 +125,7 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	hud.pause_pressed.connect(_open_pause)
 	intermission.continue_pressed.connect(_on_intermission_continue)
-	intermission.secondary_pressed.connect(_start_endless)
+	intermission.secondary_pressed.connect(_on_intermission_secondary)
 
 	boss_chest_screen = BossChestScreen.new()
 	$UI.add_child(boss_chest_screen)
@@ -176,6 +176,10 @@ func _start_wave() -> void:
 	hud.set_night(night)
 	if night:
 		print("[Vlys] Gece dalgası | dalga: %d" % RunState.wave)
+	if RunState.endless and RunState.wave == RunState.get_config().total_waves + 1:
+		hud.survive_banner()   # 20 dalga bitti: artık hayatta kalma ve sıralama
+	elif RunState.endless and RunState.wave % 10 == 0:
+		hud.survive_banner(RunState.wave)
 	run_events.on_wave_start(RunState.wave, curse)
 	Synergy.on_wave_start(player)
 	wave_manager.start_wave(RunState.wave)
@@ -187,6 +191,7 @@ func _on_enemy_killed(enemy: Enemy, pos: Vector2) -> void:
 		return
 	for m in RunState.get_danger().modifiers:
 		m.enemy_died(enemy, pos)
+	EndlessCurse.enemy_died(enemy, pos)
 
 
 func _on_wave_finished(finished_wave: int) -> void:
@@ -268,19 +273,17 @@ func _on_intermission_continue() -> void:
 			SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)
 
 
-## 20. dalga bitti: zafer. Ana menü ya da Sonsuz Mod seçilir.
+## 20. dalga bitti: galibiyet kaydedilir ve soru sorulmadan Sonsuz Mod'a geçilir (Megabonk tarzı:
+## run oyuncu ölene kadar sürer, sıralamaya ulaşılan dalga/skor girer). 21. dalga "HAYATTA KAL!" yazısıyla başlar.
 func _on_victory() -> void:
 	state = State.VICTORY
 	wave_manager.stop()
 	player.set_controls_enabled(false)
 	RunState.record_win()
 	achievements.on_victory()
-	Events.run_ended.emit(true)
+	Sfx.play(&"victory")
 	print("[Vlys] Zafer! %d dalga tamamlandı" % RunState.wave)
-	if _auto_test:
-		_start_endless()
-		return
-	intermission.show_message(tr("RUN_VICTORY") + "\n" + tr("ENDLESS_OFFER"), tr("BTN_MAIN_MENU"), tr("ENDLESS_START"))
+	_start_endless()
 
 
 func _start_endless() -> void:
@@ -309,9 +312,24 @@ func _end_run(victory: bool) -> void:
 	RunState.end_run(victory)
 	Events.run_ended.emit(victory)
 	var msg := tr("RUN_VICTORY") if victory else tr("RUN_DEFEAT")
+	if RunState.win_recorded:
+		msg = tr("RUN_SURVIVED").format({"n": RunState.wave})
+	var lr := RunState.last_rank
+	if not lr.is_empty():
+		msg += "\n" + tr("RUN_SCORE").format({"score": UiKit.thousands(int(lr["score"])), "rank": int(lr["rank"]), "total": int(lr["total"])})
+		if lr.get("best", false):
+			msg += "\n" + tr("RUN_NEW_RECORD")
 	if RunState.last_gem_reward > 0:
 		msg += "\n" + tr("RUN_GEMS").format({"n": RunState.last_gem_reward})
-	intermission.show_message(msg, tr("BTN_OK"))
+	intermission.show_message(msg, tr("BTN_OK"), tr("RANK_TITLE"))
+
+
+## Oyun sonu panelinin ikinci butonu: sıralama ekranı
+func _on_intermission_secondary() -> void:
+	if state == State.GAME_OVER or state == State.VICTORY:
+		if RunState.is_active:
+			RunState.end_run(state == State.VICTORY)
+		SceneRouter.go_to(GameConst.SCENE_LEADERBOARD)
 
 
 ## Test / CI için: godot res://src/game/game.tscn -- --test-wave=7
@@ -321,6 +339,8 @@ func _apply_test_args() -> void:
 		if arg.begins_with("--test-wave="):
 			RunState.wave = maxi(1, arg.get_slice("=", 1).to_int())
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
+			if RunState.wave > RunState.get_config().total_waves:
+				RunState.start_endless()   # 20'den sonraki test dalgaları Sonsuz Mod'dadır
 		elif arg == "--auto":
 			_auto_test = true
 			player.auto_move = true
@@ -333,6 +353,11 @@ func _apply_test_args() -> void:
 			_probe.setup(player, mode)
 		elif arg == "--auto-stats":
 			_auto_stats = true
+		elif arg == "--ui-auto":   # test: dalga arası ekranları gerçek arayüzle geçilir (bkz. UiClicker)
+			player.auto_move = true
+			var clicker := UiClicker.new()
+			clicker.game = self
+			add_child(clicker)
 		elif arg == "--boss-now":
 			WaveManager.test_boss_now = true
 		elif arg == "--weak-bosses":

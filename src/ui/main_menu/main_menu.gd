@@ -70,6 +70,7 @@ func _ready() -> void:
 	tiles.alignment = BoxContainer.ALIGNMENT_CENTER
 	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buttons.add_child(tiles)
+	_add_tile(tiles, tr("MENU_T_RANK"), ApocalypseButton.Icon.RANK, SceneRouter.go_to.bind(GameConst.SCENE_LEADERBOARD))
 	_add_tile(tiles, tr("MENU_T_DAILY"), ApocalypseButton.Icon.DAILY, SceneRouter.go_to.bind(GameConst.SCENE_DAILY))
 	_add_tile(tiles, tr("MENU_T_SHELTER"), ApocalypseButton.Icon.SHELTER, SceneRouter.go_to.bind(GameConst.SCENE_SHELTER))
 	_add_tile(tiles, tr("MENU_T_CODEX"), ApocalypseButton.Icon.BOOK, SceneRouter.go_to.bind(GameConst.SCENE_CODEX))

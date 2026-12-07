@@ -4,7 +4,8 @@ extends Node2D
 
 const ENEMIES := ["runner", "crawler", "bloater", "spitter", "armored", "fatty", "brute",
 	"screamer", "riot", "digger", "leech", "ghost", "dog",
-	"boss_tanker", "boss_bile", "boss_butcher", "boss_mother", "boss_apex"]
+	"boss_tanker", "boss_bile", "boss_butcher", "boss_mother", "boss_apex",
+	"boss_hive", "boss_shade", "boss_rottank"]
 
 
 func _ready() -> void:
@@ -26,8 +27,8 @@ func _ready() -> void:
 
 	for i in ENEMIES.size():
 		var id: String = ENEMIES[i]
-		var row := i / 9
-		x = 80.0 + (i % 9) * 140.0
+		var row := i / 11
+		x = 80.0 + (i % 11) * 112.0
 		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
 		var holder := Node2D.new()   # görsel kendi y konumunu salınım için kullanır
 		holder.position = Vector2(x, 320 + row * 215)
@@ -35,7 +36,7 @@ func _ready() -> void:
 		var v := ZombieVisual.new()
 		v.species = data.species
 		v.main_color = data.color
-		v.radius = clampf(data.radius * 1.7, 28.0, 46.0) * (1.25 if data.behavior == EnemyData.Behavior.BOSS else 1.0)
+		v.radius = clampf(data.radius * 1.7, 28.0, 46.0) * (0.95 if data.behavior == EnemyData.Behavior.BOSS else 1.0)
 		v.outline_width = 4.0
 		holder.add_child(v)
 		_label(tr(data.name_key), Vector2(x, 320 + row * 215 + 78), 16)

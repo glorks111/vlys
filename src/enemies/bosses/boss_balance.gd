@@ -11,9 +11,14 @@ const MAIN_BOSSES := {
 	16: "res://data/enemies/boss_mother.tres",
 	20: "res://data/enemies/boss_apex.tres",
 }
-## Sonsuz Mod boss sırası (mutasyonlu varyantlar); her 4. sonsuz boss ikili gelir
-const ENDLESS_ORDER := [&"tanker", &"bile", &"butcher", &"mother", &"apex"]
+## Sonsuz Mod boss sırası (mutasyonlu varyantlar + yalnızca sonsuzda çıkan 3 boss); her 4. sonsuz boss ikili gelir.
+## Gölge İkizler her zaman çift gelir. Her tam turda boss'lar büyür (WaveConfig.endless_boss_size).
+const ENDLESS_ORDER := [&"hive", &"tanker", &"shade", &"bile", &"rottank", &"butcher", &"mother", &"apex"]
+const ENDLESS_ONLY := [&"hive", &"shade", &"rottank"]
 const KIND_PATHS := {
+	&"hive": "res://data/enemies/boss_hive.tres",
+	&"shade": "res://data/enemies/boss_shade.tres",
+	&"rottank": "res://data/enemies/boss_rottank.tres",
 	&"tanker": "res://data/enemies/boss_tanker.tres",
 	&"bile": "res://data/enemies/boss_bile.tres",
 	&"butcher": "res://data/enemies/boss_butcher.tres",
@@ -49,10 +54,16 @@ static func plan(wave: int, config: WaveConfig, rules: Dictionary, rng: RandomNu
 		return out
 	# Sonsuz: mutasyon sayısı katlanarak artar (1, 1, 2, 2, 3, 3, 4...)
 	var n_mut := mini(1 + k / 2, MUTATIONS.size())
-	var duo := k % 4 == 3
-	var kinds: Array = [ENDLESS_ORDER[k % ENDLESS_ORDER.size()]]
-	if duo:
-		kinds = [ENDLESS_ORDER[k % ENDLESS_ORDER.size()], ENDLESS_ORDER[(k + 2) % ENDLESS_ORDER.size()]]
+	var main: StringName = ENDLESS_ORDER[k % ENDLESS_ORDER.size()]
+	var duo := k % 4 == 3 or main == &"shade"
+	var kinds: Array = [main]
+	if main == &"shade":
+		kinds = [main, main]   # Gölge İkizler
+	elif duo:
+		var other: StringName = ENDLESS_ORDER[(k + 2) % ENDLESS_ORDER.size()]
+		if other == &"shade":
+			other = ENDLESS_ORDER[(k + 3) % ENDLESS_ORDER.size()]
+		kinds = [main, other]
 	for kind in kinds:
 		var muts: Array = MUTATIONS.duplicate()
 		for i in range(muts.size() - 1, 0, -1):   # karıştır (run tohumuna bağlı)
@@ -61,8 +72,10 @@ static func plan(wave: int, config: WaveConfig, rules: Dictionary, rng: RandomNu
 			muts[i] = muts[j]
 			muts[j] = t
 		muts.resize(n_mut)
-		out.append({"data": data_for_kind(kind), "hp": 0.65 if duo else 1.0, "mut": muts,
-			"name": "BOSS_MUT_" + String(kind).to_upper()})
+		# yalnızca sonsuzda çıkan boss'lar ilk turda kendi adıyla gelir, sonra mutant adıyla
+		var nm := "" if kind in ENDLESS_ONLY and k < ENDLESS_ORDER.size() else "BOSS_MUT_" + String(kind).to_upper()
+		out.append({"data": data_for_kind(kind), "hp": (0.55 if kind == &"shade" else 0.65) if duo else 1.0,
+			"mut": muts, "name": nm})
 	return out
 
 

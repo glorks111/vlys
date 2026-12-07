@@ -24,7 +24,8 @@
 - Düşmanlar zombi türleri (koşan, sürünen, kokuşmuş, asit tüküren, zırhlı, patlayan şişko, dev zombi).
 - Arena: koyu asfalt (#1e2024-#26292e), çatlak/şerit/moloz/leke, paslı barikat + beton blok + dikenli tel sınır.
 - Joystick ekranın her yerinde, dokunulan yerde belirir.
-- Run 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod. Her dalgada oyun bir tık zorlaşır (wave_config.tres).
+- Run 20 dalga, sonra SORU SORMADAN Sonsuz Mod (Megabonk tarzı: "HAYATTA KAL!" yazısı, run ölünce biter, skor sıralamaya girer).
+  Her dalgada oyun bir tık zorlaşır (wave_config.tres).
 - Silah sayısı fazla olmalı (yakın + ateşli), 4 tier, birleştirme.
 - Her dalga sonunda: özellik (stat) seçimi + mağaza (silah/eşya). Run başında başlangıç silahı seçimi.
 - Bitti: Tehlike 0-5, Başarımlar/kilitler (test: Başarımlar ekranında 'tüm kilitleri aç'), Boss'lar, yeni ana menü + ayarlar.
@@ -42,5 +43,9 @@
   4/8'de boss aşamasında çok az zombi, diğerlerinde normal oran. Boss ölünce 2 sn kutlama + Boss Sandığı.
   Dinamik boss canı (WaveConfig.boss_hp, docs/TASARIM.md). Zombilerin içinden geçilir (gövde engeli kapalı, kullanıcı isteği);
   hafif tutunma yavaşlatması + zombi atılması var. Test: --boss-now (boss hemen), --weak-bosses.
+- Bitti: Sonsuz Mod paketi — sıralama (src/meta/leaderboard.gd, ana menü SIRALAMA; Dünya sekmesi isteğe bağlı Supabase:
+  docs/SIRALAMA.md, data/online/leaderboard.cfg), sonsuz zombi zorlaşması + birikmeli sonsuz lanetler (src/wave/endless_curse.gd),
+  sonsuz boss'lar: Kovan Titanı / Gölge İkizler / Çürümüş Tank + görünür mutasyonlar + boss canı zombilerle aynı büyür + turda büyüme.
+  Siyah ekran düzeltmesi: SpriteBaker sıfırlama zinciri (en az 2 sn arayla). Test: --ui-auto (arayüzü gerçekten tıklar, takılırsa yazar).
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

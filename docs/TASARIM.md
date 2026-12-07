@@ -3,7 +3,7 @@
 Sayılar projenin mevcut ölçeğine göredir: temel can 10, 15 zırh = %50 hasar azaltma, tabanca 10 hasar / 0,8 sn,
 statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 
-> **Onaylanan kararlar:** 20 dalga + 20. dalga sonunda isteğe bağlı Sonsuz Mod · eski 10 karakter kaldırıldı,
+> **Onaylanan kararlar:** 20 dalga + soru sorulmadan Sonsuz Mod (hayatta kal + sıralama) · eski 10 karakter kaldırıldı,
 > yerine 5 hayatta kalan · tüm düşmanlar zombi türleri · arena koyu asfalt + barikatlı sınır.
 >
 > **Durum:** ✅ 20 dalga + Sonsuz Mod · ✅ 5 hayatta kalan + yetenekler · ✅ yeni silahlar + kanama/yanma/yavaşlatma ·
@@ -255,10 +255,23 @@ efsanevi şansıyla Tier IV). Her saldırıdan **1 sn önce** yerde kırmızı u
 | 16 | Nekro-Parazit | orta | 6 dönen kemik mermileri engeller (6 isabette kırılır, 7 sn'de geri gelir; yakın dövüş/patlama geçer). 6 sn'de bir uyarılı patlayan şişko çağırır. Kemik dikeni halkası. |
 | 20 | Kıyamet Lordu | yüksek | Önceki boss'ların karışımı: sıçrayıp şok dalgası, 360° mermi + asit gölleri, hücum, satırlar. Tehlike 4-5: %50'de klonunu çağırır (%40 can). |
 
-**Sonsuz Mod (25, 30, 35...):** mutant varyantlar (Alev İtfaiyeci, Veba Fıskiyesi, Kanlı Şef, Kemik Kraliçe, Kıyamet İkizi).
-Mutasyon sayısı katlanır (1, 1, 2, 2, 3...): *Hızlı* (+%25 hız, -%25 bekleme), *Zehirli* (asit izi), *Kemik Zırhlı* (4 kemik kalkan),
-*Yenilenen* (%0,6/sn can), *Kan Öfkeli* (%50'de +%30 hız). Her 4. sonsuz boss **ikili** gelir (40, 60...: iki farklı mutant, %65 can).
-Can her sonsuz boss'ta ayrıca ×1,15 katlanır.
+**Sonsuz Mod (25, 30, 35...):** sıra Kovan Titanı → İtfaiyeci → Gölge İkizler → Asit Kusan → Çürümüş Tank → Kasap Şefi →
+Nekro-Parazit → Kıyamet Lordu, sonra tekrar (ikinci turdan itibaren mutant adlarıyla: Sürü Kovanı, Alev İtfaiyeci, Gece İkizi, Veba
+Fıskiyesi, Veba Tankı, Kanlı Şef, Kemik Kraliçe, Kıyamet İkizi). Yalnızca sonsuzda çıkan 3 boss:
+
+| Boss | Hız | Mekanik |
+|---|---|---|
+| Kovan Titanı | çok yavaş | 7 sn'de bir uyarılı 5-7 koşan zombi döker; canının her %25'inde yarılıp köpek sürüsü saçar; uyarılı kovan patlaması (asit halkası + asit gölleri). %50: daha sık, çift halka. |
+| Gölge İkizler | hızlı | Hep ikili (%55 can). Oyuncunun yanında 0,8 sn mor uyarı → ışınlanıp pençe; 5'li ok yelpazesi. Biri ölünce diğeri öfkelenir. |
+| Çürümüş Tank | yavaş | Zırh: %45 az hasar alır; top atışından sonra namlu tüterken 1,6 sn **%40 fazla** hasar alır (vurma fırsatı). Uyarılı top atışları (oyuncunun yeri + çevresi), kısa ezme hücumu. |
+
+Mutasyon sayısı katlanır (1, 1, 2, 2, 3...) ve her biri **görünür**: *Hızlı* (+%25 hız, -%25 bekleme; kırmızı hız izi),
+*Zehirli* (asit gölü izi; yeşil hale + kabarcıklar), *Kemik Zırhlı* (4 kemik kalkan + 7 sn'de bir 3 bumerang kemik fırlatır),
+*Yenilenen* (%0,6/sn can; yeşil artı nabzı), *Kan Öfkeli* (%50'de +%30 hız; alevler, yarı canın altında büyür).
+Her 4. sonsuz boss **ikili** gelir (40, 60...: iki farklı boss, %65 can).
+- Can artık zombilerle aynı büyür: × endless_growth^(dalga-20) (×1,1/dalga; 25'te ×1,61, 30'da ×2,59...).
+- Güçlü dizilişe karşı can çarpanı tavanı sonsuzda her boss'ta +0,15 gevşer (1,4 → en çok 2,5).
+- Boss'lar her tam turda (8 boss) %12 büyür (en çok ×1,45).
 
 **Dinamik can (WaveConfig.boss_hp):** can = E(d) × diziliş çarpanı × hedef savaş süresi (`boss_ttk`: 35/42/48/38/50 sn; Nekro-Parazit ve Kıyamet Lordu'nun kalkan/çağırma/klon mekanikleri savaşı zaten uzattığı için düşük; bot ölçümü: 59/45/64/~100/~125 sn) × tehlike can çarpanı.
 - E(d) = boss'a fiilen vurulan ortalama DPS = 0,62 × d^2,8 (d4 30, d8 209, d12 651, d16 1459, d20 2719). Denge botunun boss
@@ -267,6 +280,29 @@ Can her sonsuz boss'ta ayrıca ×1,15 katlanır.
   Etkin DPS = Σ silah DPS'i (kritik ortalamalı) × isabet payı (menzilli %35, yakın dövüş %18).
 - Boss dalgası süresiz olduğu için normal zombi tavanı: 26 + 2,5 × dalga (birikip oyuncuyu boğmasın).
 - Ölçüm: denge botu `[Denge] boss` satırları (süre, can, savaşta alınan hasar). Bot uyarı alanlarından kaçar (insan gibi).
+
+## Sonsuz Mod: hayatta kal + sıralama (Megabonk tarzı)
+20. dalganın boss'u ölünce galibiyet kaydedilir ve **soru sorulmadan** oyun devam eder: 21. dalga ekranda büyük
+"HAYATTA KAL!" yazısıyla başlar (her 10 dalgada bir "Dalga n · Devam et!"). Run yalnızca oyuncu ölünce biter; skoru sıralamaya girer.
+
+**Zombi zorlaşması (wave_config.tres > Sonsuz Mod):** can/hasar zaten ×1,1/dalga katlanır; ayrıca 20'den sonra
+- doğma hızı tavanı +0,4/dalga (14 → en çok 24; canlı zombi tavanı performans için 230'da sabit),
+- grup büyüklüğü +%3/dalga (tavan 14 → 22), sürü +1,2/dalga (tavan 30 → 50),
+- hız tavanı ×1,6'dan +0,02/dalga ×2,0'a kadar,
+- zırhlı / kalkanlı / şişko / kazıcı / kokuşmuş ağırlığı +%8/dalga (en çok ×3), elit her tek dalgada ve sayısı 1 + (d-20)/6.
+- **Sonsuz lanetler** (src/wave/endless_curse.gd) her 5 dalgada bir eklenir ve birikir: 25 *Asitli kan* (ölen zombi %15 asit gölü),
+  30 *Yenilenen ölüler* (zombiler %1,5/sn can yeniler), 35 *Durmayan atılmalar* (atılma bekleme ×0,55), 40 *Yeniden kalkanlar*
+  (%10 yarı canla kalkar), 45 *Patlayan cesetler* (%7 ölüm patlaması). Eklenince "SONSUZ LANET: ..." duyurusu.
+
+**Sıralama (src/meta/leaderboard.gd, ekran: Ana menü > SIRALAMA):**
+skor = (dalga × 1000 + öldürme + boss × 2500 + 20'den sonraki her dalga × 2000) × (1 + 0,25 × (tehlike − 1)).
+Yerel liste en iyi 100 run (ad, karakter, tehlike, dalga, öldürme, boss, skor); karakter filtresi; oyuncu adı değiştirilebilir.
+Run sonu panelinde skor + sıra + "YENİ REKOR". **Dünya** sekmesi isteğe bağlı çevrimiçi tablo (Supabase): kurulum docs/SIRALAMA.md;
+ayar boşsa kapalıdır, gönderilemeyen skorlar kuyrukta bekler.
+
+**Kararlılık:** sprite atlası (SpriteBaker) dolunca sıfırlanır; sonsuzdaki çok sayıda renk/boy varyantıyla sıfırlama kendini aynı karede
+tekrar tetikleyip oyunu kilitleyebiliyordu (boss sonrası siyah ekran). Artık iki sıfırlama arası en az 2 sn; arada taşan zombi geçici
+olarak aynı türün hücresini kullanır ve 2 sn sonra yeniden dener. CI duman testi 12 sonsuz akışı gerçek arayüzle (`--ui-auto`) geçer.
 
 ## Kalabalık baskısı (kaçarak zombilerin arasından cezasız geçilmesin)
 Denge botu ölçümü: sürekli dolaşan akıllı bot eski sürümde 20 dalgayı canı neredeyse hiç %90'ın altına inmeden bitiriyordu.

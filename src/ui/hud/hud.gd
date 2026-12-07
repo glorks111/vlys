@@ -141,6 +141,39 @@ func announce(text: String, color: Color, target: Node2D = null) -> void:
 		target.tree_exiting.connect(a.queue_free)
 
 
+## Sonsuz Mod başlangıcı (ve her 10 dalgada): ekranın ortasında büyük "HAYATTA KAL!" yazısı
+func survive_banner(milestone: int = 0) -> void:
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var big := UiKit.label(tr("SURVIVE_TITLE"), 96, Color("ff4f5e"))
+	big.add_theme_color_override("font_outline_color", Color("1a0a0c"))
+	big.add_theme_constant_override("outline_size", 16)
+	box.add_child(big)
+	var sub_text := tr("SURVIVE_SUB") if milestone <= 0 else tr("SURVIVE_MILESTONE").format({"n": milestone})
+	var sub := UiKit.label(sub_text, 34, Color("ffd84a"))
+	sub.add_theme_color_override("font_outline_color", Color("1a0a0c"))
+	sub.add_theme_constant_override("outline_size", 10)
+	box.add_child(sub)
+	for c in box.get_children():
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	box.pivot_offset = box.size * 0.5
+	box.scale = Vector2(1.6, 1.6)
+	box.modulate.a = 0.0
+	var tw := box.create_tween()
+	tw.tween_property(box, "modulate:a", 1.0, 0.25)
+	tw.parallel().tween_property(box, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.4)
+	tw.tween_property(box, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(box.queue_free)
+	Events.screen_shake_requested.emit(0.4, 0.3)
+	print("[Vlys] Hayatta kal! | dalga: %d" % RunState.wave)
+
+
 func action_controls() -> Array[Control]:
 	return [ult_button, dash_button]
 

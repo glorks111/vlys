@@ -110,6 +110,15 @@ func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, sp
 	queue_redraw()
 
 
+## Boyutu değiştirir (sonsuz boss büyümesi): çarpışma, görsel ve kütle birlikte
+func resize(r: float) -> void:
+	radius = r
+	mass = pow(radius / 20.0, 2.0)
+	visual.radius = radius
+	(shape.shape as CircleShape2D).radius = radius
+	queue_redraw()
+
+
 func on_spawn() -> void:
 	is_alive = true
 	_knockback = Vector2.ZERO
@@ -176,6 +185,8 @@ func _physics_process(delta: float) -> void:
 		if not is_alive:
 			return
 
+	if EndlessCurse.regen > 0.0 and hp < max_hp and brain == null:   # sonsuz lanet: yenilenme
+		hp = minf(hp + max_hp * EndlessCurse.regen * delta, max_hp)
 	if attached:
 		_tick_leech(delta, player)
 		return
@@ -243,7 +254,7 @@ func _ai_lunge(delta: float, dir: Vector2, dist: float) -> Vector2:
 		_state_timer -= delta
 		if _state_timer <= 0.0:
 			_state = AiState.MOVE
-			_lunge_cd = cfg.lunge_cooldown * randf_range(0.8, 1.3)
+			_lunge_cd = cfg.lunge_cooldown * EndlessCurse.lunge_mult * randf_range(0.8, 1.3)
 		return _charge_dir * speed * cfg.lunge_speed_mult
 	if _state == AiState.WINDUP:
 		_state_timer -= delta

@@ -122,3 +122,13 @@ static func _num(v: float) -> String:
 
 static func _t(key: String) -> String:
 	return TranslationServer.translate(key)
+
+
+## 1234567 -> "1.234.567"
+static func thousands(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "." + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if n < 0 else "") + s + out

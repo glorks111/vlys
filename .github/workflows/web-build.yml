@@ -203,12 +203,13 @@ jobs:
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/shelter_screen.tscn -- --shelter-test 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/codex_screen.tscn 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/daily_screen.tscn 2>&1 | tee -a smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/leaderboard_screen.tscn 2>&1 | tee -a smoke10.log || true
           grep "\[Vlys\]" smoke10.log || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke10.log; then
             echo "::error::Meta testinde hata oluştu (yukarıya bakın)"
             exit 1
           fi
-          for m in "Günlük meydan okuma:" "Günlük skor:" "Elmas kazanıldı:" "Sığınak: workshop seviye 1" "Sığınak: infirmary seviye 1"; do
+          for m in "Günlük meydan okuma:" "Günlük skor:" "Sıralama: skor" "Elmas kazanıldı:" "Sığınak: workshop seviye 1" "Sığınak: infirmary seviye 1"; do
             grep -q "\[Vlys\] $m" smoke10.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
 
@@ -248,6 +249,7 @@ jobs:
           fi
           grep -q "\[Vlys\] Dalga 20 bitti" smoke3.log || { echo "::error::20. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sonsuz mod başladı" smoke3.log || { echo "::error::Sonsuz mod başlamadı"; exit 1; }
+          grep -q "\[Vlys\] Hayatta kal! | dalga: 21" smoke3.log || { echo "::error::20'den sonra soru sorulmadan 'Hayatta kal' ile devam edilmedi"; exit 1; }
           grep -q "\[Vlys\] Boss doğdu: boss_apex" smoke3.log || { echo "::error::Final boss doğmadı"; exit 1; }
           grep -q "\[Vlys\] Boss doğdu: boss_butcher" smoke3.log || { echo "::error::Tehlike 5 ikinci boss doğmadı"; exit 1; }
           grep -q "\[Vlys\] Kıyamet Lordu klonunu çağırdı" smoke3.log || { echo "::error::Tehlike 5 klon çağrılmadı"; exit 1; }
@@ -276,7 +278,7 @@ jobs:
       - name: Duman testi 5 (boss'lar 8/12/16 + Sonsuz Mod 25/40 mutant ve ikili boss)
         run: |
           : > smoke5.log
-          for w in 8 12 16 25 40; do
+          for w in 8 12 16 25 35 40 45; do
             timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 3200 res://src/game/game.tscn -- --test-wave=$w --danger=3 --auto --god --weak-bosses 2>&1 | tee -a smoke5.log || true
           done
           grep "\[Vlys\]" smoke5.log | grep -v "Test: level-up" || true
@@ -284,10 +286,10 @@ jobs:
             echo "::error::Boss testinde hata oluştu (yukarıya bakın)"
             exit 1
           fi
-          for b in boss_bile boss_butcher boss_mother; do
+          for b in boss_bile boss_butcher boss_mother boss_hive boss_shade boss_rottank; do
             grep -q "\[Vlys\] Boss yenildi: $b" smoke5.log || { echo "::error::$b yenilmedi"; exit 1; }
           done
-          for w in 8 12 16 25 40; do
+          for w in 8 12 16 25 35 40 45; do
             grep -q "\[Vlys\] Dalga $w bitti" smoke5.log || { echo "::error::$w. boss dalgası tamamlanamadı"; exit 1; }
             grep -q "\[Vlys\] Boss sandığı düştü | dalga: $w" smoke5.log || { echo "::error::$w. dalgada boss sandığı düşmedi"; exit 1; }
           done
@@ -295,6 +297,22 @@ jobs:
           grep -q "\[Vlys\] Asit bombaları düştü" smoke5.log || { echo "::error::Asit Kusan bomba atmadı"; exit 1; }
           grep -q "\[Vlys\] Boss satır fırlattı" smoke5.log || { echo "::error::Kasap Şefi satır atmadı"; exit 1; }
           grep -q "\[Vlys\] Kemik kalkan mermiyi engelledi" smoke5.log || { echo "::error::Kemik kalkan çalışmadı"; exit 1; }
+          for m in "Kovan Titanı (patladı|zombi döktü|yarıldı)" "Gölge İkiz (ışınlandı|ok yağdırdı)" "Çürümüş Tank (top attı|ezme hücumu)" "Sonsuz lanet: acid"; do
+            grep -qE "\[Vlys\] $m" smoke5.log || { echo "::error::Görülmedi: $m"; exit 1; }
+          done
+
+      - name: Duman testi 12 (Sonsuz Mod gerçek arayüzle: boss -> sandık -> mağaza, takılma/siyah ekran yok)
+        run: |
+          timeout 600 ~/godot/godot --headless --fixed-fps 60 --quit-after 10500 res://src/game/game.tscn -- --test-wave=24 --danger=4 --god --weak-bosses --ui-auto --test-t4 --character=veteran 2>&1 | tee smoke12.log || true
+          grep "\[Vlys\]" smoke12.log | grep -v "Zombi atıldı" || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke12.log; then
+            echo "::error::Sonsuz arayüz testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          if grep -q "\[Vlys\] UI: takıldı" smoke12.log; then echo "::error::Dalga arasında arayüz takıldı (siyah ekran)"; exit 1; fi
+          grep -q "\[Vlys\] Boss yenildi: boss_hive | dalga: 25" smoke12.log || { echo "::error::25. dalga boss'u yenilmedi"; exit 1; }
+          grep -q "\[Vlys\] Boss sandığı açıldı" smoke12.log || { echo "::error::Boss sandığı arayüzden açılmadı"; exit 1; }
+          grep -q "\[Vlys\] Dalga 26 bitti" smoke12.log || { echo "::error::Boss sonrası oyun devam etmedi (26. dalga bitmedi)"; exit 1; }
 
       - name: Ekran görüntüleri (gerçek render, sanal ekran)
         # Görselleri kontrol etmek için: build/web/screens/*.png olarak yayınlanır
@@ -334,6 +352,12 @@ jobs:
             --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 420 res://src/game/game.tscn -- --test-wave=16 --god --boss-now --shot=$S/boss3.png@400 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 340 res://src/game/game.tscn -- --test-wave=35 --danger=2 --god --boss-now --shot=$S/boss_endless.png@320 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 2500 res://src/game/game.tscn -- --test-wave=3 --auto --god --end-after-wave --character=courier 2>&1 | grep "\[Vlys\] Sıralama" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/meta/leaderboard_screen.tscn -- --shot=$S/rank.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/game/game.tscn -- --chest-screen --god --character=butcher --shot=$S/boss_chest.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
