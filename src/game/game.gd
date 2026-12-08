@@ -167,7 +167,7 @@ func _notification(what: int) -> void:
 				_open_pause()
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Uygulama arka plana atıldı: oyunu dondur. (Kayıt dalga sonlarında yapılır.)
-			if state == State.WAVE and is_inside_tree() and not get_tree().paused:
+			if state == State.WAVE and is_inside_tree() and not get_tree().paused and not Ads.showing():
 				_open_pause()
 
 

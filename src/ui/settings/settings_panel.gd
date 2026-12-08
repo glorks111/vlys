@@ -77,6 +77,11 @@ func _build() -> void:
 			UiSound.click()
 			Tutorial.start_run())
 		tut.add_child(tb)
+	if Ads.is_native() and Ads._native.privacy_options_required():   # AB: reklam izinlerini değiştirme (zorunlu)
+		var pr := _row(tr("SETTINGS_PRIVACY"))
+		var pb := UiKit.button(tr("SETTINGS_PRIVACY_OPEN"), 24, Vector2(220, 52), Color("3f6a8a"))
+		pb.pressed.connect(func() -> void: Ads._native.show_privacy_options())
+		pr.add_child(pb)
 	var close := ApocalypseButton.make(tr("BTN_CLOSE"), ApocalypseButton.Icon.NONE)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close)

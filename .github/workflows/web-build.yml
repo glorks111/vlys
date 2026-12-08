@@ -30,7 +30,7 @@ jobs:
           path: |
             ~/godot
             ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-web-android
+          key: godot-${{ env.GODOT_VERSION }}-web-android-gradle
 
       - name: Godot ve web şablonlarını indir
         if: steps.cache.outputs.cache-hit != 'true'
@@ -44,7 +44,7 @@ jobs:
           mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
           rm Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
           wget -q $BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
-          unzip -q -j Godot_v${GODOT_VERSION}-stable_export_templates.tpz 'templates/web_nothreads_*' 'templates/android_debug.apk' 'templates/android_release.apk' 'templates/version.txt' -d "$TPL"
+          unzip -q -j Godot_v${GODOT_VERSION}-stable_export_templates.tpz 'templates/web_nothreads_*' 'templates/android_debug.apk' 'templates/android_release.apk' 'templates/android_source.zip' 'templates/version.txt' -d "$TPL"
           rm Godot_v${GODOT_VERSION}-stable_export_templates.tpz
           ls -la "$TPL"
 
@@ -74,8 +74,40 @@ jobs:
           path: ~/deadwave-keystore
           key: deadwave-test-keystore-v1
 
+      - name: AdMob eklentisi ve Gradle önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/admob
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: admob-v5.1.0-${{ env.GODOT_VERSION }}-gradle-v1
+
+      - name: AdMob eklentisini kur (yalnızca Android derlemesi)
+        # Poing Studios AdMob eklentisi (MIT) repoya konmaz: burada indirilir, Gradle derlemesine AAR + bağımlılık
+        # + manifest (APPLICATION_ID) ekler. Oyun kodu eklentinin Android tekillerine doğrudan bağlanır (src/ads/admob_native.gd).
+        # Web export bu adımdan ÖNCE yapıldığı için web sürümünde eklenti yoktur (test reklamı ekranı çalışır).
+        run: |
+          ADMOB=v5.1.0
+          mkdir -p ~/admob
+          [ -s ~/admob/plugin.zip ] || wget -q -O ~/admob/plugin.zip https://github.com/poingstudios/godot-admob-plugin/releases/download/$ADMOB/poing-godot-admob-$ADMOB.zip
+          [ -s ~/admob/android.zip ] || wget -q -O ~/admob/android.zip https://github.com/poingstudios/godot-admob-plugin/releases/download/$ADMOB/android-template-v${GODOT_VERSION}.zip
+          rm -rf /tmp/admobp && mkdir -p /tmp/admobp && unzip -q ~/admob/plugin.zip -d /tmp/admobp
+          cp -r /tmp/admobp/poing-godot-admob/addons .
+          mkdir -p addons/admob/android/bin addons/admob/ios/bin
+          unzip -q -o ~/admob/android.zip -d addons/admob/android/bin
+          printf 'const VERSION := "%s"\n' "$ADMOB" > addons/admob/ios/bin/package.gd   # iOS ikilileri indirilmesin
+          APP_ID=$(sed -n 's/^app_id="\(.*\)"/\1/p' data/ads/admob.cfg)
+          echo "AdMob uygulama kimliği: $APP_ID"
+          printf '\n[admob]\n\ngeneral/android/app_id="%s"\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/admob/plugin.cfg")\n' "$APP_ID" >> project.godot
+          sed -i 's/^gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
+          grep -n "use_gradle_build" export_presets.cfg
+          ~/godot/godot --headless --install-android-build-template 2>&1 | tail -5
+          test -d android/build || { echo "::error::Android derleme şablonu kurulamadı"; exit 1; }
+          ~/godot/godot --headless --import 2>&1 | grep -iE "admob|error" | head -20 || true
+
       - name: Android APK export et
-        # Gradle'sız hazır yayın şablonu, sabit test anahtarıyla imzalı APK (yeni sürüm eskisinin üstüne kurulur).
+        # Gradle derlemesi (AdMob eklentisi için gerekli), sabit test anahtarıyla imzalı APK (yeni sürüm eskisinin üstüne kurulur).
         # Repo secret'ı ANDROID_KEYSTORE_B64 varsa o anahtar kullanılır (Play Store). İndirme: <site>/deadwave.apk
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -113,6 +145,8 @@ jobs:
           cp build/android/deadwave.apk build/web/deadwave.apk
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
           if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; fi
+          if [ -n "$AAPT" ]; then $AAPT dump xmltree build/android/deadwave.apk AndroidManifest.xml > manifest.txt; grep -q "com.google.android.gms.ads.APPLICATION_ID" manifest.txt || { echo "::error::APK'da AdMob APPLICATION_ID yok (reklam eklentisi eklenmedi)"; grep -iE "admob|error" android.log | head -40; exit 1; }; echo "AdMob manifest: tamam"; fi
+          unzip -l build/android/deadwave.apk | grep -iE "admob|gms/ads" | head -5 || true
           ls -la build/android
 
       - name: Script hatası kontrolü

@@ -1,5 +1,6 @@
 extends Node
-## Reklam yöneticisi (Aşama 1: TEST REKLAMI — gerçek AdMob Aşama 2'de bu dosyanın arkasına takılır).
+## Reklam yöneticisi. Android APK'da gerçek AdMob (src/ads/admob_native.gd, kimlikler data/ads/admob.cfg),
+## Web'de / eklentisiz derlemede TEST REKLAMI ekranı (yerleşimleri denemek için).
 ## Zorunlu geçiş reklamı: run sonu + dalga arası mağaza (sıklık sınırlı). Banner: ana menü.
 ## Ödüllü: canlanma, elmas x2, mağaza yenileme, boss sandığı yenileme, günlük hediye.
 ## Kullanım: await Ads.interstitial("shop")  /  if await Ads.rewarded("revive"): ...
@@ -21,6 +22,7 @@ var _layer: CanvasLayer
 var _banner: Control
 var _banner_wanted := false
 var _busy := false
+var _native: AdMobNative       ## gerçek AdMob (yalnızca Android, eklenti varsa)
 
 
 func _ready() -> void:
@@ -28,6 +30,18 @@ func _ready() -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = 120
 	add_child(_layer)
+	if AdMobNative.available():
+		_native = AdMobNative.new()
+		add_child(_native)
+
+
+func is_native() -> bool:
+	return _native != null
+
+
+## Tam ekran reklam şu an açık mı? (oyun arka plana atılmış sayılmasın)
+func showing() -> bool:
+	return _busy
 
 
 func _now() -> float:
@@ -61,6 +75,8 @@ func interstitial_ready(placement: String) -> bool:
 		return false
 	if _runs() < FREE_RUNS and not GameArgs.has("--ads"):
 		return false
+	if _native and not _native.interstitial_loaded():
+		return false
 	var gap := SHOP_GAP if placement == "shop" else RUN_END_GAP
 	if GameArgs.has("--ads-now"):
 		gap = 0.0
@@ -72,13 +88,15 @@ func interstitial(placement: String) -> void:
 	if not interstitial_ready(placement):
 		return
 	print("[Vlys] Reklam: geçiş (%s)" % placement)
-	await _show_test_ad(false, placement)
+	await _show_ad(false, placement)
 	_last_ad = _now()
 
 
 # ---------------- Ödüllü reklam (isteğe bağlı) ----------------
 
 func rewarded_ready(_placement: String = "") -> bool:
+	if _native:
+		return not _busy and _native.rewarded_loaded()
 	return enabled() and not _busy
 
 
@@ -90,7 +108,7 @@ func rewarded(placement: String) -> bool:
 	if not rewarded_ready(placement):
 		return false
 	print("[Vlys] Reklam: ödüllü (%s)" % placement)
-	var ok: bool = await _show_test_ad(true, placement)
+	var ok: bool = await _show_ad(true, placement)
 	_last_ad = _now()   # ödüllü reklamdan hemen sonra zorunlu reklam çıkmasın
 	print("[Vlys] Reklam: ödüllü %s -> %s" % [placement, "ödül verildi" if ok else "kapatıldı"])
 	return ok
@@ -134,7 +152,7 @@ func banner_visible() -> bool:
 
 
 func _update_banner() -> void:
-	var want := _banner_wanted and enabled() and not ad_free() and not _busy
+	var want := _banner_wanted and enabled() and not ad_free() and not _busy and _native == null   # gerçek banner yok
 	if want and not is_instance_valid(_banner):
 		_banner = _make_banner()
 		_layer.add_child(_banner)
@@ -167,6 +185,24 @@ func _make_banner() -> Control:
 	p.add_child(l)
 	root.add_child(p)
 	return root
+
+
+# ---------------- Gösterim ----------------
+
+## Gerçek AdMob varsa onu, yoksa test ekranını gösterir. Ödüllüde: ödül kazanıldı mı.
+func _show_ad(reward: bool, placement: String) -> bool:
+	if _native == null:
+		return await _show_test_ad(reward, placement)
+	_busy = true
+	var was_paused := get_tree().paused
+	get_tree().paused = true
+	var ok := _native.show_rewarded() if reward else _native.show_interstitial()
+	var result := false
+	if ok:
+		result = await _native.finished
+	get_tree().paused = was_paused
+	_busy = false
+	return result
 
 
 # ---------------- Test reklam ekranı ----------------
