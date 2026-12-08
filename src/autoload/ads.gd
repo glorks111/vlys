@@ -37,6 +37,17 @@ func _ready() -> void:
 		add_child(_native)
 
 
+## Tanı metni (Ayarlar > Reklam durumu): neden reklam çıkmadığını telefonda görmek için
+func status_text() -> String:
+	var gap := maxi(int(SHOP_GAP - (_now() - _last_ad)), 0)
+	var head := "runs %d · sonraki geçiş ≥ %d sn" % [_runs(), gap]
+	if _native == null:
+		return "AdMob yok (%s) · %s" % ["web/test" if not OS.has_feature("android") else "kapalı", head]
+	return "%s · başlatma: %s · geçiş: %s · ödüllü: %s · %s" % [
+		"TEST" if _native.test_mode else "GERÇEK", "tamam" if _native.initialized else ("sürüyor" if _native._init_started else "bekliyor"),
+		_native.inter_status, _native.rew_status, head]
+
+
 func is_native() -> bool:
 	return _native != null
 

@@ -77,6 +77,10 @@ func _build() -> void:
 			UiSound.click()
 			Tutorial.start_run())
 		tut.add_child(tb)
+	var ad_info := UiKit.label(tr("SETTINGS_AD_STATUS") + ": " + Ads.status_text(), 16, Color("a8b0b8"))
+	ad_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ad_info.custom_minimum_size.x = 600
+	_rows.add_child(ad_info)
 	if Ads.is_native() and Ads._native.privacy_options_required():   # AB: reklam izinlerini değiştirme (zorunlu)
 		var pr := _row(tr("SETTINGS_PRIVACY"))
 		var pb := UiKit.button(tr("SETTINGS_PRIVACY_OPEN"), 24, Vector2(220, 52), Color("3f6a8a"))

@@ -24,6 +24,8 @@ var rewarded_id := TEST_REWARDED
 var test_mode := true
 var initialized := false     ## SDK başlatma TAMAMLANDI (yeni SDK: tamamlanmadan reklam yüklemek uygulamayı çökertir)
 var _init_started := false
+var inter_status := "-"      ## tanı (Ayarlar > Reklam durumu)
+var rew_status := "-"
 
 var _inter_uid := -1        ## yüklenmiş geçiş reklamı (-1 = yok)
 var _rew_uid := -1
@@ -154,6 +156,7 @@ func _load_inter() -> void:
 	if not initialized or _inter_loading or _inter_uid >= 0:
 		return
 	_inter_loading = true
+	inter_status = "yükleniyor"
 	var uid: int = _inter.create()
 	var kw: Array[String] = []
 	_inter.load(interstitial_id, _request(), kw, uid)
@@ -163,6 +166,7 @@ func _load_rew() -> void:
 	if not initialized or _rew_loading or _rew_uid >= 0:
 		return
 	_rew_loading = true
+	rew_status = "yükleniyor"
 	var uid: int = _rew.create()
 	var kw: Array[String] = []
 	_rew.load(rewarded_id, _request(), kw, uid)
@@ -171,11 +175,13 @@ func _load_rew() -> void:
 func _on_inter_loaded(uid: int) -> void:
 	_inter_loading = false
 	_inter_uid = uid
+	inter_status = "hazır"
 	print("[Vlys] AdMob: geçiş reklamı hazır")
 
 
 func _on_inter_failed(_uid: int, err: Dictionary) -> void:
 	_inter_loading = false
+	inter_status = "hata: %s (kod %s)" % [str(err.get("message", "?")), str(err.get("code", "?"))]
 	print("[Vlys] AdMob: geçiş reklamı yüklenemedi: %s" % str(err.get("message", err)))
 	get_tree().create_timer(RETRY, true, false, true).timeout.connect(_load_inter)
 
@@ -183,11 +189,13 @@ func _on_inter_failed(_uid: int, err: Dictionary) -> void:
 func _on_rew_loaded(uid: int) -> void:
 	_rew_loading = false
 	_rew_uid = uid
+	rew_status = "hazır"
 	print("[Vlys] AdMob: ödüllü reklam hazır")
 
 
 func _on_rew_failed(_uid: int, err: Dictionary) -> void:
 	_rew_loading = false
+	rew_status = "hata: %s (kod %s)" % [str(err.get("message", "?")), str(err.get("code", "?"))]
 	print("[Vlys] AdMob: ödüllü reklam yüklenemedi: %s" % str(err.get("message", err)))
 	get_tree().create_timer(RETRY, true, false, true).timeout.connect(_load_rew)
 

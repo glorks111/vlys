@@ -587,3 +587,4 @@ AD_CHEST_REROLL,AD: NEW OFFERS,REKLAM: YENİ TEKLİF
 AD_GIFT,GIFT +{n} ({left}),HEDİYE +{n} ({left})
 SETTINGS_PRIVACY,Ad privacy,Reklam gizliliği
 SETTINGS_PRIVACY_OPEN,Options,Seçenekler
+SETTINGS_AD_STATUS,Ad status,Reklam durumu
