@@ -30,7 +30,9 @@ func _ready() -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = 120
 	add_child(_layer)
-	if AdMobNative.available():
+	if AdMobNative.available() and AdMobNative.crashed_last_time():
+		print("[Vlys] AdMob: önceki açılışta reklam başlatılırken kapandı; bu açılış reklamsız")
+	elif AdMobNative.available():
 		_native = AdMobNative.new()
 		add_child(_native)
 
@@ -55,6 +57,8 @@ func ad_free() -> bool:
 ## Reklamlar açık mı? (testte/headless kapalı; --ads ile açılır; --no-ads kapatır)
 func enabled() -> bool:
 	if DisplayServer.get_name() == "headless" or GameArgs.has("--no-ads"):
+		return false
+	if OS.has_feature("android") and _native == null:   # telefonda sahte test ekranı gösterilmez
 		return false
 	if GameArgs.has("--ads"):
 		return true

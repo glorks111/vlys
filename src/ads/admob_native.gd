@@ -22,7 +22,8 @@ var _ump: Object
 var interstitial_id := TEST_INTERSTITIAL
 var rewarded_id := TEST_REWARDED
 var test_mode := true
-var initialized := false
+var initialized := false     ## SDK başlatma TAMAMLANDI (yeni SDK: tamamlanmadan reklam yüklemek uygulamayı çökertir)
+var _init_started := false
 
 var _inter_uid := -1        ## yüklenmiş geçiş reklamı (-1 = yok)
 var _rew_uid := -1
@@ -30,6 +31,25 @@ var _inter_loading := false
 var _rew_loading := false
 var _earned := false
 var _showing := false
+
+
+const GUARD_PATH := "user://ads_guard.cfg"
+
+
+## Çökme koruması: reklam başlatılırken uygulama kapandıysa bir sonraki açılışta reklamsız açılır
+## (oyun her durumda açılabilsin), sonraki açılışta tekrar denenir.
+static func crashed_last_time() -> bool:
+	var c := ConfigFile.new()
+	if c.load(GUARD_PATH) != OK or not bool(c.get_value("ads", "pending", false)):
+		return false
+	_set_guard(false)
+	return true
+
+
+static func _set_guard(pending: bool) -> void:
+	var c := ConfigFile.new()
+	c.set_value("ads", "pending", pending)
+	c.save(GUARD_PATH)
 
 
 static func available() -> bool:
@@ -61,8 +81,10 @@ func _ready() -> void:
 	_connect(_rew, "on_rewarded_ad_dismissed_full_screen_content", _on_rew_closed)
 	_connect(_rew, "on_rewarded_ad_failed_to_show_full_screen_content", _on_rew_show_failed)
 	_connect(_rew, "on_rewarded_ad_user_earned_reward", _on_rew_earned)
+	_connect(_admob, "on_initialization_complete", _on_init_complete)
 	print("[Vlys] AdMob: eklenti bulundu | %s" % ("TEST reklamları" if test_mode else "gerçek reklamlar"))
-	_request_consent()
+	# açılışı yormamak için biraz bekle (ilk ekran çizilsin)
+	get_tree().create_timer(2.0, true, false, true).timeout.connect(_request_consent)
 
 
 func _connect(obj: Object, sig: String, c: Callable) -> void:
@@ -73,6 +95,8 @@ func _connect(obj: Object, sig: String, c: Callable) -> void:
 # ---------------- İzin (UMP) ----------------
 
 func _request_consent() -> void:
+	_set_guard(true)
+	get_tree().create_timer(25.0, true, false, true).timeout.connect(func() -> void: _set_guard(false))
 	if _consent == null or _ump == null:
 		_init_sdk()
 		return
@@ -105,10 +129,18 @@ func show_privacy_options() -> void:
 # ---------------- Başlatma + yükleme ----------------
 
 func _init_sdk() -> void:
+	if _init_started:
+		return
+	_init_started = true
+	_admob.initialize()
+	print("[Vlys] AdMob: başlatılıyor")
+
+
+## Başlatma bitti: artık reklam yüklenebilir
+func _on_init_complete(_status: Dictionary) -> void:
 	if initialized:
 		return
 	initialized = true
-	_admob.initialize()
 	print("[Vlys] AdMob: başlatıldı")
 	_load_inter()
 	_load_rew()
