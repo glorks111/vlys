@@ -228,7 +228,10 @@ Sayılar CI'daki denge botuyla ölçülür (.github/workflows/balance.yml: 4 oyu
   kıpırdamayan bot 1. dalgada ölür (sarılmak artık cezalı).
 - Ekonomi: sıradan zombinin malzeme düşürme ihtimali %100 − %6/dalga, en az %12. XP bundan bağımsız (seviye hızı sabit),
   para geç dalgada kıt: her şeyi alıp yenilemek mümkün değil. Mağaza fiyatı ×(1 + 0.1(d-1)); yerde kalan malzeme bankaya.
-- Yenileme karesel artar: seviye (3 + 0.8d)(n+1)², mağaza (2 + 0.75d) + (2 + 0.5d)n.
+- Yenileme karesel artar: seviye (3 + 0.8d)(n+1)², mağaza taban (2 + 0.75d) + adım (2 + 0.5d) × (n + n²/2).
+- Denge düzeltmesi (oyuncu geri bildirimi: "d12'de ölümsüzüm, boss 5 sn'de ölüyor, sürekli yenileyip istediğimi alıyorum"):
+  malzeme düşme ihtimali −%7,5/dalga (en az %10), mağaza fiyatı +%13/dalga; 4. dalga boss sandığı silahı Tier II
+  (Tier III 8. dalgadan sonra); öldürme başına öfke ÷(1 + 0.15(d-1)); Yönetmen baskısı en fazla +%120.
 - Savunma sınırları: can çalma %25 ve en fazla 0.3 sn'de 1 can; kaçınma %40; darbe sonrası dokunulmazlık dalgayla 0.32 → 0.15 sn.
 
 **Yönetmen (src/wave/director.gd)** — sabit sayılar tek başına iki uçtaki oyuncuyu dengeleyemez
@@ -277,6 +280,9 @@ Her 4. sonsuz boss **ikili** gelir (40, 60...: iki farklı boss, %65 can).
 - Can artık zombilerle aynı büyür: × endless_growth^(dalga-20) (×1,1/dalga; 25'te ×1,61, 30'da ×2,59...).
 - Güçlü dizilişe karşı can çarpanı tavanı sonsuzda her boss'ta +0,15 gevşer (1,4 → en çok 2,5).
 - Boss'lar her tam turda (8 boss) %12 büyür (en çok ×1,45).
+
+**Gerçek hasar tabanı:** boss dalgasının normal aşamasında oyuncunun zombilere saniyede verdiği gerçek hasar ölçülür;
+boss canı en az ölçülen × 0,4 × boss_ttk (silah verisi tahmini alan hasarını ~5 kat küçümsüyordu). Diziliş çarpanı üssü 0,75, tavan ×3.
 
 **Dinamik can (WaveConfig.boss_hp):** can = E(d) × diziliş çarpanı × hedef savaş süresi (`boss_ttk`: 35/42/48/38/50 sn; Nekro-Parazit ve Kıyamet Lordu'nun kalkan/çağırma/klon mekanikleri savaşı zaten uzattığı için düşük; bot ölçümü: 59/45/64/~100/~125 sn) × tehlike can çarpanı.
 - E(d) = boss'a fiilen vurulan ortalama DPS = 0,62 × d^2,8 (d4 30, d8 209, d12 651, d16 1459, d20 2719). Denge botunun boss

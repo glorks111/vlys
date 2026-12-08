@@ -42,6 +42,9 @@ var _elite_wave: bool = false
 var _elite_queued: bool = false
 var _surge_timer: float = 0.0
 var _boss_wave: bool = false
+var _dmg_sum: float = 0.0           ## bu dalgada boss gelmeden önce zombilere verilen gerçek hasar
+var _dmg_time: float = 0.0
+var _prev_dps: float = 0.0           ## önceki dalganın ölçümü (boss hemen gelirse)
 var _boss_phase: bool = false        ## boss dalgasında süre bitti, boss(lar) sahada: sayaç durur
 var _boss_pending: int = 0           ## planlanmış/uyarısı süren ama henüz doğmamış boss
 var _elapsed: float = 0.0            ## boss aşamasında geçen süre
@@ -75,6 +78,7 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	instance = self
 	drop_scale = 1.0
+	Events.damage_dealt.connect(_on_damage_dealt)
 	BossBrain.shielded.clear()
 
 
@@ -87,6 +91,10 @@ func start_wave(p_wave: int) -> void:
 	_last_whole_second = -1
 	_elapsed = 0.0
 	_celebrate = -1.0
+	if _dmg_time >= 8.0:
+		_prev_dps = _dmg_sum / _dmg_time
+	_dmg_sum = 0.0
+	_dmg_time = 0.0
 	_spawn_budget = config.wave_start_budget + wave * 0.5   # dalga başında hemen bir kalabalık
 	_surge_timer = config.surge_interval * 0.6
 	_next_pick = null
@@ -118,6 +126,18 @@ func start_wave(p_wave: int) -> void:
 		Game.current.hud.announce(tr("ADAPT_NEW").format({"name": Adaptation.title(new_adapt), "n": roundi(Adaptation.resist * 100.0)}), Color("ff9a3a"))
 	if _boss_wave and (test_boss_only or test_boss_now):   # test: normal aşamayı atla, boss hemen gelsin
 		_begin_boss_phase()
+
+
+func _on_damage_dealt(_at: Vector2, amount: int, _crit: bool) -> void:
+	if running and not _boss_phase:
+		_dmg_sum += amount
+
+
+## Oyuncunun zombilere saniyede verdiği gerçek hasar (bu dalganın normal aşaması; kısaysa önceki dalga)
+func measured_dps() -> float:
+	if _dmg_time >= 8.0:
+		return _dmg_sum / _dmg_time
+	return _prev_dps
 
 
 ## Sonsuz Mod: zırhlı / kalkanlı / şişko / kazıcı zombiler dalga dalga daha sık çıkar
@@ -233,6 +253,7 @@ func _process(delta: float) -> void:
 	if _boss_phase:
 		_elapsed += delta   # boss aşaması: geri sayım durur (HUD "BOSS'U YOK ET" yazar)
 	else:
+		_dmg_time += delta
 		time_left = maxf(time_left - delta, 0.0)
 		var whole := ceili(time_left)
 		if whole != _last_whole_second:   # HUD'u her karede değil, saniyede bir güncelle
@@ -420,6 +441,9 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 		# Dinamik boss canı: oyuncunun silah DPS'i + dalga eğrisi + tehlike (WaveConfig.boss_hp)
 		var pdps := BossBalance.player_dps(Game.get_player())
 		var hp := config.boss_hp(data.boss_ttk, wave, RunState.danger, pdps)
+		var real := measured_dps()
+		hp = maxf(hp, real * config.boss_measured_share * data.boss_ttk * RunState.get_danger().enemy_hp_multiplier)
+		print("[Vlys] Boss canı: %d | ölçülen gerçek dps %d" % [int(hp), int(real)])
 		if test_boss_hp_scale < 1.0:   # test: ölçekle ve oyuncunun ~10 sn'de kesebileceği cana sınırla
 			hp = minf(hp * test_boss_hp_scale, maxf(pdps, 15.0) * 10.0)
 		hp_mult = hp / maxf(data.max_hp, 1.0)

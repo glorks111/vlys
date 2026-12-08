@@ -63,5 +63,7 @@
   UMP izin formu, geçiş + ödüllü önyükleme). Kimlikler data/ads/admob.cfg (app ~5030324491, geçiş /3384528347, ödüllü /4993123482);
   test_mode=true iken Google test birimleri. CI: web export'tan SONRA eklenti indirilir, Gradle derlemesi (android_source.zip elle açılır,
   compress_native_libraries=true; APK ~59 MB, 100 MB sınırı kontrolü). Banner yalnızca web test ekranında (gerçek banner yok).
+- Denge düzeltmesi (oyuncu: 'çok kolay'): malzeme azaldı + yenileme pahalılaştı, ilk boss sandığı Tier II, ulti dalgayla yavaş dolar,
+  boss canı oyuncunun ölçülen gerçek hasarına göre (WaveManager.measured_dps, boss_measured_share), Yönetmen +%120.
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

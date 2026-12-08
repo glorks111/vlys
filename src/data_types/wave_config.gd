@@ -88,6 +88,10 @@ extends Resource
 ## silahlar ~%25-50, yakın dövüş ~%10-20 (boss'un dibinde durmak saldırılar yüzünden zor).
 @export var boss_uptime_ranged: float = 0.35
 @export var boss_uptime_melee: float = 0.18
+## Gerçek hasar tabanı: boss dalgasının normal aşamasında oyuncunun zombilere saniyede verdiği gerçek hasar ölçülür
+## (alan hasarı, yanma, ulti dahil). Boss canı en az ölçülen × bu pay × boss_ttk olur: silah verisi tahmini
+## güçlü dizilişi küçümsese bile boss birkaç saniyede erimez.
+@export var boss_measured_share: float = 0.4
 ## Sonsuz Mod: her yeni sonsuz boss'ta can ek olarak bu oranla katlanır
 @export var endless_boss_growth: float = 1.15   ## (eski) artık sonsuz boss canı zombilerle aynı büyür: _endless_factor
 ## Sonsuzda güçlü dizilişe karşı boss can çarpanı tavanı her boss'ta gevşer (1,4 -> en fazla 2,5)

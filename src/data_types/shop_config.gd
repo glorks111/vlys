@@ -31,7 +31,8 @@ func price_multiplier(wave: int) -> float:
 func reroll_cost(wave: int, count: int) -> int:
 	var base := reroll_base + int(wave * reroll_base_per_wave)
 	var step := reroll_step + int(wave * reroll_step_per_wave)
-	return base + step * count
+	# Aynı mağazada art arda yenileme pahalılaşır (sürekli yenileyip istediğini almak zor olsun)
+	return base + step * count + int(step * count * count / 2)
 
 
 ## 0 sıradan / I, 1 nadir / II, 2 epik / III, 3 efsanevi / IV

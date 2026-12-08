@@ -194,7 +194,7 @@ static func _chest_weapon(tier4: bool, taken: Array) -> Dictionary:
 			owned.append(w["family"])
 	for attempt in 8:
 		var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.4) else families[RunState.rng.randi() % families.size()]
-		var tier := 4 if tier4 else 3
+		var tier := 4 if tier4 else (3 if RunState.wave >= 8 else 2)   # ilk boss (4) Tier II: erken güç sıçraması olmasın
 		if WeaponDB.get_weapon(family, tier) == null:
 			continue
 		var dup := false

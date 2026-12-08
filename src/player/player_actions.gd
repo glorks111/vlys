@@ -7,6 +7,7 @@ extends Node2D
 
 const RAGE_MAX := 100.0
 const RAGE_PER_KILL := 0.45
+const RAGE_KILL_DECAY := 0.15   ## öldürme öfkesi ÷(1 + bu × (dalga-1)): d12'de ×0,38
 const RAGE_PER_ELITE := 8.0
 const RAGE_PER_BOSS_HIT := 0.0
 const RAGE_ON_DAMAGE := 3.0
@@ -115,7 +116,8 @@ func _on_enemy_killed(enemy: Node2D, _pos: Vector2) -> void:
 	var e := enemy as Enemy
 	if e == null or player.is_dead:
 		return
-	add_rage(RAGE_PER_ELITE if e.is_elite() else RAGE_PER_KILL)
+	# Geç dalgada zombi sayısı katlanır: öldürme başına öfke dalgayla azalır (ulti sürekli dolu olmasın)
+	add_rage(RAGE_PER_ELITE if e.is_elite() else RAGE_PER_KILL / (1.0 + RAGE_KILL_DECAY * float(maxi(RunState.wave - 1, 0))))
 	combo += 1
 	_combo_t = COMBO_TIMEOUT
 	best_combo = maxi(best_combo, combo)
