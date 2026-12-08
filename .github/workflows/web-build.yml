@@ -101,6 +101,7 @@ jobs:
           echo "AdMob uygulama kimliği: $APP_ID"
           printf '\n[admob]\n\ngeneral/android/app_id="%s"\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/admob/plugin.cfg")\n' "$APP_ID" >> project.godot
           sed -i 's/^gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
+          grep -q "^gradle_build/compress_native_libraries" export_presets.cfg || sed -i 's/^gradle_build\/export_format=0/gradle_build\/export_format=0\ngradle_build\/compress_native_libraries=true/' export_presets.cfg
           grep -n "use_gradle_build" export_presets.cfg
           # Gradle şablonu: android_source.zip -> res://android/build (Godot'un içe aktarmayacağı .gdignore ile)
           TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
@@ -151,7 +152,9 @@ jobs:
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
           if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; fi
           if [ -n "$AAPT" ]; then $AAPT dump xmltree build/android/deadwave.apk AndroidManifest.xml > manifest.txt; grep -q "com.google.android.gms.ads.APPLICATION_ID" manifest.txt || { echo "::error::APK'da AdMob APPLICATION_ID yok (reklam eklentisi eklenmedi)"; grep -iE "admob|error" android.log | head -40; exit 1; }; echo "AdMob manifest: tamam"; fi
-          unzip -l build/android/deadwave.apk | grep -iE "admob|gms/ads" | head -5 || true
+          unzip -lv build/android/deadwave.apk | sort -k3 -n -r | head -12 || true
+          SIZE=$(stat -c %s build/android/deadwave.apk); echo "APK boyutu: $((SIZE/1048576)) MB"
+          [ "$SIZE" -lt 99000000 ] || { echo "::error::APK 100 MB'tan büyük (GitHub Pages'e yüklenemez)"; exit 1; }
           ls -la build/android
 
       - name: Script hatası kontrolü
