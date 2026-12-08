@@ -400,9 +400,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/game/game.tscn -- --chest-screen --god --character=butcher --shot=$S/boss_chest.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --chest-screen --full-slots --god --character=butcher --shot=$S/boss_chest_full.png@50 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --pause-screen --test-t4 --god --character=butcher --shot=$S/pause.png@50 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --test-t4 --character=butcher --shot=$S/shop_t4.png@1940 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --test-t4 --select-slot --character=butcher --shot=$S/shop_t4.png@1940 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 620 res://src/game/game.tscn -- --test-wave=9 --god --new-enemies --map=highway --shot=$S/new_enemies.png@600 2>&1 | grep "\[Vlys\]" || true
           for c in police chemist cultist farmer skater; do

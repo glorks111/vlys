@@ -5,13 +5,14 @@ extends Control
 
 signal finished
 
-const CARD_SIZE := Vector2(300, 360)
+const CARD_SIZE := Vector2(300, 318)
 
 var _offers: Array = []
 var _cards: HBoxContainer
 var _title: Label
 var _sub: Label
 var _skip: Button
+var _slots: WeaponSlots
 
 
 func _ready() -> void:
@@ -30,18 +31,27 @@ func _ready() -> void:
 	margin.add_child(center)
 	var root := VBoxContainer.new()
 	root.alignment = BoxContainer.ALIGNMENT_CENTER
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 8)
 	center.add_child(root)
-	_title = UiKit.label("", 46, BossChest.GOLD)
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 18)
+	root.add_child(head)
+	_title = UiKit.label("", 40, BossChest.GOLD)
 	_title.add_theme_constant_override("outline_size", 10)
-	root.add_child(_title)
-	_sub = UiKit.label("", 24, Color("f0e0c0"))
-	root.add_child(_sub)
+	head.add_child(_title)
+	_sub = UiKit.label("", 22, Color("f0e0c0"))
+	head.add_child(_sub)
 	_cards = HBoxContainer.new()
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cards.add_theme_constant_override("separation", 18)
 	root.add_child(_cards)
-	_skip = UiKit.button("", 22, Vector2(260, 56), Color("5a4570"))
+	# Sahip olunan silahlar: özellikleri gör, sat / birleştir; slot doluysa seçili silahın yerine al
+	_slots = WeaponSlots.new(true, Vector2(92, 80))
+	_slots.changed.connect(_build_cards)
+	_slots.selection_changed.connect(_build_cards)
+	root.add_child(_slots)
+	_skip = UiKit.button("", 20, Vector2(240, 46), Color("5a4570"))
 	_skip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_skip.pressed.connect(_close)
 	root.add_child(_skip)
@@ -52,6 +62,11 @@ func open() -> void:
 	_title.text = tr("BOSS_CHEST_TITLE")
 	_sub.text = tr("BOSS_CHEST_SUB")
 	_skip.text = tr("BOSS_CHEST_SKIP")
+	_slots.selected = -1
+	_slots.hint_text = ""
+	for o in _offers:
+		if not ShopLogic.can_take(o):
+			_slots.hint_text = tr("BOSS_CHEST_FULL_HINT")
 	_build_cards()
 	visible = true
 	modulate.a = 0.0
@@ -78,6 +93,7 @@ func _build_cards() -> void:
 		c.queue_free()
 	for o in _offers:
 		_cards.add_child(_card(o))
+	_slots.refresh()
 
 
 func _card(offer: Dictionary) -> Control:
@@ -95,7 +111,7 @@ func _card(offer: Dictionary) -> Control:
 		desc = UiKit.weapon_desc(data)
 		icon = UiKit.icon_box(UiKit.weapon_icon(data, 1.6), Vector2(0, 84), UiKit.weapon_offset(data))
 		if not ok:
-			desc += "\n" + tr("SHOP_NO_SLOT")
+			desc += "\n" + tr("BOSS_CHEST_NO_SLOT")
 	else:
 		var item := ItemDB.get_item(offer["id"])
 		border = GameConst.RARITY_COLORS[int(item.rarity)]
@@ -114,13 +130,20 @@ func _card(offer: Dictionary) -> Control:
 	nl.clip_text = true
 	box.add_child(nl)
 	box.add_child(icon)
-	var dl := UiKit.label(desc, 18, Color("e8e0f0"))
+	var dl := UiKit.label(desc, 17, Color("e8e0f0"))
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(dl)
 	var take := UiKit.button(tr("BOSS_CHEST_TAKE"), 24, Vector2(0, 60), Color("b0802a"))
-	take.disabled = not ok
-	take.pressed.connect(_on_take.bind(offer))
+	if ok:
+		take.pressed.connect(_on_take.bind(offer))
+	elif offer["type"] == "weapon" and _slots.selected >= 0 and RunState.weapons.size() > 1:
+		# slot dolu: seçili silah satılır (malzemesi verilir), yerine boss silahı alınır
+		take.text = tr("BOSS_CHEST_SWAP").format({"w": WeaponSlots.title_of(RunState.weapons[_slots.selected])})
+		take.add_theme_font_size_override("font_size", 19)
+		take.pressed.connect(_on_swap.bind(offer))
+	else:
+		take.disabled = true
 	box.add_child(take)
 	return panel
 
@@ -132,6 +155,23 @@ func _on_take(offer: Dictionary) -> void:
 	Sfx.play(&"buy")
 	Settings.vibrate(40)
 	print("[Vlys] Boss sandığı açıldı: %s" % offer.get("family", offer.get("id", "?")))
+	_close()
+
+
+func _on_swap(offer: Dictionary) -> void:
+	var idx := _slots.selected
+	var old := WeaponSlots.title_of(RunState.weapons[idx]) if idx >= 0 and idx < RunState.weapons.size() else "?"
+	if not ShopLogic.sell(idx):
+		Sfx.play(&"deny")
+		return
+	_slots.selected = -1
+	if not ShopLogic.take_free(offer):
+		Sfx.play(&"deny")
+		_build_cards()
+		return
+	Sfx.play(&"buy")
+	Settings.vibrate(40)
+	print("[Vlys] Boss sandığı: %s satıldı, yerine %s_%d alındı" % [old, offer["family"], int(offer["tier"])])
 	_close()
 
 

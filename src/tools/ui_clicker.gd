@@ -26,7 +26,7 @@ func _process(delta: float) -> void:
 		_idle = 0.0
 		var take := tr("BOSS_CHEST_TAKE")
 		if not _press_in(game.boss_chest_screen, func(b: Button) -> bool: return b.text == take):
-			_press_in(game.boss_chest_screen, func(_b: Button) -> bool: return true)
+			_press_in(game.boss_chest_screen, func(b: Button) -> bool: return b == game.boss_chest_screen._skip)
 		return
 	if game.shop.visible:
 		_idle = 0.0

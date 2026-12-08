@@ -112,6 +112,8 @@ static func weapon_desc(data: WeaponData) -> String:
 			lines.append(_t("SHOP_BURN") + pct)
 		elif fx is SlowEffect:
 			lines.append(_t("SHOP_SLOW") + pct)
+		elif fx is PoisonEffect:
+			lines.append(_t("SHOP_POISON") + pct)
 	if data.tier >= 4:
 		lines.append(_t("T4_" + Weapon.tier4_kind(data).to_upper()).format({"n": Weapon.tier4_every(data)}))
 	return "\n".join(lines)

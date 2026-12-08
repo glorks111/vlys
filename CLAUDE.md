@@ -53,5 +53,7 @@
   haftalık sıralama; Supabase'e week sütunu: docs/SIRALAMA.md; test: --weekly --weekly-index=N), sonsuz uyum (src/wave/adaptation.gd)
   + azalan getiri (Player.soft_cap), günlük görevler (src/meta/quests.gd), silah evrimleri (src/weapons/evolution.gd, 25 gizli tarif;
   test: --evo-test). Temas hasarı Brotato tarzı (grup art arda vurur), taban can 15.
+- Bitti: silah slotları (src/ui/shop/weapon_slots.gd): mağaza / Boss Sandığı / duraklatmada silaha dokun -> tüm özellikler;
+  sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

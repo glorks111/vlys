@@ -401,6 +401,18 @@ func _apply_test_args() -> void:
 			RunEvents.test_all = true
 		elif arg == "--full-rage":
 			player.actions.add_rage(PlayerActions.RAGE_MAX)
+		elif arg == "--full-slots":   # CI: silah yerleri dolu + ilk silah seçili (sandıkta "yerine al")
+			var fams := WeaponDB.families_for(RunState.get_character())
+			while RunState.weapons.size() < RunState.max_weapon_slots() and not fams.is_empty():
+				RunState.add_weapon(fams[RunState.weapons.size() % fams.size()], 1 + RunState.weapons.size() % 3)
+			(func() -> void:
+				boss_chest_screen._slots.selected = 0
+				boss_chest_screen._build_cards()).call_deferred()
+		elif arg == "--pause-screen":   # CI ekran görüntüsü: duraklatma + silah özellikleri
+			(func() -> void:
+				pause_menu.open()
+				pause_menu._slots.selected = 0
+				pause_menu._slots.refresh()).call_deferred()
 		elif arg == "--chest-screen":   # CI ekran görüntüsü: Boss Sandığı seçim ekranı
 			RunState.boss_chests = 1
 			RunState.wave = maxi(RunState.wave, 12)

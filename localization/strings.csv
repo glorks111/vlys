@@ -555,3 +555,8 @@ EVO_ROCKET,Warlord,Savaş Ağası
 EVO_BOW,Feather Storm,Tüy Fırtınası
 EVO_CROSSBOW,Four-Leaf Bolt,Dört Yapraklı Ok
 EVO_FLAMETHROWER,Phoenix Breath,Anka Nefesi
+SHOP_POISON,Poison,Zehir
+WEAPON_TAP_INFO,Tap a weapon to see all its stats.,Tüm özelliklerini görmek için bir silaha dokun.
+BOSS_CHEST_NO_SLOT,Slots full: select a weapon below,Slot dolu: aşağıdan bir silah seç
+BOSS_CHEST_FULL_HINT,Slots full? Tap a weapon below: sell it or swap it for the boss weapon.,Slot dolu mu? Aşağıdan bir silaha dokun: sat ya da boss silahıyla değiştir.
+BOSS_CHEST_SWAP,SWAP FOR {w},{w} YERİNE AL

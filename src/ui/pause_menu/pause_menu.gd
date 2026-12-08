@@ -7,6 +7,7 @@ extends Control
 @onready var stats_label: Label = %StatsLabel
 
 var _settings: SettingsPanel
+var _slots: WeaponSlots
 
 
 func _ready() -> void:
@@ -18,6 +19,20 @@ func _ready() -> void:
 	settings_button.text = tr("MENU_SETTINGS")
 	resume_button.add_sibling(settings_button)
 	settings_button.pressed.connect(_open_settings)
+	# Silahlar: dokun -> tüm özellikler (yalnızca bakılır; satış mağazada)
+	var row := $Center/Row
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	$Center/Row/Box.add_theme_constant_override("separation", 14)
+	$Center/Row/Box/Title.add_theme_font_size_override("font_size", 52)
+	stats_label.add_theme_font_size_override("font_size", 17)
+	stats_label.add_theme_constant_override("line_spacing", 0)
+	for b: Button in [resume_button, main_menu_button, settings_button]:
+		b.custom_minimum_size = Vector2(380, 76)
+	$Center.add_child(col)
+	row.reparent(col)
+	_slots = WeaponSlots.new(false, Vector2(96, 84))
+	col.add_child(_slots)
 
 
 func _open_settings() -> void:
@@ -32,6 +47,8 @@ func open() -> void:
 		return
 	visible = true
 	_refresh_stats()
+	_slots.selected = -1
+	_slots.refresh()
 	get_tree().paused = true
 	Events.game_paused.emit(true)
 	resume_button.grab_focus()
