@@ -59,5 +59,9 @@
   + dalga arası mağaza öncesi (3,5 dk arayla), ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
-- SIRADAKİ: Reklam Aşama 2 = gerçek AdMob (gradle build + eklenti + UMP izin penceresi, test kimlikleri), sonra release imzası/AAB.
+- Reklam Aşama 2 (gerçek AdMob) KURULDU: src/ads/admob_native.gd (Poing AdMob v5.1.0 Android tekillerine doğrudan bağlanır,
+  UMP izin formu, geçiş + ödüllü önyükleme). Kimlikler data/ads/admob.cfg (app ~5030324491, geçiş /3384528347, ödüllü /4993123482);
+  test_mode=true iken Google test birimleri. CI: web export'tan SONRA eklenti indirilir, Gradle derlemesi (android_source.zip elle açılır,
+  compress_native_libraries=true; APK ~59 MB, 100 MB sınırı kontrolü). Banner yalnızca web test ekranında (gerçek banner yok).
+- SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
