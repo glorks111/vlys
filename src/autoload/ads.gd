@@ -7,7 +7,7 @@ extends Node
 ## Testlerde (komut satırı argümanı varken) kapalıdır; --ads ile açılır. Reklamsız paket: meta["ad_free"].
 
 # ---- Sıklık ayarları (tek yerden) ----
-const SHOP_GAP := 210.0           ## mağaza geçiş reklamı: son reklamdan en az 3,5 dk sonra
+const SHOP_EVERY_WAVES := 5      ## dalga arası geçiş reklamı: her 5 dalgada bir (5, 10, 15... dalgadan sonra, mağazadan önce)
 const RUN_END_GAP := 60.0         ## run sonu geçiş reklamı: son reklamdan en az 1 dk sonra
 const FREE_RUNS := 1              ## ilk N run'da zorunlu reklam yok
 const SKIP_AFTER := 5.0           ## geçiş reklamı kaç sn sonra geçilebilir
@@ -39,8 +39,7 @@ func _ready() -> void:
 
 ## Tanı metni (Ayarlar > Reklam durumu): neden reklam çıkmadığını telefonda görmek için
 func status_text() -> String:
-	var gap := maxi(int(SHOP_GAP - (_now() - _last_ad)), 0)
-	var head := "runs %d · sonraki geçiş ≥ %d sn" % [_runs(), gap]
+	var head := "runs %d · geçiş: her %d dalgada" % [_runs(), SHOP_EVERY_WAVES]
 	if _native == null:
 		return "AdMob yok (%s) · %s" % ["web/test" if not OS.has_feature("android") else "kapalı", head]
 	return "%s · başlatma: %s · geçiş: %s · ödüllü: %s · %s" % [
@@ -92,10 +91,12 @@ func interstitial_ready(placement: String) -> bool:
 		return false
 	if _native and not _native.interstitial_loaded():
 		return false
-	var gap := SHOP_GAP if placement == "shop" else RUN_END_GAP
 	if GameArgs.has("--ads-now"):
-		gap = 0.0
-	return _now() - _last_ad >= gap
+		return true
+	if placement == "shop":   # mağaza açılırken RunState.wave = biten dalga + 1
+		var finished := RunState.wave - 1
+		return finished > 0 and finished % SHOP_EVERY_WAVES == 0
+	return _now() - _last_ad >= RUN_END_GAP
 
 
 ## Uygunsa geçiş reklamı gösterir; bitince döner (await edilebilir).

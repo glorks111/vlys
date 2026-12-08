@@ -56,7 +56,7 @@
 - Bitti: silah slotları (src/ui/shop/weapon_slots.gd): mağaza / Boss Sandığı / duraklatmada silaha dokun -> tüm özellikler;
   sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - Reklam Aşama 1 BİTTİ (TEST REKLAMI, src/autoload/ads.gd; sıklık sabitleri dosyanın başında): zorunlu geçiş reklamı run sonu (1 dk arayla)
-  + dalga arası mağaza öncesi (3,5 dk arayla), ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
+  + dalga arası mağaza öncesi HER 5 DALGADA BİR (kullanıcı isteği; SHOP_EVERY_WAVES), ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
 - Reklam Aşama 2 (gerçek AdMob) KURULDU: src/ads/admob_native.gd (Poing AdMob v5.1.0 Android tekillerine doğrudan bağlanır,
