@@ -51,10 +51,9 @@ func _ready() -> void:
 	_slots.changed.connect(_build_cards)
 	_slots.selection_changed.connect(_build_cards)
 	root.add_child(_slots)
-	_skip = UiKit.button("", 20, Vector2(240, 46), Color("5a4570"))
-	_skip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_skip = UiKit.button("", 20, Vector2(160, 46), Color("5a4570"))
 	_skip.pressed.connect(_close)
-	root.add_child(_skip)
+	head.add_child(_skip)   # başlık satırında: uzun kartlarda ekrandan taşmasın
 
 
 func open() -> void:
