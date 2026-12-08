@@ -16,6 +16,8 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(GameConst.SCENE_GAME)
 		return
 	Sfx.music(&"menu")
+	Ads.show_banner()   # banner yalnızca ana menüde (oyun sırasında joystick'i kapatmasın)
+	tree_exiting.connect(Ads.hide_banner)
 	add_child(MenuBackground.new())
 
 	var margin := SafeAreaMargin.new()
@@ -121,6 +123,18 @@ func _chips() -> Control:
 	var best := int(SaveManager.meta["stats"].get("best_wave", 0))
 	if best > 0:
 		box.add_child(_chip(tr("MENU_BEST").format({"n": best}), false))
+	var left := Ads.daily_left("gift", Ads.DAILY_GIFTS)
+	if left > 0 and Ads.rewarded_ready("gift"):   # ödüllü reklam: günlük hediye
+		var gift := UiKit.button(tr("AD_GIFT").format({"n": Ads.DAILY_GIFT_GEMS, "left": left}), 18, Vector2(0, 38), Color("2a6f9a"))
+		gift.pressed.connect(func() -> void:
+			gift.disabled = true
+			if await Ads.rewarded("gift"):
+				Ads.daily_use("gift")
+				SaveManager.add_gems(Ads.DAILY_GIFT_GEMS)
+				Sfx.play(&"buy")
+				SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)   # elmas göstergesi tazelensin
+			gift.disabled = false)
+		box.add_child(gift)
 	return box
 
 

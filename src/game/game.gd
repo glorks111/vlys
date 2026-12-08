@@ -260,6 +260,9 @@ func _run_intermission() -> void:
 		RunState.shop_wave = RunState.wave
 		_start_wave()
 		return
+	await Ads.interstitial("shop")   # zorunlu geçiş reklamı (en az 3,5 dk arayla)
+	if state != State.INTERMISSION:
+		return
 	shop.open()
 	await shop.closed
 	if state == State.INTERMISSION:
@@ -324,8 +327,15 @@ func _on_player_died() -> void:
 	if state != State.WAVE:
 		return
 	print("[Vlys] Oyuncu öldü | dalga: %d | öldürülen: %d" % [RunState.wave, RunState.kills])
-	# TODO Aşama 9: "reklam izle, %50 canla devam et" teklifi
-	_end_run(false)
+	# Reklam izle, %50 canla devam et (run başına 1 kez, her modda)
+	if not RunState.ad_revive_used and Ads.rewarded_ready("revive"):
+		if await Ads.offer("revive", tr("AD_REVIVE_TITLE"), tr("AD_REVIVE_BODY"), tr("AD_REVIVE_YES")):
+			RunState.ad_revive_used = true
+			if state == State.WAVE:
+				player.revive(0.5)
+				return
+	if state == State.WAVE:
+		_end_run(false)
 
 
 func _end_run(victory: bool) -> void:
@@ -348,7 +358,16 @@ func _end_run(victory: bool) -> void:
 			msg += "\n" + tr("RUN_NEW_RECORD")
 	if RunState.last_gem_reward > 0:
 		msg += "\n" + tr("RUN_GEMS").format({"n": RunState.last_gem_reward})
+	await Ads.interstitial("run_end")   # zorunlu geçiş reklamı (sıklık sınırlı)
 	intermission.show_message(msg, tr("BTN_OK"), tr("RANK_TITLE"))
+	var gems := RunState.last_gem_reward
+	if gems > 0 and Ads.rewarded_ready("gems"):   # ödüllü: elmasları 2 katına çıkar
+		intermission.set_extra(tr("AD_GEMS_X2").format({"n": gems}), func() -> void:
+			if await Ads.rewarded("gems"):
+				SaveManager.add_gems(gems)
+				intermission.title_label.text += "\n" + tr("AD_GEMS_GOT").format({"n": gems})
+				intermission.set_extra("", Callable())
+				Sfx.play(&"buy"))
 
 
 ## Oyun sonu panelinin ikinci butonu: sıralama ekranı
@@ -408,6 +427,8 @@ func _apply_test_args() -> void:
 			(func() -> void:
 				boss_chest_screen._slots.selected = 0
 				boss_chest_screen._build_cards()).call_deferred()
+		elif arg == "--die-now":   # test: 1 sn sonra öl (reklamla canlanma teklifi)
+			get_tree().create_timer(1.0).timeout.connect(func() -> void: player.take_damage(99999.0))
 		elif arg == "--pause-screen":   # CI ekran görüntüsü: duraklatma + silah özellikleri
 			(func() -> void:
 				pause_menu.open()

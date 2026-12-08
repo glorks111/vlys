@@ -356,6 +356,23 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 		Events.player_died.emit()
 
 
+## Reklamla canlanma: canın bir kısmıyla kalk, etraftaki zombileri it, kısa dokunulmazlık
+func revive(frac: float = 0.5) -> void:
+	is_dead = false
+	hp = maxf(1.0, roundf(max_hp * frac))
+	_granted_timer = 2.5
+	_invuln_timer = 0.0
+	leeches = 0
+	for e in Enemy.active:
+		var d := e.global_position - global_position
+		if d.length() < 340.0:
+			e.push(d.normalized() * 700.0 if d.length() > 1.0 else Vector2.RIGHT * 700.0)
+	Fx.text(global_position + Vector2(0, -90), TranslationServer.translate("AD_REVIVED"), Color("7ad07a"), true)
+	Events.screen_shake_requested.emit(0.5, 0.3)
+	Events.player_health_changed.emit(hp, max_hp)
+	print("[Vlys] Reklamla canlanıldı | can: %d/%d" % [int(hp), int(max_hp)])
+
+
 func heal(amount: float) -> void:
 	if is_dead or hp >= max_hp:
 		return

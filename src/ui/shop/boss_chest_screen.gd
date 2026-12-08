@@ -12,6 +12,7 @@ var _cards: HBoxContainer
 var _title: Label
 var _sub: Label
 var _skip: Button
+var _ad_reroll: Button
 var _slots: WeaponSlots
 
 
@@ -53,6 +54,9 @@ func _ready() -> void:
 	root.add_child(_slots)
 	_skip = UiKit.button("", 20, Vector2(160, 46), Color("5a4570"))
 	_skip.pressed.connect(_close)
+	_ad_reroll = UiKit.button("", 18, Vector2(200, 46), Color("2a6f9a"))   # ödüllü reklam: teklifleri yenile
+	_ad_reroll.pressed.connect(_on_ad_reroll)
+	head.add_child(_ad_reroll)
 	head.add_child(_skip)   # başlık satırında: uzun kartlarda ekrandan taşmasın
 
 
@@ -61,6 +65,8 @@ func open() -> void:
 	_title.text = tr("BOSS_CHEST_TITLE")
 	_sub.text = tr("BOSS_CHEST_SUB")
 	_skip.text = tr("BOSS_CHEST_SKIP")
+	_ad_reroll.text = tr("AD_CHEST_REROLL")
+	_ad_reroll.visible = Ads.rewarded_ready("chest_reroll")
 	_slots.selected = -1
 	_slots.hint_text = ""
 	for o in _offers:
@@ -172,6 +178,16 @@ func _on_swap(offer: Dictionary) -> void:
 	Settings.vibrate(40)
 	print("[Vlys] Boss sandığı: %s satıldı, yerine %s_%d alındı" % [old, offer["family"], int(offer["tier"])])
 	_close()
+
+
+func _on_ad_reroll() -> void:
+	_ad_reroll.disabled = true
+	if await Ads.rewarded("chest_reroll"):
+		_offers = ShopLogic.boss_chest_offers(RunState.wave)
+		_ad_reroll.visible = false   # sandık başına 1 kez
+		Sfx.play(&"level_up", 0.0, 0.9)
+		_build_cards()
+	_ad_reroll.disabled = false
 
 
 func _close() -> void:

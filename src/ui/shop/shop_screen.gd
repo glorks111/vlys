@@ -13,6 +13,7 @@ var _offers: Array = []
 var _title: Label
 var _materials: Label
 var _reroll: Button
+var _ad_reroll: Button
 var _go: Button
 var _cards: HBoxContainer
 var _slots: WeaponSlots
@@ -63,6 +64,9 @@ func _build() -> void:
 	_reroll = UiKit.button("", 24, Vector2(230, 64))
 	_reroll.pressed.connect(_on_reroll)
 	top.add_child(_reroll)
+	_ad_reroll = UiKit.button("", 20, Vector2(190, 64), Color("2a6f9a"))   # ödüllü reklam: ücretsiz yenile
+	_ad_reroll.pressed.connect(_on_ad_reroll)
+	top.add_child(_ad_reroll)
 	_go = UiKit.button("", 26, Vector2(280, 64), Color("2f8f4e"))
 	_go.pressed.connect(_on_go)
 	top.add_child(_go)
@@ -121,6 +125,18 @@ func _on_reroll() -> void:
 	_refresh_all()
 
 
+func _on_ad_reroll() -> void:
+	_ad_reroll.disabled = true
+	if await Ads.rewarded("shop_reroll"):
+		RunState.ad_reroll_wave = RunState.wave
+		_offers = ShopLogic.refill(_offers)
+		RunState.shop_offers = _offers
+		Sfx.play(&"buy", -3.0, 0.8)
+		RunState.save_to_disk()
+	_ad_reroll.disabled = false
+	_refresh_all()
+
+
 func _on_buy(offer: Dictionary) -> void:
 	if not ShopLogic.buy(offer):
 		Sfx.play(&"deny")
@@ -154,6 +170,8 @@ func _refresh_top() -> void:
 	var cost := ShopLogic.reroll_cost()
 	_reroll.text = tr("SHOP_REROLL").format({"c": cost})
 	_reroll.disabled = RunState.materials < cost
+	_ad_reroll.text = tr("AD_FREE_REROLL")
+	_ad_reroll.visible = Ads.rewarded_ready("shop_reroll") and RunState.ad_reroll_wave != RunState.wave
 	_go.text = tr("SHOP_GO").format({"n": RunState.wave})
 
 

@@ -560,3 +560,28 @@ WEAPON_TAP_INFO,Tap a weapon to see all its stats.,Tüm özelliklerini görmek i
 BOSS_CHEST_NO_SLOT,Slots full: select a weapon below,Slot dolu: aşağıdan bir silah seç
 BOSS_CHEST_FULL_HINT,Slots full? Tap a weapon below: sell it or swap it for the boss weapon.,Slot dolu mu? Aşağıdan bir silaha dokun: sat ya da boss silahıyla değiştir.
 BOSS_CHEST_SWAP,SWAP FOR {w},{w} YERİNE AL
+AD_TEST_TITLE,TEST AD,TEST REKLAMI
+AD_TEST_BANNER,TEST BANNER AD (320x50),TEST BANNER REKLAMI (320x50)
+AD_INTERSTITIAL,Interstitial ad (required),Geçiş reklamı (zorunlu)
+AD_REWARDED,Rewarded ad,Ödüllü reklam
+AD_SKIP_IN,You can skip in {n} s,{n} sn sonra geçebilirsin
+AD_SKIP_NOW,Tap X to close,Kapatmak için X'e bas
+AD_REWARD_IN,Reward in {n} s (closing early = no reward),Ödül {n} sn sonra (erken kapatırsan ödül yok)
+AD_REWARD_DONE,Reward earned!,Ödül kazanıldı!
+AD_PLACE_SHOP,Between waves,Dalga arası
+AD_PLACE_RUN_END,Run over,Run sonu
+AD_PLACE_REVIVE,Revive,Canlanma
+AD_PLACE_GEMS,Double gems,Elmas x2
+AD_PLACE_SHOP_REROLL,Free shop reroll,Ücretsiz mağaza yenileme
+AD_PLACE_CHEST_REROLL,Boss chest reroll,Boss sandığı yenileme
+AD_PLACE_GIFT,Daily gift,Günlük hediye
+AD_NO_THANKS,No thanks,Hayır teşekkürler
+AD_REVIVE_TITLE,YOU DIED!,ÖLDÜN!
+AD_REVIVE_BODY,"Watch an ad to get back up with 50% health. (Once per run)","Reklam izle, %50 canla ayağa kalk. (Run başına 1 kez)"
+AD_REVIVE_YES,WATCH AD · REVIVE,REKLAM İZLE · CANLAN
+AD_REVIVED,BACK ON YOUR FEET!,AYAĞA KALKTIN!
+AD_GEMS_X2,WATCH AD: +{n} GEMS (x2),REKLAM İZLE: +{n} ELMAS (x2)
+AD_GEMS_GOT,+{n} bonus gems!,+{n} bonus elmas!
+AD_FREE_REROLL,AD: FREE REROLL,REKLAM: BEDAVA YENİLE
+AD_CHEST_REROLL,AD: NEW OFFERS,REKLAM: YENİ TEKLİF
+AD_GIFT,GIFT +{n} ({left}),HEDİYE +{n} ({left})

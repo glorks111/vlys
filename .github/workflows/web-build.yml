@@ -404,6 +404,15 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --pause-screen --test-t4 --god --character=butcher --shot=$S/pause.png@50 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 150 res://src/game/game.tscn -- --ads --die-now --character=butcher --shot=$S/ad_revive.png@120 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 700 res://src/game/game.tscn -- --ads --ads-accept --ads-autoclose --die-now --character=butcher --shot=$S/ad_reward.png@300 2>&1 | tee ad_revive.log | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 150 res://src/ui/main_menu/main_menu.tscn -- --ads --shot=$S/ad_menu.png@120 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1100 res://src/game/game.tscn -- --ads --ads-autoclose --test-wave=10 --die-now --character=butcher --shot=$S/ad_end.png@1080 2>&1 | grep "\[Vlys\]" || true
+          grep -q "Reklamla canlanıldı" ad_revive.log || { echo "::error::Reklamla canlanma çalışmadı"; exit 1; }
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --test-t4 --select-slot --character=butcher --shot=$S/shop_t4.png@1940 2>&1 | grep "\[Vlys\]" || true

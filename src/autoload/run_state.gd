@@ -32,6 +32,8 @@ var shop_wave: int = 0          ## tekliflerin üretildiği dalga (kayıttan dö
 var reroll_count: int = 0
 var levelup_reroll_count: int = 0
 var revive_used: bool = false
+var ad_revive_used: bool = false   ## reklamla canlanma (run başına 1)
+var ad_reroll_wave: int = -1       ## mağazada reklamla ücretsiz yenilemenin kullanıldığı dalga
 var kills: int = 0
 var boss_kills: int = 0         ## sıralama skoru için
 var last_rank: Dictionary = {}  ## son run'ın sıralama sonucu (Leaderboard.submit): rank, total, score, best
@@ -89,6 +91,8 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	reroll_count = 0
 	levelup_reroll_count = 0
 	revive_used = false
+	ad_revive_used = false
+	ad_reroll_wave = -1
 	kills = 0
 	boss_kills = 0
 	last_rank = {}
@@ -408,6 +412,8 @@ func to_dict() -> Dictionary:
 		"weekly_week": weekly_week,
 		"weekly_mutators": weekly_mutators,
 		"revive_used": revive_used,
+		"ad_revive_used": ad_revive_used,
+		"ad_reroll_wave": ad_reroll_wave,
 		"kills": kills,
 		"boss_kills": boss_kills,
 		"run_seed": run_seed,
@@ -468,6 +474,8 @@ func from_dict(d: Dictionary) -> void:
 	resumed = true
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))
+	ad_revive_used = bool(d.get("ad_revive_used", false))
+	ad_reroll_wave = int(d.get("ad_reroll_wave", -1))
 	kills = int(d.get("kills", 0))
 	boss_kills = int(d.get("boss_kills", 0))
 	run_seed = int(d.get("run_seed", 0))
