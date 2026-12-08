@@ -102,9 +102,14 @@ jobs:
           printf '\n[admob]\n\ngeneral/android/app_id="%s"\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/admob/plugin.cfg")\n' "$APP_ID" >> project.godot
           sed -i 's/^gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
           grep -n "use_gradle_build" export_presets.cfg
-          ~/godot/godot --headless --install-android-build-template 2>&1 | tail -5
-          test -d android/build || { echo "::error::Android derleme şablonu kurulamadı"; exit 1; }
-          ~/godot/godot --headless --import 2>&1 | grep -iE "admob|error" | head -20 || true
+          # Gradle şablonu: android_source.zip -> res://android/build (Godot'un içe aktarmayacağı .gdignore ile)
+          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p android/build
+          unzip -q -o "$TPL/android_source.zip" -d android/build
+          touch android/build/.gdignore
+          echo "${GODOT_VERSION}.stable" > android/.build_version
+          ls android/build | head
+          timeout 300 ~/godot/godot --headless --import 2>&1 | grep -iE "admob|error" | head -20 || true
 
       - name: Android APK export et
         # Gradle derlemesi (AdMob eklentisi için gerekli), sabit test anahtarıyla imzalı APK (yeni sürüm eskisinin üstüne kurulur).
@@ -140,7 +145,7 @@ jobs:
           printf '[preset.1]\n\nscript_encryption_key=""\n\n[preset.1.options]\n\nkeystore/release="%s"\nkeystore/release_user="%s"\nkeystore/release_password="%s"\n' "$KS" "$ALIAS" "$PASS" > .godot/export_credentials.cfg
           echo "Java: $JAVA_HOME_17_X64 / $JAVA_HOME"
           mkdir -p build/android
-          ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
+          timeout 1500 ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
           test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
           cp build/android/deadwave.apk build/web/deadwave.apk
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
