@@ -346,7 +346,7 @@ jobs:
         run: |
           : > smoke5.log
           for w in 8 12 16 25 35 40 45; do
-            timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 3200 res://src/game/game.tscn -- --test-wave=$w --danger=3 --auto --god --weak-bosses 2>&1 | tee -a smoke5.log || true
+            timeout 200 ~/godot/godot --headless --fixed-fps 60 --quit-after 4400 res://src/game/game.tscn -- --test-wave=$w --danger=3 --auto --god --weak-bosses 2>&1 | tee -a smoke5.log || true
           done
           grep "\[Vlys\]" smoke5.log | grep -v "Test: level-up" || true
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke5.log; then
