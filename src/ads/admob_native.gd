@@ -24,6 +24,9 @@ var rewarded_id := TEST_REWARDED
 var test_mode := true
 var initialized := false     ## SDK başlatma TAMAMLANDI (yeni SDK: tamamlanmadan reklam yüklemek uygulamayı çökertir)
 var _init_started := false
+const EXPIRE := 3000.0       ## sn: bundan eski yüklü reklam yeniden yüklenir
+var _inter_time := 0.0
+var _rew_time := 0.0
 var inter_status := "-"      ## tanı (Ayarlar > Reklam durumu)
 var rew_status := "-"
 
@@ -175,6 +178,7 @@ func _load_rew() -> void:
 func _on_inter_loaded(uid: int) -> void:
 	_inter_loading = false
 	_inter_uid = uid
+	_inter_time = Time.get_ticks_msec() / 1000.0
 	inter_status = "hazır"
 	print("[Vlys] AdMob: geçiş reklamı hazır")
 
@@ -189,6 +193,7 @@ func _on_inter_failed(_uid: int, err: Dictionary) -> void:
 func _on_rew_loaded(uid: int) -> void:
 	_rew_loading = false
 	_rew_uid = uid
+	_rew_time = Time.get_ticks_msec() / 1000.0
 	rew_status = "hazır"
 	print("[Vlys] AdMob: ödüllü reklam hazır")
 
@@ -203,10 +208,27 @@ func _on_rew_failed(_uid: int, err: Dictionary) -> void:
 # ---------------- Gösterme ----------------
 
 func interstitial_loaded() -> bool:
+	_expire_check()
 	return _inter_uid >= 0 and not _showing
 
 
+## AdMob yüklenen reklamı ~1 saat sonra geçersiz sayar (uzun Sonsuz Mod run'ı): 50 dk'dan eskiyse yenisini yükle
+func _expire_check() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if _inter_uid >= 0 and not _showing and now - _inter_time > EXPIRE:
+		_inter.destroy(_inter_uid)
+		_inter_uid = -1
+		inter_status = "süresi doldu, yenileniyor"
+		_load_inter()
+	if _rew_uid >= 0 and not _showing and now - _rew_time > EXPIRE:
+		_rew.destroy(_rew_uid)
+		_rew_uid = -1
+		rew_status = "süresi doldu, yenileniyor"
+		_load_rew()
+
+
 func rewarded_loaded() -> bool:
+	_expire_check()
 	return _rew_uid >= 0 and not _showing
 
 

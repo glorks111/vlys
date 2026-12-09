@@ -33,13 +33,22 @@ func _ready() -> void:
 	st.shadow_color = Color(0, 0, 0, 0.6)
 	st.shadow_size = 16
 	panel.add_theme_stylebox_override("panel", st)
-	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
+	# Satırlar ekrana sığmazsa kaydırılır (alçak/yatay ekranda Kapat butonu dışarıda kalmasın)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 6)
-	panel.add_child(_rows)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_rows)
+	var fit := func() -> void:
+		scroll.custom_minimum_size = Vector2(620, minf(_rows.get_combined_minimum_size().y, get_viewport_rect().size.y - 60.0))
+	_rows.minimum_size_changed.connect(fit)
+	fit.call_deferred()
 	_build()
 	Events.settings_changed.connect(_on_locale_maybe_changed)
+	Ads.ad_free_changed.connect(_build)   # fiyat geldi / satın alındı
 
 
 func _build() -> void:
@@ -77,6 +86,24 @@ func _build() -> void:
 			UiSound.click()
 			Tutorial.start_run())
 		tut.add_child(tb)
+	if Ads.billing or Ads.ad_free() or GameArgs.has("--iap-test"):   # Reklamları Kaldır (satın alma)
+		var nr := _row(tr("SETTINGS_NO_ADS"))
+		if Ads.ad_free():
+			nr.add_child(UiKit.label(tr("NO_ADS_OWNED"), 22, Color("8ad26a")))
+		else:
+			var price := Ads.ad_free_price()
+			var bb := UiKit.button(tr("NO_ADS_BUY").format({"p": price}) if price != "" else tr("NO_ADS_WAIT"), 22, Vector2(220, 52), Color("3f7a2a"))
+			bb.disabled = price == ""
+			bb.pressed.connect(func() -> void:
+				UiSound.click()
+				Ads.buy_ad_free())
+			nr.add_child(bb)
+		if Ads.billing:
+			var rb := UiKit.button(tr("NO_ADS_RESTORE"), 20, Vector2(150, 52), Color("3f6a8a"))
+			rb.pressed.connect(func() -> void:
+				UiSound.click()
+				Ads.billing.refresh_purchases())
+			nr.add_child(rb)
 	var ad_info := UiKit.label(tr("SETTINGS_AD_STATUS") + ": " + Ads.status_text(), 16, Color("a8b0b8"))
 	ad_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ad_info.custom_minimum_size.x = 600

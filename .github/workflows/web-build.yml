@@ -81,9 +81,11 @@ jobs:
             ~/admob
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: admob-v5.1.0-${{ env.GODOT_VERSION }}-gradle-v1
+          key: admob-v5.1.0-billing-3.3.0-${{ env.GODOT_VERSION }}-gradle-v1
 
       - name: AdMob eklentisini kur (yalnızca Android derlemesi)
+        env:
+          GH_TOKEN: ${{ github.token }}
         # Poing Studios AdMob eklentisi (MIT) repoya konmaz: burada indirilir, Gradle derlemesine AAR + bağımlılık
         # + manifest (APPLICATION_ID) ekler. Oyun kodu eklentinin Android tekillerine doğrudan bağlanır (src/ads/admob_native.gd).
         # Web export bu adımdan ÖNCE yapıldığı için web sürümünde eklenti yoktur (test reklamı ekranı çalışır).
@@ -99,7 +101,20 @@ jobs:
           printf 'const VERSION := "%s"\n' "$ADMOB" > addons/admob/ios/bin/package.gd   # iOS ikilileri indirilmesin
           APP_ID=$(sed -n 's/^app_id="\(.*\)"/\1/p' data/ads/admob.cfg)
           echo "AdMob uygulama kimliği: $APP_ID"
-          printf '\n[admob]\n\ngeneral/android/app_id="%s"\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/admob/plugin.cfg")\n' "$APP_ID" >> project.godot
+          # Google Play satın alma eklentisi (resmi, MIT): "Reklamları Kaldır" (src/ads/play_billing.gd)
+          BILL=3.3.0
+          if [ ! -f ~/admob/billing-$BILL/plugin.cfg ]; then
+            rm -rf /tmp/billz && mkdir -p /tmp/billz
+            for u in $(gh api repos/godot-sdk-integrations/godot-google-play-billing/releases/tags/$BILL --jq '.assets[].browser_download_url' | grep -i '\.zip$'); do
+              wget -q -O /tmp/billz/a.zip "$u" && unzip -q -o /tmp/billz/a.zip -d /tmp/billz/x || true
+            done
+            CFG=$(grep -rl 'name="GodotGooglePlayBilling"' /tmp/billz/x --include plugin.cfg | head -1)
+            [ -n "$CFG" ] || { echo "::error::Play Billing eklentisi bulunamadı"; find /tmp/billz -maxdepth 4 | head -30; exit 1; }
+            rm -rf ~/admob/billing-$BILL && cp -r "$(dirname "$CFG")" ~/admob/billing-$BILL
+          fi
+          cp -r ~/admob/billing-$BILL addons/GodotGooglePlayBilling
+          find addons/GodotGooglePlayBilling -name "*.aar" | head
+          printf '\n[admob]\n\ngeneral/android/app_id="%s"\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg")\n' "$APP_ID" >> project.godot
           sed -i 's/^gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
           grep -q "^gradle_build/compress_native_libraries" export_presets.cfg || sed -i 's/^gradle_build\/export_format=0/gradle_build\/export_format=0\ngradle_build\/compress_native_libraries=true/' export_presets.cfg
           grep -n "use_gradle_build" export_presets.cfg
@@ -150,7 +165,7 @@ jobs:
           test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
           cp build/android/deadwave.apk build/web/deadwave.apk
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
-          if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; fi
+          if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; grep -q "com.android.vending.BILLING" perms.txt || { echo "::error::APK'da BILLING izni yok (satın alma eklentisi eklenmedi)"; grep -iE "billing|error" android.log | head -40; exit 1; }; fi
           if [ -n "$AAPT" ]; then $AAPT dump xmltree build/android/deadwave.apk AndroidManifest.xml > manifest.txt; grep -q "com.google.android.gms.ads.APPLICATION_ID" manifest.txt || { echo "::error::APK'da AdMob APPLICATION_ID yok (reklam eklentisi eklenmedi)"; grep -iE "admob|error" android.log | head -40; exit 1; }; echo "AdMob manifest: tamam"; fi
           unzip -lv build/android/deadwave.apk | sort -k3 -n -r | head -12 || true
           SIZE=$(stat -c %s build/android/deadwave.apk); echo "APK boyutu: $((SIZE/1048576)) MB"

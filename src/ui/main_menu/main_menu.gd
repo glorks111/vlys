@@ -135,6 +135,20 @@ func _chips() -> Control:
 				SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)   # elmas göstergesi tazelensin
 			gift.disabled = false)
 		box.add_child(gift)
+	if Ads.can_buy_ad_free():   # Reklamları Kaldır (satın alma); fiyat Play'den gelince görünür
+		var na := UiKit.button("", 18, Vector2(0, 38), Color("3f7a2a"))
+		na.pressed.connect(func() -> void:
+			UiSound.click()
+			Ads.buy_ad_free())
+		box.add_child(na)
+		var upd := func() -> void:
+			if not is_instance_valid(na):
+				return
+			na.visible = Ads.can_buy_ad_free() and Ads.ad_free_price() != ""
+			na.text = tr("NO_ADS_MENU").format({"p": Ads.ad_free_price()})
+		upd.call()
+		Ads.ad_free_changed.connect(upd)
+		na.tree_exiting.connect(func() -> void: Ads.ad_free_changed.disconnect(upd))
 	return box
 
 

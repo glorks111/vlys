@@ -7,7 +7,8 @@ extends Node
 ## Testlerde (komut satırı argümanı varken) kapalıdır; --ads ile açılır. Reklamsız paket: meta["ad_free"].
 
 # ---- Sıklık ayarları (tek yerden) ----
-const SHOP_EVERY_WAVES := 5      ## dalga arası geçiş reklamı: her 5 dalgada bir (5, 10, 15... dalgadan sonra, mağazadan önce)
+const SHOP_EVERY_WAVES := 5      ## dalga arası geçiş reklamı: her 5 dalgada bir (5, 10, 15, 20. dalgadan sonra, mağazadan önce)
+const ENDLESS_EVERY_WAVES := 3   ## Sonsuz Mod'da her 3 dalgada bir (23, 26, 29...)
 const RUN_END_GAP := 60.0         ## run sonu geçiş reklamı: son reklamdan en az 1 dk sonra
 const FREE_RUNS := 1              ## ilk N run'da zorunlu reklam yok
 const SKIP_AFTER := 5.0           ## geçiş reklamı kaç sn sonra geçilebilir
@@ -16,13 +17,16 @@ const DAILY_GIFTS := 3            ## günlük hediye hakkı
 const DAILY_GIFT_GEMS := 5
 
 signal banner_changed
+signal ad_free_changed
 
 var _last_ad := -1000.0           ## son tam ekran reklamın zamanı (sn, oturum)
 var _layer: CanvasLayer
 var _banner: Control
 var _banner_wanted := false
 var _busy := false
+var _owed := false                ## sırası gelen dalga arası reklamı o an hazır değildi: bir sonraki mağazada gösterilir
 var _native: AdMobNative       ## gerçek AdMob (yalnızca Android, eklenti varsa)
+var billing: PlayBilling       ## Google Play satın alma: Reklamları Kaldır (yalnızca Android, eklenti varsa)
 
 
 func _ready() -> void:
@@ -35,16 +39,57 @@ func _ready() -> void:
 	elif AdMobNative.available():
 		_native = AdMobNative.new()
 		add_child(_native)
+	if PlayBilling.available():
+		billing = PlayBilling.new()
+		billing.changed.connect(ad_free_changed.emit)
+		add_child(billing)
 
 
 ## Tanı metni (Ayarlar > Reklam durumu): neden reklam çıkmadığını telefonda görmek için
 func status_text() -> String:
-	var head := "runs %d · geçiş: her %d dalgada" % [_runs(), SHOP_EVERY_WAVES]
+	var head := "runs %d · geçiş: her %d dalgada (sonsuz %d)" % [_runs(), SHOP_EVERY_WAVES, ENDLESS_EVERY_WAVES]
+	if ad_free():
+		head += " · REKLAMSIZ"
+	if billing:
+		head += " · satın alma: " + billing.status
 	if _native == null:
 		return "AdMob yok (%s) · %s" % ["web/test" if not OS.has_feature("android") else "kapalı", head]
 	return "%s · başlatma: %s · geçiş: %s · ödüllü: %s · %s" % [
 		"TEST" if _native.test_mode else "GERÇEK", "tamam" if _native.initialized else ("sürüyor" if _native._init_started else "bekliyor"),
 		_native.inter_status, _native.rew_status, head]
+
+
+# ---------------- Reklamları Kaldır (satın alma) ----------------
+
+## Satın alma butonu gösterilsin mi? (Play sürümü + henüz alınmamış; testte --iap-test)
+func can_buy_ad_free() -> bool:
+	return not ad_free() and (billing != null or GameArgs.has("--iap-test"))
+
+
+## Buton yazısı için fiyat ("" = henüz Play'den gelmedi)
+func ad_free_price() -> String:
+	if billing:
+		return billing.price
+	return "TEST" if GameArgs.has("--iap-test") else ""
+
+
+## Satın alma ekranını açar. Sonuç Ads.ad_free_changed ile gelir.
+func buy_ad_free() -> bool:
+	if billing:
+		return billing.buy()
+	if GameArgs.has("--iap-test"):   # test: satın alınmış say
+		SaveManager.meta["ad_free"] = true
+		SaveManager.save_meta()
+		print("[Vlys] Test: Reklamları Kaldır satın alındı")
+		on_ad_free()
+		return true
+	return false
+
+
+## Reklamsızlık açıldı: banner kalksın, arayüz yenilensin
+func on_ad_free() -> void:
+	_update_banner()
+	ad_free_changed.emit()
 
 
 func is_native() -> bool:
@@ -89,14 +134,27 @@ func interstitial_ready(placement: String) -> bool:
 		return false
 	if _runs() < FREE_RUNS and not GameArgs.has("--ads"):
 		return false
-	if _native and not _native.interstitial_loaded():
+	var due := GameArgs.has("--ads-now")
+	if placement == "shop":
+		due = due or _owed or shop_ad_due(RunState.wave - 1)   # mağaza açılırken RunState.wave = biten dalga + 1
+	else:
+		due = due or _now() - _last_ad >= RUN_END_GAP
+	if due and _native and not _native.interstitial_loaded():
+		if placement == "shop":
+			_owed = true   # reklam henüz yüklenmedi: hakkı kaybolmasın, sonraki mağazada
+			print("[Vlys] Reklam: geçiş hazır değil (%s), sonraki mağazaya ertelendi" % _native.inter_status)
 		return false
-	if GameArgs.has("--ads-now"):
-		return true
-	if placement == "shop":   # mağaza açılırken RunState.wave = biten dalga + 1
-		var finished := RunState.wave - 1
-		return finished > 0 and finished % SHOP_EVERY_WAVES == 0
-	return _now() - _last_ad >= RUN_END_GAP
+	return due
+
+
+## Bu dalga bittikten sonra mağazadan önce reklam var mı? Ana oyun: her 5 dalga (5..20); Sonsuz: her 3 dalga (23, 26...)
+static func shop_ad_due(finished: int) -> bool:
+	var total := RunState.get_config().total_waves
+	if finished <= 0:
+		return false
+	if finished <= total:
+		return finished % SHOP_EVERY_WAVES == 0
+	return (finished - total) % ENDLESS_EVERY_WAVES == 0
 
 
 ## Uygunsa geçiş reklamı gösterir; bitince döner (await edilebilir).
@@ -104,6 +162,7 @@ func interstitial(placement: String) -> void:
 	if not interstitial_ready(placement):
 		return
 	print("[Vlys] Reklam: geçiş (%s)" % placement)
+	_owed = false
 	await _show_ad(false, placement)
 	_last_ad = _now()
 

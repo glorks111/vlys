@@ -56,7 +56,8 @@
 - Bitti: silah slotları (src/ui/shop/weapon_slots.gd): mağaza / Boss Sandığı / duraklatmada silaha dokun -> tüm özellikler;
   sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - Reklam Aşama 1 BİTTİ (TEST REKLAMI, src/autoload/ads.gd; sıklık sabitleri dosyanın başında): zorunlu geçiş reklamı run sonu (1 dk arayla)
-  + dalga arası mağaza öncesi HER 5 DALGADA BİR (kullanıcı isteği; SHOP_EVERY_WAVES), ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
+  + dalga arası mağaza öncesi HER 5 DALGADA BİR (5..20), Sonsuz Mod'da HER 3 DALGADA BİR (23, 26...; ENDLESS_EVERY_WAVES);
+  reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
 - Reklam Aşama 2 (gerçek AdMob) KURULDU: src/ads/admob_native.gd (Poing AdMob v5.1.0 Android tekillerine doğrudan bağlanır,
@@ -65,5 +66,10 @@
   compress_native_libraries=true; APK ~59 MB, 100 MB sınırı kontrolü). Banner yalnızca web test ekranında (gerçek banner yok).
 - Denge düzeltmesi (oyuncu: 'çok kolay'): malzeme azaldı + yenileme pahalılaştı, ilk boss sandığı Tier II, ulti dalgayla yavaş dolar,
   boss canı oyuncunun ölçülen gerçek hasarına göre (WaveManager.measured_dps, boss_measured_share), Yönetmen +%120.
+- Reklamları Kaldır satın alması (src/ads/play_billing.gd, resmi Godot Google Play Billing v3.3.0 eklentisi CI'da indirilir):
+  Play Console ürün kimliği `remove_ads` (tek seferlik). Alınınca meta["ad_free"] (zorunlu reklam/banner yok, ödüllü bonuslar
+  reklamsız verilir). Ayarlar > Reklamsız + ana menü REKLAMSIZ butonu (fiyat Play'den gelince); GERİ YÜKLE. Test: --iap-test.
+  Satın alma yalnızca Play'den kurulan sürümde çalışır (dahili test kanalı).
+- Sonsuz Mod boss'larında boss aşamasında tek tük zombi (WaveConfig.is_easy_boss_wave).
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

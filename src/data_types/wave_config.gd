@@ -217,8 +217,9 @@ func is_boss_wave(wave: int) -> bool:
 
 
 ## 4. ve 8. dalga gibi ilk boss'lar: boss aşamasında çok az zombi
+## Boss aşamasında tek tük zombi: ilk boss'lar (4, 8) + Sonsuz Mod boss'ları (kullanıcı isteği)
 func is_easy_boss_wave(wave: int) -> bool:
-	return wave in boss_easy_waves
+	return wave in boss_easy_waves or (wave > total_waves and is_boss_wave(wave))
 
 
 func is_final_boss_wave(wave: int) -> bool:

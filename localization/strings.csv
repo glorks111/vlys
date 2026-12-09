@@ -588,3 +588,9 @@ AD_GIFT,GIFT +{n} ({left}),HEDİYE +{n} ({left})
 SETTINGS_PRIVACY,Ad privacy,Reklam gizliliği
 SETTINGS_PRIVACY_OPEN,Options,Seçenekler
 SETTINGS_AD_STATUS,Ad status,Reklam durumu
+SETTINGS_NO_ADS,No ads,Reklamsız
+NO_ADS_BUY,REMOVE ADS {p},REKLAMLARI KALDIR {p}
+NO_ADS_WAIT,Loading price...,Fiyat yükleniyor...
+NO_ADS_OWNED,Purchased: no ads,Satın alındı: reklam yok
+NO_ADS_RESTORE,RESTORE,GERİ YÜKLE
+NO_ADS_MENU,NO ADS {p},REKLAMSIZ {p}
