@@ -146,3 +146,5 @@ Godot 4.5+ ile `project.godot` dosyasını açın, F5'e basın. İlk açılışt
 Çıktı: `build/trailer/deadwave_trailer_16x9.mp4` (YouTube/mağaza) ve `deadwave_trailer_9x16.mp4` (Shorts/Reels/TikTok).
 Sahne/zaman çizelgesi `main.js` içindeki `TL` dizisinde; ses oyunun kendi müzik ve efektlerinden miksleniyor.
 Kontrol kareleri: `node render.js --format landscape --stills 3,13.6,49`.
+
+- Seslendirme: `tools/trailer/voices/*.wav` (Piper Türkçe TTS ile `tools/trailer/gen_voices.py` üretir; kasap/asker perdesi düşürülmüş). Sesleri değiştirince `node tools/trailer/render.js --film story [--cut short] [--format portrait] --mix-only`; müzik replik sırasında otomatik kısılır.

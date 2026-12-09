@@ -518,7 +518,7 @@ export default function (A) {
       const h = this.h = addToStage(sChar('courier'), 8.0, 20, PI / 2);
       this.pz = sWeapon('pizza'); stage.add(this.pz);
       this.ph = sWeapon('phone'); h.handL.add(this.ph); this.ph.position.set(0, -.05, .06); this.ph.rotation.x = PI / 2;
-      cue(.75, 'pickup', .5); cue(1.0, 'pickup', .4); cue(1.9, 'deny', .4);
+      cue(.75, 'pickup', .5); cue(1.0, 'pickup', .4); cue(1.9, 'deny', .4); cue(2.4, 'voice:kurye_1', 1);
     },
     update(lt, ST) {
       const h = this.h; resetPose(h); stance(h, lt, .2); h.wpn.visible = false;

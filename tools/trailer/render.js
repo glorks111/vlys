@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'build', 'trailer');
@@ -63,12 +63,21 @@ async function mixAudio(cues, music, dur, videoPath, finalPath) {
   const f = [], labels = [];
   let idx = 1;
   const A = 'aformat=sample_rates=44100:channel_layouts=stereo';
+  // Seslendirme sırasında müziği kıs (ducking)
+  const duck = [];
+  for (const [t, name] of cues) {
+    if (!name.startsWith('voice:')) continue;
+    const vf = findVoice(name.slice(6)); if (!vf) continue;
+    const d = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', vf]).toString());
+    duck.push(`between(t,${(t - 0.15).toFixed(2)},${(t + d + 0.2).toFixed(2)})`);
+  }
+  const DUCK = duck.length ? `,volume='if(${duck.join('+')},0.4,1)':eval=frame` : '';
   for (const m of music) {
     const file = m.gen ? await genSound(m.gen) : path.join(AUDIO, m.file);
     if (m.loop || m.gen) inputs.push('-stream_loop', '-1');
     inputs.push('-i', file);
     const fin = m.fin ? `,afade=t=in:d=${m.fin}` : '', fout = m.fout ? `,afade=t=out:st=${(m.dur - m.fout).toFixed(3)}:d=${m.fout}` : '';
-    f.push(`[${idx}:a]${A},atrim=${m.from || 0}:${((m.from || 0) + m.dur).toFixed(3)},asetpts=PTS-STARTPTS${fin}${fout},volume=${m.vol},adelay=${Math.round(m.at * 1000)}:all=1[m${idx}]`);
+    f.push(`[${idx}:a]${A},atrim=${m.from || 0}:${((m.from || 0) + m.dur).toFixed(3)},asetpts=PTS-STARTPTS${fin}${fout},volume=${m.vol},adelay=${Math.round(m.at * 1000)}:all=1${DUCK}[m${idx}]`);
     labels.push(`[m${idx}]`); idx++;
   }
   for (const [t, name, vol] of cues) {
