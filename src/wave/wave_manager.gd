@@ -445,7 +445,7 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 		hp = maxf(hp, real * config.boss_measured_share * data.boss_ttk * RunState.get_danger().enemy_hp_multiplier)
 		print("[Vlys] Boss canı: %d | ölçülen gerçek dps %d" % [int(hp), int(real)])
 		if test_boss_hp_scale < 1.0:   # test: ölçekle ve oyuncunun ~10 sn'de kesebileceği cana sınırla
-			hp = minf(hp * test_boss_hp_scale, maxf(pdps, 15.0) * 10.0)
+			hp = minf(hp * test_boss_hp_scale, maxf(pdps, 40.0) * 10.0)   # tek vuruşta ölmesin (klon testi)
 		hp_mult = hp / maxf(data.max_hp, 1.0)
 	else:
 		hp_mult *= event_hp_mult * director.hp_mult()
