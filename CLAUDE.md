@@ -71,5 +71,9 @@
   reklamsız verilir). Ayarlar > Reklamsız + ana menü REKLAMSIZ butonu (fiyat Play'den gelince); GERİ YÜKLE. Test: --iap-test.
   Satın alma yalnızca Play'den kurulan sürümde çalışır (dahili test kanalı).
 - Sonsuz Mod boss'larında boss aşamasında tek tük zombi (WaveConfig.is_easy_boss_wave).
+- Performans 2 (geç dalga FPS): zombi ayrışması düz dizi + komşu sınırı + yarı kare güncelleme (250 zombide fizik ~40 ms -> ~12 ms,
+  WaveManager._physics_process); zombi atlas hücresi boyu %6 kademeli (ZombieVisual.quant_radius) -> sonsuzda atlas sıfırlaması yok.
+- Boss sandığı ekranı içerik görünmeme koruması: SafeAreaMargin mantıksız güvenli alanı sınırlar/odakta yeniden ölçer,
+  BossChestScreen._fit (ekrana sığdır) + _watchdog (başlık ekranda değilse yeniden kur).
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

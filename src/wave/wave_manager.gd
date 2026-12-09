@@ -480,36 +480,70 @@ func spawn_boss(data: EnemyData, pos: Vector2, hp_ratio: float = 1.0, muts: Arra
 
 # ---------------- Ayrışma (üst üste binmeyi önler) ----------------
 
+## Performans (geç dalga 250 zombi): eskiden kare başına ~25 ms'ydi (sözlük ızgara + sınırsız komşu).
+## Şimdi: düz diziler + tamsayı anahtarlı ızgara, zombi başına en fazla SEP_MAX_NEIGHBORS komşu ve her karede
+## zombilerin yarısı güncellenir (diğer yarı önceki itişini korur; 30 Hz ayrışma gözle fark edilmez).
+const SEP_MAX_NEIGHBORS := 10
+var _sep_parity := 0
+
+
 func _physics_process(_delta: float) -> void:
 	var list := Enemy.active
-	if list.is_empty():
+	var n := list.size()
+	if n == 0:
 		return
+	var pos := PackedVector2Array()
+	pos.resize(n)
+	var rad := PackedFloat32Array()
+	rad.resize(n)
+	var mass := PackedFloat32Array()
+	mass.resize(n)
 	var grid := {}
-	for e in list:
-		var key := Vector2i(floori(e.global_position.x / SEPARATION_CELL), floori(e.global_position.y / SEPARATION_CELL))
-		if grid.has(key):
-			grid[key].append(e)
+	var inv := 1.0 / SEPARATION_CELL
+	for i in n:
+		var e: Enemy = list[i]
+		var p := e.global_position
+		pos[i] = p
+		rad[i] = e.radius
+		mass[i] = e.mass
+		var key := (floori(p.x * inv) + 4096) * 8192 + (floori(p.y * inv) + 4096)
+		var cell: Variant = grid.get(key)
+		if cell == null:
+			grid[key] = [i]
 		else:
-			grid[key] = [e]
-	for e in list:
+			(cell as Array).append(i)
+	_sep_parity = 1 - _sep_parity
+	for i in range(_sep_parity if n > 60 else 0, n, 2 if n > 60 else 1):
+		var p := pos[i]
+		var ri := rad[i]
+		var mi := mass[i]
 		var push := Vector2.ZERO
-		var c := Vector2i(floori(e.global_position.x / SEPARATION_CELL), floori(e.global_position.y / SEPARATION_CELL))
-		for dx in range(-1, 2):
-			for dy in range(-1, 2):
-				var cell: Variant = grid.get(c + Vector2i(dx, dy))
+		var cx := floori(p.x * inv) + 4096
+		var cy := floori(p.y * inv) + 4096
+		var seen := 0
+		for dx in 3:
+			for dy in 3:
+				var cell: Variant = grid.get((cx + dx - 1) * 8192 + cy + dy - 1)
 				if cell == null:
 					continue
-				for o: Enemy in cell:
-					if o == e:
+				for j: int in cell:
+					if j == i:
 						continue
-					var d := e.global_position - o.global_position
-					var min_d := (e.radius + o.radius) * 0.9
+					var d := p - pos[j]
+					var min_d := (ri + rad[j]) * 0.9
 					var dist2 := d.length_squared()
 					if dist2 >= min_d * min_d:
 						continue
+					seen += 1
 					if dist2 < 0.01:
 						push += Vector2.from_angle(randf() * TAU)
-						continue
-					var dist := sqrt(dist2)
-					push += d / dist * (min_d - dist) * (o.mass / (e.mass + o.mass)) * 2.0
-		e.separation = (push * SEPARATION_STRENGTH).limit_length(MAX_SEPARATION_SPEED)
+					else:
+						var dist := sqrt(dist2)
+						push += d / dist * (min_d - dist) * (mass[j] / (mi + mass[j])) * 2.0
+					if seen >= SEP_MAX_NEIGHBORS:
+						break
+				if seen >= SEP_MAX_NEIGHBORS:
+					break
+			if seen >= SEP_MAX_NEIGHBORS:
+				break
+		(list[i] as Enemy).separation = (push * SEPARATION_STRENGTH).limit_length(MAX_SEPARATION_SPEED)

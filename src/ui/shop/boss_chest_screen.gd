@@ -14,6 +14,8 @@ var _sub: Label
 var _skip: Button
 var _ad_reroll: Button
 var _slots: WeaponSlots
+var _root: VBoxContainer
+var _margin: SafeAreaMargin
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var margin := SafeAreaMargin.new()
+	_margin = margin
 	margin.extra_margin = 8
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
@@ -34,6 +37,8 @@ func _ready() -> void:
 	root.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_theme_constant_override("separation", 8)
 	center.add_child(root)
+	_root = root
+	root.minimum_size_changed.connect(_fit.call_deferred)
 	var head := HBoxContainer.new()
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	head.add_theme_constant_override("separation", 18)
@@ -77,6 +82,39 @@ func open() -> void:
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
 	Sfx.play(&"level_up", 0.0, 0.8)
+	_fit.call_deferred()
+	_watchdog()
+
+
+## İçerik ekrandan büyükse (çok slot, uzun açıklama) ekrana sığacak kadar küçült
+func _fit() -> void:
+	if not is_inside_tree():
+		return
+	var avail := get_viewport_rect().size - Vector2(24, 24)
+	var need := _root.get_combined_minimum_size()
+	var k := minf(1.0, minf(avail.x / maxf(need.x, 1.0), avail.y / maxf(need.y, 1.0)))
+	_root.pivot_offset = need * 0.5
+	_root.scale = Vector2(k, k)
+
+
+## Telefonda bir kez sandık ekranı karartmayla açılıp içerik görünmedi (ekran dışına itilmiş). Açıldıktan
+## sonra başlık ekranda değilse güvenli alan sıfırlanır ve yeniden yerleştirilir.
+func _watchdog() -> void:
+	await get_tree().create_timer(0.6, true, false, true).timeout
+	if not visible or not is_inside_tree():
+		return
+	var screen := get_viewport_rect()
+	if screen.encloses(_title.get_global_rect()) and _cards.get_child_count() > 0:
+		return
+	print("[Vlys] Boss sandığı ekranı: içerik görünmüyor (başlık %s, kart %d) -> yeniden kuruluyor" % [str(_title.get_global_rect()), _cards.get_child_count()])
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		_margin.add_theme_constant_override(side, 8)
+	if _cards.get_child_count() == 0:
+		if _offers.is_empty():
+			_offers = ShopLogic.boss_chest_offers(RunState.wave)
+		_build_cards()
+	_fit()
+	modulate.a = 1.0
 
 
 ## Test/bot: alınabilen ilk teklifi seçer

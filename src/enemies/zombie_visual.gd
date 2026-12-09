@@ -20,6 +20,12 @@ const BAKE := 2.0   ## atlas çözünürlük katı (yakınlaştırmada keskin ka
 
 
 ## Atlas hücresi piksel boyutu sınırlı kalsın: küçük zombiler 2x, büyükler (boss) ~1x
+## Atlas için boy kademesi (%6 adım)
+static func quant_radius(r: float) -> float:
+	r = maxf(r, 2.0)
+	return pow(1.06, roundf(log(r) / log(1.06)))
+
+
 static func bake_scale(r: float) -> float:
 	return clampf(64.0 / maxf(r, 1.0), 1.0, BAKE)
 const PREMULT := preload("res://src/core/premult_material.tres")
@@ -72,9 +78,12 @@ func refresh() -> void:
 	if baking or _sprite == null:
 		queue_redraw()
 		return
-	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(radius * 10.0), outline_width, int(DrawUtil.shading)]
-	var bs := bake_scale(radius)
-	var half := Vector2(radius * 2.2 + 8.0, radius * 2.4 + 8.0) * bs
+	# Performans: boy %6'lık kademelere yuvarlanır, aradaki fark sprite ölçeğiyle verilir. Eskiden her 0,1 px
+	# boy farkı ayrı atlas hücresiydi; sonsuz modda atlas sürekli dolup yeniden çiziliyordu (takılma).
+	var rq := quant_radius(radius)
+	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(rq * 10.0), outline_width, int(DrawUtil.shading)]
+	var bs := bake_scale(rq)
+	var half := Vector2(rq * 2.2 + 8.0, rq * 2.4 + 8.0) * bs
 	_cells.clear()
 	_retry_t = 0.0
 	for i in 2:
@@ -85,7 +94,7 @@ func refresh() -> void:
 			painter.baking = true
 			painter.species = species
 			painter.main_color = main_color
-			painter.radius = radius
+			painter.radius = rq
 			painter.outline_width = outline_width
 			c = SpriteBaker.cell(k, half, painter.bake_paint.bind(i, bs), painter)
 		if c.is_empty():   # atlas boş ve dolu olamaz; yine de güvenli taraf
@@ -95,7 +104,7 @@ func refresh() -> void:
 			_retry_t = 2.2
 		_cells.append(c)
 	SpriteBaker.apply(_sprite, _cells[_frame])
-	_sprite.scale = Vector2(facing, 1.0) / bs
+	_sprite.scale = Vector2(facing, 1.0) * (radius / rq) / bs
 	queue_redraw()
 
 
