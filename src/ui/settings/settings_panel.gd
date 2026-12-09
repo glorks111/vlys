@@ -35,20 +35,27 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", st)
 	center.add_child(panel)
 	# Satırlar ekrana sığmazsa kaydırılır (alçak/yatay ekranda Kapat butonu dışarıda kalmasın)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
+	outer.add_child(scroll)
+	# Kapat butonu kaydırma alanının DIŞINDA: her zaman görünür
+	var close := ApocalypseButton.make(tr("BTN_CLOSE"), ApocalypseButton.Icon.NONE)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close)
+	outer.add_child(close)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 6)
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_rows)
 	var fit := func() -> void:
-		scroll.custom_minimum_size = Vector2(620, minf(_rows.get_combined_minimum_size().y, get_viewport_rect().size.y - 60.0))
+		scroll.custom_minimum_size = Vector2(620, minf(_rows.get_combined_minimum_size().y, get_viewport_rect().size.y - 60.0 - close.get_combined_minimum_size().y - 8.0))
 	_rows.minimum_size_changed.connect(fit)
 	fit.call_deferred()
 	_build()
 	Events.settings_changed.connect(_on_locale_maybe_changed)
-	Ads.ad_free_changed.connect(_build)   # fiyat geldi / satın alındı
 
 
 func _build() -> void:
@@ -86,37 +93,11 @@ func _build() -> void:
 			UiSound.click()
 			Tutorial.start_run())
 		tut.add_child(tb)
-	if Ads.billing or Ads.ad_free() or GameArgs.has("--iap-test"):   # Reklamları Kaldır (satın alma)
-		var nr := _row(tr("SETTINGS_NO_ADS"))
-		if Ads.ad_free():
-			nr.add_child(UiKit.label(tr("NO_ADS_OWNED"), 22, Color("8ad26a")))
-		else:
-			var price := Ads.ad_free_price()
-			var bb := UiKit.button(tr("NO_ADS_BUY").format({"p": price}) if price != "" else tr("NO_ADS_WAIT"), 22, Vector2(220, 52), Color("3f7a2a"))
-			bb.disabled = price == ""
-			bb.pressed.connect(func() -> void:
-				UiSound.click()
-				Ads.buy_ad_free())
-			nr.add_child(bb)
-		if Ads.billing:
-			var rb := UiKit.button(tr("NO_ADS_RESTORE"), 20, Vector2(150, 52), Color("3f6a8a"))
-			rb.pressed.connect(func() -> void:
-				UiSound.click()
-				Ads.billing.refresh_purchases())
-			nr.add_child(rb)
-	var ad_info := UiKit.label(tr("SETTINGS_AD_STATUS") + ": " + Ads.status_text(), 16, Color("a8b0b8"))
-	ad_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ad_info.custom_minimum_size.x = 600
-	_rows.add_child(ad_info)
 	if Ads.is_native() and Ads._native.privacy_options_required():   # AB: reklam izinlerini değiştirme (zorunlu)
 		var pr := _row(tr("SETTINGS_PRIVACY"))
 		var pb := UiKit.button(tr("SETTINGS_PRIVACY_OPEN"), 24, Vector2(220, 52), Color("3f6a8a"))
 		pb.pressed.connect(func() -> void: Ads._native.show_privacy_options())
 		pr.add_child(pb)
-	var close := ApocalypseButton.make(tr("BTN_CLOSE"), ApocalypseButton.Icon.NONE)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close.pressed.connect(_close)
-	_rows.add_child(close)
 
 
 func _row(title: String) -> HBoxContainer:
