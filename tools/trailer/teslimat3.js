@@ -898,7 +898,7 @@ export default async function (A) {
   // 12 — hazırlık: hızlı yakın planlar
   def('prep', 8.8, [[.9, 'l19', 'zeynep'], [6.9, 'l20', 'riza']], {
     enter() {
-      this.R = shopCast(); const R = this.R;
+      this.R = shopCast(); const R = this.R; { const e = R.efe; e.handR.remove(e.wpn); e.wpn = CK.weapon('slingshot'); e.handR.add(e.wpn); }
       this.cuts = [0, 1.4, 2.6, 3.8, 5.0, 6.4];
       cue(0, 'swing', .4); cue(.3, 'hit_metal', .5); cue(.7, 'hit_metal', .5); cue(1.45, 'chainsaw', .35); cue(2.65, 'pickup', .7); cue(2.8, 'shield', .5); cue(3.85, 'hit_metal', .8); cue(5.05, 'gen:twang', .7); cue(0, 'gen:candle', .4);
       burst(.25, IS(-2.6, -.9).setY(1.2), { n: 40, color: [1, .7, .3], spd: 3, grav: 6, life: .5, size: .03 }); burst(.65, IS(-2.6, -.9).setY(1.2), { n: 40, color: [1, .7, .3], spd: 3, grav: 6, life: .5, size: .03 });
@@ -915,7 +915,7 @@ export default async function (A) {
       else if (c === 1) { const h = R.can; h.torso.rotation.x = 0; h.armR.rotation.set(-1.4, 0, 0); h.foreR.rotation.x = -.3; h.wpn.userData.bit.rotation.y = lt * 60; const p = wp('can'); cam = p.clone().add(V(.3, .1, .45)); look = p; }
       else if (c === 2) { const h = R.zeynep; h.torso.rotation.x = 0; h.armR.rotation.set(-1.2, 0, .2); h.foreR.rotation.x = -.8; const v = h.wpn.userData.vial; v.position.y = .085 + (1 - smooth(0, .3, lc)) * .12; const p = wp('zeynep'); cam = p.clone().add(V(.35, .15, .3)); look = p; }
       else if (c === 3) { const h = R.riza; h.armR.rotation.set(-1.1, 0, .2); h.foreR.rotation.x = -.9; h.wpn.userData.bolt.position.z = .06 - Math.sin(clamp(lc / .4) * PI) * .05; const p = wp('riza'); cam = p.clone().add(V(.35, .12, -.3)); look = p; }
-      else if (c === 4) { const h = R.efe; h.wpn.visible = true; h.armR.rotation.set(-1.6, 0, .1); h.foreR.rotation.x = -1.4; h.head.rotation.x = .1; expr(h, 'focus'); const b = h.wpn.userData.band; b.position.z = -lerp(0, .18, smooth(0, .6, lc)); [cam, look] = faceCam(h, .85, .25); f = fov(36, 46); dof = { focus: .85, ap: .008, max: .01 }; }
+      else if (c === 4) { const h = R.efe; h.wpn.visible = true; h.armR.rotation.set(-1.6, 0, .1); h.foreR.rotation.x = -1.4; h.head.rotation.x = .1; expr(h, 'focus'); const b = h.wpn.userData.band; if (b) b.position.z = -lerp(0, .18, smooth(0, .6, lc)); [cam, look] = faceCam(h, .85, .25); f = fov(36, 46); dof = { focus: .85, ap: .008, max: .01 }; }
       else { cam = IS(1.2, 3.5).setY(1.6); look = IS(-.5, -.5).setY(1.3); f = fov(56, 70); dof = null; for (const k of ['hasan', 'can', 'zeynep', 'riza']) R[k].g.lookAt(IS(1.2, 3.5)); expr(R.riza, 'smirk'); R.riza.st.cigLit = 0; }
       setCam(cam, look, f, VERT ? .95 : 1); setFocus(IS(0, 0));
       return { rain: false, fog: .012, grade: 'warm', focus: IS(0, 0), palName: 'interior', dof, flashCuts: this.cuts.slice(1) };
