@@ -1653,6 +1653,7 @@ function montOverlay(t) {
 }
 
 let curKey = null, cur = null, frame = 0;
+const POST = { fn: null }; // film kendi son işlemesini (bloom, renk) kurabilir
 function renderFrame(t) {
   const r = FILM.resolve(t);
   if (r.key !== curKey) {
@@ -1673,12 +1674,12 @@ function renderFrame(t) {
   if (!info.noFire) ambientFx(t, info.focus || V(), info.ember ?? 160);
   flushLights();
   pFlush(PADD); pFlush(PNRM);
-  renderer.render(scene, camera);
+  if (POST.fn) POST.fn(info, r); else renderer.render(scene, camera);
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(glCanvas, 0, 0);
   if (cur.overlay) cur.overlay(r.lt);
   FILM.overlay(t, r);
-  postFx(t, frame++);
+  if (!FILM.noPostFx) postFx(t, frame); frame++;
   return out.toDataURL('image/jpeg', 0.92);
 }
 const PROMO = {
@@ -1730,12 +1731,12 @@ const API = {
   burst, blood, decal, flash, shake, boom, proj, arc, tracer, pool, cue, pAdd, PADD, PNRM, stage, fxGroup,
   makeHuman, resetPose, walk, stance, makeZombie, zombiePose, weapon, buildChar, heroIdle, CH, addToStage, faceY,
   zState, zAt, updZombie, mkZ, txt, slam, fitSize, font, ctx, makeChest, makeBoss, car, lamp,
-  clearStage: () => { clearStage(); fxReset(); SEED = 1; }, cues: () => CUES_LOCAL,
+  clearStage: () => { clearStage(); fxReset(); SEED = 1; }, cues: () => CUES_LOCAL, POST, postFx, glCanvas, fxEval, shakeAt,
 };
 window.READY = (async () => {
   await Promise.all(['Anton', 'BlackOps', 'Oswald'].map(f => document.fonts.load(`40px ${f}`)));
   const film = P.get('film');
-  if (film && film !== 'promo') { const m = await import(`./${film}.js`); FILM = m.default(API); }
+  if (film && film !== 'promo') { const m = await import(`./${film}.js`); FILM = await m.default(API); }
   window.DURATION = FILM.dur;
   return true;
 })();

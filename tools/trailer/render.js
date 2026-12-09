@@ -41,6 +41,13 @@ const GEN = {
   rumble: 'anoisesrc=d=5:c=brown:a=0.9:r=44100,lowpass=f=160,afade=t=in:d=1.5',
   siren: "aevalsrc='0.12*sin(2*PI*680*t+380*sin(2*PI*0.35*t))':s=44100:d=4,lowpass=f=1800,aecho=0.8:0.7:300:0.4",
   thunks: "aevalsrc='0.9*sin(2*PI*58*t)*exp(-22*mod(t,0.17))*lt(t,2.1)':s=44100:d=2.4",
+  doorbell: "aevalsrc='0.35*sin(2*PI*660*t)*exp(-4*t)*lt(t,0.55)+0.35*sin(2*PI*523*t)*exp(-4*(t-0.55))*gte(t,0.55)':s=44100:d=1.8",
+  scooter: "aevalsrc='0.22*sin(2*PI*(70+8*sin(2*PI*0.3*t))*t)*(0.55+0.45*sin(2*PI*35*t))+0.05*sin(2*PI*140*t)':s=44100:d=20,lowpass=f=900",
+  growl: 'anoisesrc=d=8:c=brown:a=0.8:r=44100,lowpass=f=280,tremolo=f=6:d=0.8,afade=t=in:d=2',
+  twang: "aevalsrc='0.6*sin(2*PI*(210-90*t)*t)*exp(-10*t)':s=44100:d=0.5",
+  tick: "aevalsrc='0.9*sin(2*PI*1700*t)*exp(-70*t)+0.5*sin(2*PI*420*t)*exp(-30*t)':s=44100:d=0.4",
+  traffic: 'anoisesrc=d=20:c=brown:a=0.35:r=44100,lowpass=f=420',
+  candle: 'anoisesrc=d=14:c=pink:a=0.05:r=44100,lowpass=f=900',
 };
 async function genSound(name) {
   const dir = path.join(OUT, 'gen'); fs.mkdirSync(dir, { recursive: true });
@@ -48,8 +55,9 @@ async function genSound(name) {
   if (!fs.existsSync(file)) await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', GEN[name], '-ac', '2', file]);
   return file;
 }
+let VOICE_DIR = 'voices';
 function findVoice(id) {
-  for (const ext of ['wav', 'mp3', 'm4a', 'ogg']) { const f = path.join(__dirname, 'voices', `${id}.${ext}`); if (fs.existsSync(f)) return f; }
+  for (const ext of ['wav', 'mp3', 'm4a', 'ogg']) { const f = path.join(__dirname, VOICE_DIR, `${id}.${ext}`); if (fs.existsSync(f)) return f; }
   return null;
 }
 // Varsayılan (tanıtım) müzik planı
@@ -116,6 +124,7 @@ async function mixAudio(cues, music, dur, videoPath, finalPath) {
     const DUR = await page.evaluate(() => window.DURATION);
     const NAME = (await page.evaluate(() => window.FILM_NAME)) || 'deadwave_trailer';
     const MUSIC = (await page.evaluate(() => window.MUSIC)) || PROMO_MUSIC;
+    VOICE_DIR = (await page.evaluate(() => window.VOICE_DIR)) || 'voices';
     if (args.stills) {
       for (const t of String(args.stills).split(',').map(Number)) {
         // sahne durumu sıralı kurulduğu için kareden biraz önce başla
