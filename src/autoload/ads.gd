@@ -7,7 +7,7 @@ extends Node
 ## Testlerde (komut satırı argümanı varken) kapalıdır; --ads ile açılır. Reklamsız paket: meta["ad_free"].
 
 # ---- Sıklık ayarları (tek yerden) ----
-const SHOP_EVERY_WAVES := 5      ## dalga arası geçiş reklamı: her 5 dalgada bir (5, 10, 15, 20. dalgadan sonra, mağazadan önce)
+const SHOP_EVERY_WAVES := 4      ## dalga arası geçiş reklamı: her 4 dalgada bir (4, 8, 12, 16, 20. dalgadan sonra, mağazadan önce)
 const ENDLESS_EVERY_WAVES := 3   ## Sonsuz Mod'da her 3 dalgada bir (23, 26, 29...)
 const RUN_END_GAP := 60.0         ## run sonu geçiş reklamı: son reklamdan en az 1 dk sonra
 const FREE_RUNS := 1              ## ilk N run'da zorunlu reklam yok
@@ -147,7 +147,7 @@ func interstitial_ready(placement: String) -> bool:
 	return due
 
 
-## Bu dalga bittikten sonra mağazadan önce reklam var mı? Ana oyun: her 5 dalga (5..20); Sonsuz: her 3 dalga (23, 26...)
+## Bu dalga bittikten sonra mağazadan önce reklam var mı? Ana oyun: her 4 dalga (4, 8, 12, 16, 20); Sonsuz: her 3 dalga (23, 26...)
 static func shop_ad_due(finished: int) -> bool:
 	var total := RunState.get_config().total_waves
 	if finished <= 0:

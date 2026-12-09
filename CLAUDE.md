@@ -56,7 +56,7 @@
 - Bitti: silah slotları (src/ui/shop/weapon_slots.gd): mağaza / Boss Sandığı / duraklatmada silaha dokun -> tüm özellikler;
   sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - Reklam Aşama 1 BİTTİ (TEST REKLAMI, src/autoload/ads.gd; sıklık sabitleri dosyanın başında): zorunlu geçiş reklamı run sonu (1 dk arayla)
-  + dalga arası mağaza öncesi HER 5 DALGADA BİR (5..20), Sonsuz Mod'da HER 3 DALGADA BİR (23, 26...; ENDLESS_EVERY_WAVES);
+  + dalga arası mağaza öncesi HER 4 DALGADA BİR (4, 8, 12, 16, 20), Sonsuz Mod'da HER 3 DALGADA BİR (23, 26...; ENDLESS_EVERY_WAVES);
   reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run reklamsız; banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
