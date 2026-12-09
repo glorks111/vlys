@@ -140,3 +140,9 @@ Godot 4.5+ ile `project.godot` dosyasını açın, F5'e basın. İlk açılışt
   Kilitler meta istatistiklere bağlı; test sürecinde `GameConst.TEST_UNLOCK_ALL = true`.
 - **Zorluk:** 30 dalga (`data/difficulty/wave_config.tres`): can, hasar, düşman bütçesi ve artık **hız** da her dalga artar.
 - Test argümanları: `--auto` (seçim + mağaza otomatik), `--auto-stats`, `--character=<id>`, `--test-wave=N`, `--god`.
+
+## Fragman (tools/trailer)
+60 sn 3D oyun içi sinematik: `cd tools/trailer && npm i && node render.js`.
+Çıktı: `build/trailer/deadwave_trailer_16x9.mp4` (YouTube/mağaza) ve `deadwave_trailer_9x16.mp4` (Shorts/Reels/TikTok).
+Sahne/zaman çizelgesi `main.js` içindeki `TL` dizisinde; ses oyunun kendi müzik ve efektlerinden miksleniyor.
+Kontrol kareleri: `node render.js --format landscape --stills 3,13.6,49`.

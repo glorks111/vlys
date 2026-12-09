@@ -1,0 +1,12 @@
+{
+  "name": "deadwave-trailer",
+  "private": true,
+  "description": "Deadwave: Zombie Arena 60 sn 3D oyun içi sinematik (Three.js + headless Chromium + ffmpeg)",
+  "scripts": {
+    "render": "node render.js",
+    "stills": "node render.js --stills 3,9,13.6,36.9,43,49,52.6,58.6"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
