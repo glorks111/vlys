@@ -82,6 +82,8 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: admob-v5.1.0-billing-3.3.0-${{ env.GODOT_VERSION }}-gradle-v1
+          restore-keys: |
+            admob-v5.1.0-
 
       - name: AdMob eklentisini kur (yalnızca Android derlemesi)
         env:
@@ -161,7 +163,13 @@ jobs:
           printf '[preset.1]\n\nscript_encryption_key=""\n\n[preset.1.options]\n\nkeystore/release="%s"\nkeystore/release_user="%s"\nkeystore/release_password="%s"\n' "$KS" "$ALIAS" "$PASS" > .godot/export_credentials.cfg
           echo "Java: $JAVA_HOME_17_X64 / $JAVA_HOME"
           mkdir -p build/android
-          timeout 1500 ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
+          # Maven Central bazen 429 (hız sınırı) verir: bekleyip en fazla 3 kez dene
+          for try in 1 2 3; do
+            timeout 1500 ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
+            [ -f build/android/deadwave.apk ] && break
+            grep -q "status code 429" android.log || break
+            echo "Maven 429: $((try * 90)) sn bekleniyor ($try/3)"; sleep $((try * 90))
+          done
           test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
           cp build/android/deadwave.apk build/web/deadwave.apk
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
