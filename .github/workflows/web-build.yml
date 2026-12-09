@@ -410,6 +410,14 @@ jobs:
           curl -s -m 20 -w "\nHTTP %{http_code}\n" -X POST "$URL/rest/v1/scores" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
             -d '[{"name":"ci","hero":"butcher","danger":9,"wave":1,"kills":1,"bosses":0,"score":1,"time":1,"ver":"ci","week":"W0"}]' | tee online_week.txt
           if grep -q "HTTP 400" online_week.txt; then echo "::warning::Supabase tablosunda week sütunu yok: haftalık dünya sıralaması için docs/SIRALAMA.md'deki tek satırlık SQL çalıştırılmalı"; fi
+          # ülke sıralaması için "country" sütunu (docs/SIRALAMA.md): 401 = var, 400 = yok (skorlar ülkesiz gider, Ülkem sekmesi kapalı yazar)
+          curl -s -m 20 -w "\nHTTP %{http_code}\n" -X POST "$URL/rest/v1/scores" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+            -d '[{"name":"ci","hero":"butcher","danger":9,"wave":1,"kills":1,"bosses":0,"score":1,"time":1,"ver":"ci","country":"TR"}]' | tee online_country.txt
+          if grep -q "HTTP 400" online_country.txt; then echo "::warning::Supabase tablosunda country sütunu yok: ülke sıralaması için docs/SIRALAMA.md'deki SQL çalıştırılmalı"; fi
+          # sezon süzgeci + sayım (Content-Range) okunabiliyor mu
+          M=$(date -u +%Y-%m); N=$(date -u -d "$(date -u +%Y-%m-01) +1 month" +%Y-%m)
+          curl -s -m 20 -D - -o /dev/null "$URL/rest/v1/scores?select=score&limit=1&and=(created_at.gte.$M-01,created_at.lt.$N-01)" -H "apikey: $KEY" -H "Prefer: count=exact" | tee online_season.txt
+          grep -qi "content-range" online_season.txt || echo "::warning::Sezon sayımı okunamadı (Content-Range yok)"
 
       - name: "Duman testi 12 (Sonsuz Mod gerçek arayüzle - boss, sandık, mağaza; takılma/siyah ekran yok)"
         run: |
@@ -468,6 +476,12 @@ jobs:
             --fixed-fps 60 --quit-after 2500 res://src/game/game.tscn -- --test-wave=3 --auto --god --end-after-wave --character=courier 2>&1 | grep "\[Vlys\] Sıralama" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/meta/leaderboard_screen.tscn -- --shot=$S/rank.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 200 res://src/ui/meta/leaderboard_screen.tscn -- --rank-tab=season --shot=$S/rank_season.png@180 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 200 res://src/ui/meta/leaderboard_screen.tscn -- --rank-tab=country --shot=$S/rank_country.png@180 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --season-reward=7:240 --shot=$S/season_dialog.png@100 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=0 --shot=$S/market0.png@70 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \

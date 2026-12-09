@@ -104,6 +104,10 @@ func _ready() -> void:
 	_intro(logo)
 	if NickDialog.needed():   # ilk açılış: sıralamada görünecek takma ad
 		add_child(NickDialog.new())
+	# biten sezonun ödülü (ayda bir kez; dünya sırası sorulur)
+	Season.check_rewards(func(summary: Dictionary) -> void:
+		if is_inside_tree():
+			add_child.call_deferred(SeasonDialog.new(summary)))
 	if "--open-settings" in GameArgs.user():   # CI ekran görüntüsü
 		_open_settings()
 

@@ -150,11 +150,6 @@ func _on_buy(offer: Dictionary) -> void:
 	_refresh_all()
 
 
-func _on_lock(offer: Dictionary) -> void:
-	offer["locked"] = not offer.get("locked", false)
-	_refresh_cards()
-
-
 # ---------------- Görünüm ----------------
 
 func _refresh_all() -> void:
@@ -238,7 +233,7 @@ func _make_card(offer: Dictionary) -> Control:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(_card_width(), CARD_SIZE.y)
-	panel.add_theme_stylebox_override("panel", UiKit.card_style(border, 0.08 if offer.get("locked", false) else 0.0))
+	panel.add_theme_stylebox_override("panel", UiKit.card_style(border, 0.0))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
@@ -260,10 +255,6 @@ func _make_card(offer: Dictionary) -> Control:
 	buy.disabled = not can_buy
 	buy.pressed.connect(_on_buy.bind(offer))
 	row.add_child(buy)
-	var lock := UiKit.button(tr("SHOP_LOCKED") if offer.get("locked", false) else tr("SHOP_LOCK"), 18,
-			Vector2(84 if _card_width() > 250.0 else 64, 56), Color("b0802a") if offer.get("locked", false) else Color("5a4570"))
-	lock.pressed.connect(_on_lock.bind(offer))
-	row.add_child(lock)
 	return panel
 
 

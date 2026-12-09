@@ -78,5 +78,8 @@
 - Bitti: 15 meslek (imza) silahı (WeaponDB.SIGNATURE, sahibine +%20, mağazada meslek ağırlığı; test: --weapons=aile:tier,...),
   13 karakter (Madenci, Avcı, Boksör eklendi; zorlaşan kilit merdiveni + elmasla açma), Elmas Marketi (Sığınak ekranı: geliştirmeler /
   karakterler / takviyeler; test: --shelter-test --market-tab=N), canlanmada 3 sn dokunulmazlık, boss canı tavanı (docs/TASARIM.md sonu).
+- Bitti: Sezonlu sıralama (aylık, src/meta/season.gd; ay sonu ödül penceresi src/ui/main_menu/season_dialog.gd, rozetler;
+  test: --season-reward=SIRA:TOPLAM) + ülke sıralaması ("Ülkem" sekmesi, country sütunu: docs/SIRALAMA.md; test: --rank-tab=season|country).
+  Sıralamada "Dünyada / bu sezon / ülkende #N" gösterilir. Mağazadaki "Kilitle" butonu kaldırıldı (kullanıcı isteği).
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

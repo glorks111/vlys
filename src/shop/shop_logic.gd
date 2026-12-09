@@ -20,14 +20,10 @@ static func _luck() -> float:
 	return p.stats.luck if p else 0.0
 
 
-## Kilitli teklifleri koruyarak boş yerleri doldurur.
-static func refill(offers: Array) -> Array:
+## Teklifleri yeniden doldurur (kilitleme kaldırıldı: eski kayıtlardaki "locked" yok sayılır).
+static func refill(_offers: Array) -> Array:
 	var cfg := config()
-	var kept: Array = []
-	for o in offers:
-		if o.get("locked", false):
-			kept.append(o)
-	var out := kept.duplicate()
+	var out: Array = []
 	var need := cfg.slot_count + RunState.item_tag_count("shop_slot") - out.size()   # Sığınak Haritası
 	var weapons_now := 0
 	for o in out:

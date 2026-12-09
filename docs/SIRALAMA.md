@@ -30,6 +30,21 @@ create index if not exists scores_week_idx on public.scores (week, score desc);
 
 Sütun yokken oyun bozulmaz: genel sıralama çalışır, haftalık skorlar cihazda kuyrukta bekler (CI uyarı verir).
 
+### Ülke sıralaması için ek sütun (bir kez)
+"Ülkem" sekmesi skorları `country` sütunuyla ayırır (iki harfli kod, ör. `TR`; cihaz dilinden otomatik, Sıralama ekranından değiştirilebilir):
+
+```sql
+alter table public.scores add column if not exists country text check (country is null or country ~ '^[A-Z]{2}$');
+create index if not exists scores_country_idx on public.scores (country, score desc);
+```
+
+Sütun yokken oyun bozulmaz: skorlar ülkesiz gönderilir, "Ülkem" sekmesi "henüz açık değil" yazar (CI uyarı verir).
+
+### Sezonlu sıralama (ek kurulum gerekmez)
+Her takvim ayı (UTC) bir sezondur; "Sezon" sekmesi o ay gönderilen genel skorları `created_at` ile süzer.
+Ay bitince oyun, oyuncunun o sezondaki en iyi skorunun sırasını sayar (`Prefer: count=exact`) ve ana menüde bir kez ödül verir:
+1. olana 500 elmas + altın rozet, ilk 3'e 300 + rozet, ilk %10'a 150 + rozet, ilk %25'e 60, katılana 20 elmas (src/meta/season.gd).
+
 ## 3. Oyuna bağla
 `data/online/leaderboard.cfg`:
 

@@ -370,3 +370,11 @@ Amaç: oyuncu her girişte farklı bir şey denesin, sıralamalarda kasılsın; 
   Takviyeler günlük/haftalık meydan okumada kullanılmaz.
 - Canlanmada (reklam ya da kit) 3 sn dokunulmazlık (yanıp sönme + altın halka).
 - Sonsuz boss süresi: boss canı ölçülen gerçek hasara göre taban VE tavan (`boss_measured_ceiling` 1.8) ile sınırlanır; yenilenme mutasyonu %0,3/sn.
+
+## Sezon ve ülke sıralaması
+- Sıralama sekmeleri: Benim · Dünya (tüm zamanlar) · Sezon (bu ay) · Ülkem · Bu Hafta. Her dünya sekmesinde kendi sıran
+  ("Dünyada #N / toplam (ilk %x)") gösterilir.
+- Sezon = takvim ayı (UTC); her ay tablo sıfırlanır. Ay sonu ödülü (ana menüde bir kez): 1. → 500 elmas + altın rozet,
+  ilk 3 → 300 + rozet, ilk %10 → 150 + rozet, ilk %25 → 60, katılım → 20. Rozetler Sezon sekmesinde listelenir.
+- Ülke: cihaz dili/bölgesinden otomatik (ör. tr_TR → TR), Ülkem sekmesinde elle değiştirilebilir.
+- Mağaza teklif kilitleme kaldırıldı (her yenilemede tüm teklifler yenilenir).

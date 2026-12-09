@@ -89,8 +89,6 @@ SHOP_TIER,Tier,Seviye
 SHOP_NO_SLOT,No free slot,Boş yer yok
 SHOP_OWNED,Owned: {n},Sende: {n}
 SHOP_BUY,Buy {c},Al {c}
-SHOP_LOCK,Lock,Kilitle
-SHOP_LOCKED,Locked,Kilitli
 SHOP_YOUR_WEAPONS,Your weapons {n}/{m},Silahların {n}/{m}
 SHOP_SELL,Sell +{c},Sat +{c}
 SHOP_MERGE,Merge,Birleştir
@@ -659,3 +657,37 @@ BOOST_SUPPLY_CRATE_DESC,+50 materials at the start of your next run.,Sonraki run
 BOOST_WEAPON_KIT,Weapon Kit,Silah Kiti
 BOOST_WEAPON_KIT_DESC,Your starting weapon begins at Tier II.,Başlangıç silahın Tier II başlar.
 BOOST_REVIVE_USED,Back on your feet!,Ayağa kalktın!
+RANK_TAB_SEASON,Season,Sezon
+RANK_TAB_COUNTRY,Country,Ülkem
+RANK_COUNTRY_AUTO,Auto: {c},Otomatik: {c}
+RANK_COUNTRY_PICK,"Pick your country (top right) to see the country ranking.","Ülke sıralaması için sağ üstten ülkeni seç."
+RANK_COUNTRY_OFF,"The country ranking is not open yet (the online table needs a 'country' column). Your scores still count in the world ranking.","Ülke sıralaması henüz açık değil (çevrim içi tabloya 'country' sütunu eklenmeli). Skorların dünya sıralamasında yine sayılıyor."
+RANK_COUNTRY_INFO,"Best survivors of {country}. Wrong country? Change it at the top right.","{country} sıralaması: ülkenin en iyileri. Ülken yanlışsa sağ üstten değiştir."
+RANK_SEASON_INFO,"{name} season · ends in {days} days · Rewards: #1 {g1} gems + gold badge, top 10% {g10} gems + badge, top 25% {g25} gems. Every month the table resets!","{name} sezonu · bitişe {days} gün · Ödüller: 1. olana {g1} elmas + altın rozet, ilk %10'a {g10} elmas + rozet, ilk %25'e {g25} elmas. Her ay tablo sıfırlanır!"
+RANK_BADGES,Your badges: {list},Rozetlerin: {list}
+RANK_MY_WORLD,World #{rank} / {total} (top {pct}%),Dünyada #{rank} / {total} (ilk %{pct})
+RANK_MY_SEASON,This season #{rank} / {total} (top {pct}%),Bu sezon #{rank} / {total} (ilk %{pct})
+RANK_MY_COUNTRY,#{rank} in {country} / {total},{country} içinde #{rank} / {total}
+SEASON_END_TITLE,{name} SEASON IS OVER!,{name} SEZONU BİTTİ!
+SEASON_END_RANK,Your rank: #{rank} / {total} (top {pct}%),Sıran: #{rank} / {total} (ilk %{pct})
+SEASON_TIER_FIRST,SEASON CHAMPION!,SEZON ŞAMPİYONU!
+SEASON_TIER_TOP3,TOP 3!,İLK 3!
+SEASON_TIER_TOP10,ELITE: TOP 10%,ELİT: İLK %10
+SEASON_TIER_TOP25,TOP 25%,İLK %25
+SEASON_TIER_JOINED,Thanks for fighting!,Savaştığın için teşekkürler!
+SEASON_GEMS,gems,elmas
+SEASON_BADGE,A season badge was added to your profile (Ranking > Season).,Profiline sezon rozeti eklendi (Sıralama > Sezon).
+SEASON_NEW,The {name} season has started. The table is empty — climb to the top!,{name} sezonu başladı. Tablo sıfırlandı — zirveye tırman!
+SEASON_OK,COLLECT,AL
+MONTH_1,January,Ocak
+MONTH_2,February,Şubat
+MONTH_3,March,Mart
+MONTH_4,April,Nisan
+MONTH_5,May,Mayıs
+MONTH_6,June,Haziran
+MONTH_7,July,Temmuz
+MONTH_8,August,Ağustos
+MONTH_9,September,Eylül
+MONTH_10,October,Ekim
+MONTH_11,November,Kasım
+MONTH_12,December,Aralık
