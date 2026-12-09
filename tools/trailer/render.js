@@ -16,7 +16,6 @@ const OUT = path.join(ROOT, 'build', 'trailer');
 const AUDIO = path.join(ROOT, 'assets', 'audio');
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => (v.startsWith('--') ? a.concat([[v.slice(2), arr[i + 1] && !arr[i + 1].startsWith('--') ? arr[i + 1] : true]]) : a), []));
 const FPS = +(args.fps || 30);
-const DUR = 60;
 const FORMATS = { landscape: [1920, 1080, '16x9'], portrait: [1080, 1920, '9x16'] };
 const formats = args.format ? [args.format] : ['landscape', 'portrait'];
 fs.mkdirSync(OUT, { recursive: true });
@@ -33,31 +32,63 @@ function run(cmd, a) {
   return new Promise((ok, bad) => { const p = spawn(cmd, a, { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('close', c => c === 0 ? ok() : bad(new Error(cmd + ' exit ' + c))); });
 }
 
-async function mixAudio(cues, videoPath, finalPath) {
-  // müzik: 0-12 menü (atmosfer), 12-46 oyun (döngü), 46-60 boss
-  const inputs = ['-i', videoPath,
-    '-i', path.join(AUDIO, 'music', 'menu.ogg'),
-    '-stream_loop', '2', '-i', path.join(AUDIO, 'music', 'game.ogg'),
-    '-i', path.join(AUDIO, 'music', 'boss.ogg')];
-  const f = [
-    '[1:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:12.6,afade=t=in:d=1.5,afade=t=out:st=11.6:d=1,volume=0.75[m1]',
-    '[2:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:34.6,afade=t=in:d=0.3,afade=t=out:st=33.8:d=0.8,volume=0.6,adelay=12000:all=1[m2]',
-    '[3:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:14,afade=t=in:d=0.2,volume=0.7,adelay=46000:all=1[m3]',
-  ];
-  const labels = ['[m1]', '[m2]', '[m3]'];
-  let idx = 4;
+// Sentez sesler (yağmur, drone, kalp atışı, telsiz cızırtısı...) — ffmpeg ile bir kez üretilir
+const GEN = {
+  rain: 'anoisesrc=d=100:c=pink:a=0.55:r=44100,highpass=f=400,lowpass=f=6000',
+  drone: "aevalsrc='0.35*sin(2*PI*55*t)*(0.7+0.3*sin(2*PI*0.25*t))+0.18*sin(2*PI*82.4*t)+0.1*sin(2*PI*110.5*t)':s=44100:d=14",
+  heart: "aevalsrc='0.9*sin(2*PI*48*t)*exp(-18*mod(t,0.9))+0.6*sin(2*PI*44*t)*exp(-18*mod(t-0.24,0.9))*gte(mod(t,0.9),0.24)':s=44100:d=4.2",
+  static: 'anoisesrc=d=5:c=white:a=0.35:r=44100,bandpass=f=2200:w=1800,tremolo=f=11:d=0.7',
+  rumble: 'anoisesrc=d=5:c=brown:a=0.9:r=44100,lowpass=f=160,afade=t=in:d=1.5',
+  siren: "aevalsrc='0.12*sin(2*PI*680*t+380*sin(2*PI*0.35*t))':s=44100:d=4,lowpass=f=1800,aecho=0.8:0.7:300:0.4",
+  thunks: "aevalsrc='0.9*sin(2*PI*58*t)*exp(-22*mod(t,0.17))*lt(t,2.1)':s=44100:d=2.4",
+};
+async function genSound(name) {
+  const dir = path.join(OUT, 'gen'); fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, name + '.wav');
+  if (!fs.existsSync(file)) await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', GEN[name], '-ac', '2', file]);
+  return file;
+}
+function findVoice(id) {
+  for (const ext of ['wav', 'mp3', 'm4a', 'ogg']) { const f = path.join(__dirname, 'voices', `${id}.${ext}`); if (fs.existsSync(f)) return f; }
+  return null;
+}
+// Varsayılan (tanıtım) müzik planı
+const PROMO_MUSIC = [
+  { file: 'music/menu.ogg', at: 0, from: 0, dur: 12.6, vol: .75, fin: 1.5, fout: 1 },
+  { file: 'music/game.ogg', at: 12, from: 0, dur: 34.6, vol: .6, fin: .3, fout: .8, loop: true },
+  { file: 'music/boss.ogg', at: 46, from: 0, dur: 14, vol: .7, fin: .2 },
+];
+async function mixAudio(cues, music, dur, videoPath, finalPath) {
+  const inputs = ['-i', videoPath];
+  const f = [], labels = [];
+  let idx = 1;
+  const A = 'aformat=sample_rates=44100:channel_layouts=stereo';
+  for (const m of music) {
+    const file = m.gen ? await genSound(m.gen) : path.join(AUDIO, m.file);
+    if (m.loop || m.gen) inputs.push('-stream_loop', '-1');
+    inputs.push('-i', file);
+    const fin = m.fin ? `,afade=t=in:d=${m.fin}` : '', fout = m.fout ? `,afade=t=out:st=${(m.dur - m.fout).toFixed(3)}:d=${m.fout}` : '';
+    f.push(`[${idx}:a]${A},atrim=${m.from || 0}:${((m.from || 0) + m.dur).toFixed(3)},asetpts=PTS-STARTPTS${fin}${fout},volume=${m.vol},adelay=${Math.round(m.at * 1000)}:all=1[m${idx}]`);
+    labels.push(`[m${idx}]`); idx++;
+  }
   for (const [t, name, vol] of cues) {
-    const file = path.join(AUDIO, 'sfx', name + '.wav');
+    let file, extra = '';
+    if (name.startsWith('gen:')) file = await genSound(name.slice(4));
+    else if (name.startsWith('voice:')) {
+      const id = name.slice(6); file = findVoice(id);
+      if (!file) { console.log('seslendirme yok (atlandı):', id); continue; }
+      if (id.startsWith('telsiz')) extra = ',highpass=f=350,lowpass=f=3200,volume=1.6';
+      else extra = ',volume=1.3';
+    } else file = path.join(AUDIO, 'sfx', name + '.wav');
     if (!fs.existsSync(file)) { console.warn('eksik ses:', name); continue; }
     inputs.push('-i', file);
-    f.push(`[${idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${(vol * 0.9).toFixed(2)},adelay=${Math.round(t * 1000)}:all=1[s${idx}]`);
-    labels.push(`[s${idx}]`);
-    idx++;
+    f.push(`[${idx}:a]${A}${extra},volume=${(vol * 0.9).toFixed(2)},adelay=${Math.round(t * 1000)}:all=1[s${idx}]`);
+    labels.push(`[s${idx}]`); idx++;
   }
-  f.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=longest,alimiter=limit=0.9,atrim=0:${DUR},afade=t=out:st=${DUR - 1}:d=1[a]`);
+  f.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=longest,alimiter=limit=0.9,atrim=0:${dur},afade=t=out:st=${dur - 1}:d=1[a]`);
   const script = path.join(OUT, 'mix.txt');
   fs.writeFileSync(script, f.join(';\n'));
-  await run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex_script', script, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', finalPath]);
+  await run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex_script', script, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(dur), finalPath]);
 }
 
 (async () => {
@@ -69,14 +100,18 @@ async function mixAudio(cues, videoPath, finalPath) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
     page.on('pageerror', e => console.log('[pageerror]', e.message));
-    await page.goto(`http://127.0.0.1:${port}/tools/trailer/trailer.html?w=${w}&h=${h}`);
+    const q = ['film', 'cut', 'lang'].filter(k => args[k]).map(k => `&${k}=${args[k]}`).join('');
+    await page.goto(`http://127.0.0.1:${port}/tools/trailer/trailer.html?w=${w}&h=${h}${q}`);
     await page.waitForFunction(() => window.READY && window.renderFrame);
     await page.evaluate(() => window.READY);
+    const DUR = await page.evaluate(() => window.DURATION);
+    const NAME = (await page.evaluate(() => window.FILM_NAME)) || 'deadwave_trailer';
+    const MUSIC = (await page.evaluate(() => window.MUSIC)) || PROMO_MUSIC;
     if (args.stills) {
       for (const t of String(args.stills).split(',').map(Number)) {
         // sahne durumu sıralı kurulduğu için kareden biraz önce başla
         const data = await page.evaluate(t => window.renderFrame(t), t);
-        const file = path.join(OUT, `still_${tag}_${t.toFixed(2)}.jpg`);
+        const file = path.join(OUT, `still_${NAME}_${tag}_${t.toFixed(2)}.jpg`);
         fs.writeFileSync(file, Buffer.from(data.split(',')[1], 'base64'));
         console.log(file);
       }
@@ -85,12 +120,12 @@ async function mixAudio(cues, videoPath, finalPath) {
     }
     if (args['mix-only']) { // mevcut sessiz videoya yalnızca sesi ekle
       const cues = await page.evaluate(() => window.getCues());
-      await mixAudio(cues, path.join(OUT, `video_${tag}.mp4`), path.join(OUT, `deadwave_trailer_${tag}.mp4`));
+      await mixAudio(cues, MUSIC, DUR, path.join(OUT, `video_${NAME}_${tag}.mp4`), path.join(OUT, `${NAME}_${tag}.mp4`));
       console.log('HAZIR:', tag); await page.close(); continue;
     }
     const from = +(args.from || 0), to = +(args.to || DUR);
     const n = Math.round((to - from) * FPS);
-    const video = path.join(OUT, `video_${tag}.mp4`);
+    const video = path.join(OUT, `video_${NAME}_${tag}.mp4`);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), video], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise(r => ff.on('close', r));
     const t0 = Date.now();
@@ -104,9 +139,9 @@ async function mixAudio(cues, videoPath, finalPath) {
     ff.stdin.end(); await done;
     if (from === 0 && to === DUR) {
       const cues = await page.evaluate(() => window.getCues());
-      fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify(cues));
-      const final = path.join(OUT, `deadwave_trailer_${tag}.mp4`);
-      await mixAudio(cues, video, final);
+      fs.writeFileSync(path.join(OUT, `cues_${NAME}.json`), JSON.stringify(cues));
+      const final = path.join(OUT, `${NAME}_${tag}.mp4`);
+      await mixAudio(cues, MUSIC, DUR, video, final);
       console.log('HAZIR:', final);
     } else console.log('önizleme:', video);
     await page.close();

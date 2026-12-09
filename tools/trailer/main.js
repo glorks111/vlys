@@ -221,7 +221,7 @@ function setFocus(f, keyDir = V(7, 13, 9)) {
   fill.position.copy(f).add(V(-8, 4, 10)); fill.target.position.copy(f);
 }
 const LP = [];
-for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffffff, 0, 22, 1.7); scene.add(l); LP.push(l); }
+for (let i = 0; i < 8; i++) { const l = new THREE.PointLight(0xffffff, 0, 22, 1.7); scene.add(l); LP.push(l); }
 let LREQ = [];
 function light(pos, color, int, dist = 22) { LREQ.push({ pos, color, int, dist }); }
 function flushLights() {
@@ -238,9 +238,9 @@ function flushLights() {
 // ------------------------------------------------------------------ dünya: gökyüzü, ay, zemin, arena, şehir
 const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color(0x060509) }, hor: { value: new THREE.Color(0x5a1610) } },
+  uniforms: { top: { value: new THREE.Color(0x060509) }, hor: { value: new THREE.Color(0x5a1610) }, glow: { value: new THREE.Color(0.35, 0.05, 0.02) }, glow2: { value: new THREE.Color(0, 0, 0) } },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(vP.y*2.2,0.,1.); vec3 c = mix(hor, top, pow(h,.6)); float m = pow(max(dot(vP, normalize(vec3(0.,.2,-1.))),0.),18.); c += vec3(.35,.05,.02)*m; gl_FragColor = vec4(c,1.); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 glow; uniform vec3 glow2; varying vec3 vP; void main(){ float h = clamp(vP.y*2.2,0.,1.); vec3 c = mix(hor, top, pow(h,.6)); float m = pow(max(dot(vP, normalize(vec3(0.,.2,-1.))),0.),18.); c += glow*m + glow2*pow(max(dot(vP, normalize(vec3(0.,.05,-1.))),0.),5.)*(1.-h); gl_FragColor = vec4(c,1.); }',
 }));
 sky.renderOrder = -10;
 scene.add(sky);
@@ -385,12 +385,13 @@ fxReset();
 const cue = (t, name, vol = 1) => CUES_LOCAL.push([t, name, vol]);
 let SEED = 1;
 function burst(t0, pos, o) { FX.bursts.push(Object.assign({ t0, pos: pos.clone(), n: 30, color: [1, .6, .2], spd: 4, grav: 9.8, life: 1, size: .07, add: true, drag: 1, seed: SEED++, dir: null, spread: 1, grow: 0, floor: 0.03, alpha: 1 }, o)); }
+const GORE = { c1: [.42, .015, .01], c2: [.25, .01, .01], tex: null };
 function blood(t0, pos, dir = null, k = 1) {
-  burst(t0, pos, { n: 46 * k | 0, color: [.42, .015, .01], spd: 4.5 * Math.sqrt(k), grav: 11, life: 1.4, size: .09, add: false, drag: 1.2, dir, spread: .8 });
-  burst(t0, pos, { n: 14 * k | 0, color: [.25, .01, .01], spd: 2, grav: 4, life: .9, size: .28, add: false, drag: 3, dir, spread: 1, grow: 1.5, alpha: .55 });
+  burst(t0, pos, { n: 46 * k | 0, color: GORE.c1, spd: 4.5 * Math.sqrt(k), grav: 11, life: 1.4, size: .09, add: false, drag: 1.2, dir, spread: .8 });
+  burst(t0, pos, { n: 14 * k | 0, color: GORE.c2, spd: 2, grav: 4, life: .9, size: .28, add: false, drag: 3, dir, spread: 1, grow: 1.5, alpha: .55 });
   decal(t0 + .25, V(pos.x + (dir ? dir.x * .8 : 0), 0, pos.z + (dir ? dir.z * .8 : 0)), 0.7 + k * .5);
 }
-function decal(t0, pos, r, color = 0xffffff) { FX.decals.push({ t0, pos: pos.clone(), r, color, rot: hash(SEED++) * 6 }); }
+function decal(t0, pos, r, color = 0xffffff) { FX.decals.push({ t0, pos: pos.clone(), r, color, rot: hash(SEED++) * 6, map: GORE.tex || TEX.splat }); }
 function flash(t0, pos, color, int, dur = .25, dist = 24) { FX.flashes.push({ t0, pos: pos.clone(), color, int, dur, dist }); }
 function shake(t0, amp, dur = .5) { FX.shakes.push({ t0, amp, dur }); }
 function boom(t0, pos, s = 1, o = {}) {
@@ -451,6 +452,7 @@ function fxEval(t) {
     m.position.set(d.pos.x, 0.015 + di * 0.0005, d.pos.z); m.rotation.z = d.rot;
     m.scale.setScalar(d.r * 2 * easeOut((t - d.t0) / .3));
     m.material.color.set(d.color);
+    if (m.material.map !== d.map) { m.material.map = d.map; m.material.needsUpdate = true; }
   }
   for (; di < decalMeshes.length; di++) decalMeshes[di].visible = false;
   // ışık parlamaları
@@ -533,6 +535,7 @@ function shakeAt(t) {
 // sürekli: yangınlar ve közler (küresel zaman)
 function ambientFx(T, focus, emberCount = 160) {
   for (const f of FIRES) {
+    if (f.t0 !== undefined && T < f.t0) continue;
     if (f.pos.distanceTo(camera.position) > 70) continue;
     for (let i = 0; i < 46; i++) {
       const ph = (T * (1.1 + hash(i) * .8) + hash(i + 7)) % 1;
@@ -1651,7 +1654,7 @@ function montOverlay(t) {
 
 let curKey = null, cur = null, frame = 0;
 function renderFrame(t) {
-  const r = resolve(t);
+  const r = FILM.resolve(t);
   if (r.key !== curKey) {
     clearStage(); fxReset(); SEED = 1;
     cur = r.mk(); cur.enter();
@@ -1659,7 +1662,7 @@ function renderFrame(t) {
   }
   const info = cur.update(r.lt) || {};
   stage.updateMatrixWorld(true);
-  scene.fog.density = info.fog ?? (r.seg.k === 'intro' ? .012 : r.seg.k === 'logo' ? .014 : .02);
+  scene.fog.density = info.fog ?? FILM.fog(r);
   // gökyüzü ve ay kamerayı izler
   sky.position.copy(camera.position);
   moon.position.copy(camera.position).addScaledVector(MOON_DIR, 320);
@@ -1674,18 +1677,29 @@ function renderFrame(t) {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(glCanvas, 0, 0);
   if (cur.overlay) cur.overlay(r.lt);
-  if (r.seg.k === 'montage') montOverlay(t);
-  // kesme flaşları
-  const cuts = [6, 12, 15, 18, 21, 24, 27, 30, 33, 38, 46, 53, 56.5];
-  for (let k = 0; k < MONT_N + 1; k++) cuts.push(33 + k * MONT_CUT);
-  let fl = 0; for (const c of cuts) { const d = t - c; if (d >= 0 && d < .14) fl = Math.max(fl, (1 - d / .14) * .55); }
-  if (r.key === 'boss') { const d = r.lt - 4.8; if (d >= 0 && d < .5) fl = Math.max(fl, 1 - d / .5); }
-  if (t < .5) { ctx.fillStyle = `rgba(0,0,0,${1 - t / .5})`; ctx.fillRect(0, 0, W, H); }
-  if (fl > 0) { ctx.fillStyle = `rgba(255,240,230,${fl})`; ctx.fillRect(0, 0, W, H); }
+  FILM.overlay(t, r);
   postFx(t, frame++);
   return out.toDataURL('image/jpeg', 0.92);
 }
-function getCues() {
+const PROMO = {
+  dur: 60,
+  resolve,
+  fog: r => (r.seg.k === 'intro' ? .012 : r.seg.k === 'logo' ? .014 : .02),
+  overlay(t, r) {
+    if (r.seg.k === 'montage') montOverlay(t);
+    // kesme flaşları
+    const cuts = [6, 12, 15, 18, 21, 24, 27, 30, 33, 38, 46, 53, 56.5];
+    for (let k = 0; k < MONT_N + 1; k++) cuts.push(33 + k * MONT_CUT);
+    let fl = 0; for (const c of cuts) { const d = t - c; if (d >= 0 && d < .14) fl = Math.max(fl, (1 - d / .14) * .55); }
+    if (r.key === 'boss') { const d = r.lt - 4.8; if (d >= 0 && d < .5) fl = Math.max(fl, 1 - d / .5); }
+    if (t < .5) { ctx.fillStyle = `rgba(0,0,0,${1 - t / .5})`; ctx.fillRect(0, 0, W, H); }
+    if (fl > 0) { ctx.fillStyle = `rgba(255,240,230,${fl})`; ctx.fillRect(0, 0, W, H); }
+  },
+  getCues: promoCues,
+};
+let FILM = PROMO;
+function getCues() { const c = FILM.getCues(); clearStage(); fxReset(); curKey = null; return c; }
+function promoCues() {
   const all = [];
   for (const seg of TL) {
     if (seg.k === 'montage') {
@@ -1708,7 +1722,20 @@ function getCues() {
 }
 window.renderFrame = renderFrame;
 window.getCues = getCues;
+// Başka bir film (?film=story): aynı motoru kullanan ayrı modül
+const API = {
+  THREE, P, W, H, VERT, ASPECT, U, clamp, lerp, smooth, easeOut, easeIn, easeInOut, hash, rng, V, PI,
+  scene, camera, renderer, setCam, geo, gBox, gCap, gSph, gHemi, gCyl, gTor, M, MB, mk, canvasTex, TEX,
+  hemi, key, rim, fill, setFocus, light, sky, moon, MOON_DIR, world, ground, market, FOG_COLOR, FIRES, GORE,
+  burst, blood, decal, flash, shake, boom, proj, arc, tracer, pool, cue, pAdd, PADD, PNRM, stage, fxGroup,
+  makeHuman, resetPose, walk, stance, makeZombie, zombiePose, weapon, buildChar, heroIdle, CH, addToStage, faceY,
+  zState, zAt, updZombie, mkZ, txt, slam, fitSize, font, ctx, makeChest, makeBoss, car, lamp,
+  clearStage: () => { clearStage(); fxReset(); SEED = 1; }, cues: () => CUES_LOCAL,
+};
 window.READY = (async () => {
   await Promise.all(['Anton', 'BlackOps', 'Oswald'].map(f => document.fonts.load(`40px ${f}`)));
+  const film = P.get('film');
+  if (film && film !== 'promo') { const m = await import(`./${film}.js`); FILM = m.default(API); }
+  window.DURATION = FILM.dur;
   return true;
 })();
