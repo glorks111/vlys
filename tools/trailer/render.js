@@ -41,8 +41,8 @@ async function mixAudio(cues, videoPath, finalPath) {
     '-i', path.join(AUDIO, 'music', 'boss.ogg')];
   const f = [
     '[1:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:12.6,afade=t=in:d=1.5,afade=t=out:st=11.6:d=1,volume=0.75[m1]',
-    '[2:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:34.6,afade=t=in:d=.3,afade=t=out:st=33.8:d=.8,volume=0.6,adelay=12000:all=1[m2]',
-    '[3:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:14,afade=t=in:d=.2,volume=0.7,adelay=46000:all=1[m3]',
+    '[2:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:34.6,afade=t=in:d=0.3,afade=t=out:st=33.8:d=0.8,volume=0.6,adelay=12000:all=1[m2]',
+    '[3:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:14,afade=t=in:d=0.2,volume=0.7,adelay=46000:all=1[m3]',
   ];
   const labels = ['[m1]', '[m2]', '[m3]'];
   let idx = 4;
@@ -83,10 +83,15 @@ async function mixAudio(cues, videoPath, finalPath) {
       await page.close();
       continue;
     }
+    if (args['mix-only']) { // mevcut sessiz videoya yalnızca sesi ekle
+      const cues = await page.evaluate(() => window.getCues());
+      await mixAudio(cues, path.join(OUT, `video_${tag}.mp4`), path.join(OUT, `deadwave_trailer_${tag}.mp4`));
+      console.log('HAZIR:', tag); await page.close(); continue;
+    }
     const from = +(args.from || 0), to = +(args.to || DUR);
     const n = Math.round((to - from) * FPS);
     const video = path.join(OUT, `video_${tag}.mp4`);
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS), video], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), video], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise(r => ff.on('close', r));
     const t0 = Date.now();
     for (let i = 0; i < n; i++) {
@@ -102,7 +107,6 @@ async function mixAudio(cues, videoPath, finalPath) {
       fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify(cues));
       const final = path.join(OUT, `deadwave_trailer_${tag}.mp4`);
       await mixAudio(cues, video, final);
-      fs.unlinkSync(video);
       console.log('HAZIR:', final);
     } else console.log('önizleme:', video);
     await page.close();
