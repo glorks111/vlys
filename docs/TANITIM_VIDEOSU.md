@@ -1,146 +1,417 @@
-# Deadwave: Zombie Arena — Hikâyeli 3D Tanıtım Filmi "SON TESLİMAT" (v2)
+# Deadwave: Zombie Arena — Hikâyeli 3D Tanıtım Filmi
+# "SON TESLİMAT" (v3, senaryo)
 
-Kısa bir film gibi akan, ama izleyene oyunun her özelliğini gösteren 3D çizgi film fragmanı.
-Bu dosya bir **üretim dosyası**: hikâye, sahne sahne çekim listesi, yapay zekâ video araçlarına (Kling, Google Veo, Runway,
-Hailuo…) yapıştırılacak İngilizce komutlar, diyalog/seslendirme, müzik ve ses notları. Sahneleri üretip bana gönderdiğinde kurguyu,
-yazıları, logoyu, müziği ve sesi ben birleştiririm (16:9 + 9:16 + 30 sn kısa sürüm).
+**Tür:** 3D animasyon kısa film / oyun fragmanı · **Süre:** ~2 dk (kısa sürüm 30 sn, en altta)
+**Duygu çizgisi:** sıcak bir söz → korku → beklenmedik bir aile → umut → büyük kayıp korkusu → zafer → acı bir gerçek → inat.
 
-- **Süre:** ~90 sn (3 perde, 18 çekim) · **Kısa sürüm:** 30 sn (en altta)
-- **Ton:** Gerilimle başlar, mizahi bir kahramanlık anıyla rahatlar, büyük boss savaşında zirve yapar, "bitmeyen dalga" twist'iyle biter.
-- **Stil sabiti (her komutun sonuna ekle):**
-  `stylized 3D animated feature film look, expressive stylized characters, cinematic lighting, warm orange streetlights against cold blue night, rain and volumetric fog, shallow depth of field, anamorphic lens flares, 24fps film look, no text, no logos`
-- **Kan yok:** zombi sıvısı yeşil (mağaza yaş sınırı için).
-- **Diyaloglar** kısa tutuldu ve çoğu kameraya arkadan / uzaktan söyleniyor: yapay zekâ araçlarında dudak senkronu zayıf olduğu için
-  sesi kurguda ben eklerim.
+**Ana fikir:** Efe bir kurye. Bu gece son siparişi aslında kendi evine: küçük kız kardeşi Ela'nın doğum günü pastası.
+Kıyamet tam o gece kopar. Film boyunca tek bir derdi vardır: eve gitmek, sözünü tutmak. Yolda yabancılar onun ailesi olur.
+Sonunda şafak gelmez ama Ela'nın sesi gelir: yaşıyordur. Ve Efe'nin teslimatı bitmemiştir.
 
 ---
 
-## Hikâye özeti
+## KARAKTERLER
 
-Gece yarısı, yağmurlu bir şehir. **Kurye**, son siparişini teslim etmeye çalışırken saat **03:17**'de bütün şehrin elektriği kesilir
-ve ölüler kalkar. Kaçarken bir kasap dükkânına sığınır: **Kasap**, **Mühendis**, **Sahra Doktoru** ve **Eski Asker** oradadır.
-Telsizden bir acil durum yayını gelir: *"Şafağa kadar dayanın. Yirmi dalga."* Hayatta kalanlar mesleklerinin aletlerini silaha çevirir;
-yere düşen yeşil kristalleri toplayıp kendilerini güçlendirir, yeni dostlar katılır (Madenci, Avcı, Boksör, Kimyager…). Dalga dalga
-dayanırlar; her dalga daha kalabalık, daha hızlıdır. Yirminci dalgada gökdelenlerin arasından **Kıyamet Lordu** yükselir. Hep birlikte
-onu devirirler, parlayan bir sandık açılır… Ama şafak gelmez. Gökyüzü kırmızı kalır. Telsiz yeniden cızırdar: *"Sinyali alan herkes…
-kaç dalga dayandığınızı bildirin."* Haritada yüzlerce ışık yanar: dünyanın dört bir yanında başkaları da savaşıyordur. Kurye
-gülümser, çantasını omzuna atar: *"Teslimat sürüyor."*
-
-**Oyundaki karşılıkları** (izleyici farkına varmadan öğrenir):
-
-| Filmde | Oyunda |
-|---|---|
-| Her karakterin kendi meslek aleti | 13 karakter, imza silahları |
-| Duvardaki "DALGA 7" yazıları | 20 dalga + giderek zorlaşan zombiler |
-| Yeşil kristalleri toplayıp sandıktan silah almak | Malzeme toplama + dalga arası mağaza |
-| Silahlar birleşip parlaması | Silah birleştirme, Tier I→IV, evrimler |
-| Kırmızı enerji dolunca özel hareket | Öfke barı / ULTİ |
-| Kıyamet Lordu + parlayan sandık | Boss'lar + Boss Sandığı |
-| Şafağın gelmemesi | Sonsuz Mod ("HAYATTA KAL!") |
-| Haritada yanan ışıklar | Dünya sıralaması |
-
----
-
-## Karakter kartları (önce bunların referans görselini üret)
-
-Her sahnede ilgili karakterin görselini "referans / görselden video" olarak ver: karakterler sahneden sahneye aynı kalır.
-
-| Karakter | İngilizce tarif |
-|---|---|
-| Kurye (ana karakter) | `young delivery courier, early twenties, red cap worn backwards, blue rain jacket, big square delivery backpack, earbuds, quick and nervous but brave, carries a slingshot` |
-| Kasap | `burly middle-aged butcher, white apron with green stains, rolled sleeves, thick mustache, calm and tough, heavy meat cleaver` |
-| Mühendis | `young engineer, orange goggles on forehead, orange work jacket with tool belt, cordless power drill` |
-| Sahra Doktoru | `field medic in a white coat, round glasses, light blue scrubs, syringe gun` |
-| Eski Asker | `grizzled old veteran, olive army helmet and jacket, grey stubble, assault rifle, grenade launcher on his back` |
-| Madenci | `stocky miner, yellow hard hat with headlamp, dusty grey jacket, pickaxe and a bundle of dynamite` |
-| Avcı | `quiet hunter, fur trapper hat, olive jacket over red shirt, scoped hunting rifle` |
-| Boksör | `boxer, red headband, red tank top, taped hands with brass knuckles, confident grin` |
-| Kimyager | `chemist in white lab coat and gas mask, green acid tank on back, spray nozzle` |
-| Zombiler | `cartoon zombies with green-grey skin, torn everyday clothes, glowing yellow eyes, menacing but slightly comedic` |
-| Kıyamet Lordu | `colossal mutated zombie titan, as tall as a building, bone armor plates, glowing green veins, roaring` |
-| Malzeme kristali | `small glowing green crystal shards dropped on wet asphalt` |
-
----
-
-## PERDE 1 — "03:17" (0:00–0:28)
-
-| # | Süre | Görüntü | Yapay zekâ komutu (İngilizce + stil sabiti) | Ses / Diyalog |
-|---|---|---|---|---|
-| 1 | 4 sn | Yağmurlu gece, şehir tepeden. Kamera yavaşça alçalır; bir motosiklet farı ıslak caddelerde ilerliyor. | `aerial establishing shot of a rainy night city, camera slowly descends toward a lone delivery scooter riding through wet neon-lit streets` | Yağmur, uzak siren. Hafif piyano notası. |
-| 2 | 5 sn | Kurye kapıda zile basar, kimse açmaz. Telefonunda "Sipariş gecikti" bildirimi. İç çeker. Arkada saat kulesi 03:16. | `a young delivery courier in a red cap waits at an apartment door holding a pizza box, rings the bell, sighs; a clock tower in the background shows 3:16` | Kurye (mırıldanır): *"Son teslimat… sonra eve."* |
-| 3 | 4 sn | Saat 03:17 olur. Şehrin ışıkları blok blok, kameraya doğru söner. Kurye'nin yüzü karanlıkta kalır. | `city lights shut off block by block in a wave rushing toward the camera, plunging a courier's face into darkness` | Tok "pıt" sesleri, sonra sessizlik. Müzik keser. |
-| 4 | 5 sn | Karanlık sokak. Rögar kapağı titrer. Karanlıkta onlarca sarı göz açılır. | `pitch dark street, a manhole cover rattles, dozens of glowing yellow eyes open one by one in the darkness` | Derin hırıltılar. |
-| 5 | 5 sn | Zombi sürüsü koşmaya başlar. Kurye pizza kutusunu atar, kaçar. Çantasından bir sapan çıkarıp koşarken geriye ateş eder, öndeki zombi tökezler. | `a courier drops a pizza box and sprints away from a horde of cartoon zombies, pulls a slingshot from his backpack and fires backwards while running, the lead zombie trips comically` | Davullar girer. Sapan "vınnn" sesi. |
-| 6 | 5 sn | Kurye köşede bir kepenge çarpar; kepenk yukarı kalkar. İçeride Kasap, satırını kaldırmış duruyor. Kurye'yi içeri çeker, kepengi indirir. | `a courier crashes into a half-open butcher shop shutter, a burly butcher with a meat cleaver pulls him inside and slams the metal shutter down just as zombies hit it` | Kasap: *"Kapıyı kapat, evlat."* Kepenk gürültüsü. |
-
-## PERDE 2 — "Dalga dalga" (0:28–1:05)
-
-| # | Süre | Görüntü | Yapay zekâ komutu | Ses / Diyalog / Ekran yazısı |
-|---|---|---|---|---|
-| 7 | 5 sn | Dükkânın içi, mum ışığı. Mühendis eski bir telsizi tamir ediyor, Doktor birinin kolunu sarıyor, Eski Asker pencereden dışarıyı izliyor. Telsiz cızırdar. | `candle-lit butcher shop interior, an engineer repairs an old radio, a medic bandages an arm, an old veteran watches through the window blinds, the radio crackles to life` | Telsiz: *"…acil durum… şafağa kadar dayanın… yirmi dalga…"* Asker: *"Yirmi mi? Kolay."* |
-| 8 | 4 sn | Hepsi birden mesleğinin aletini kavrar. Hızlı yakın planlar: satır, matkap, şırınga tabancası, tüfek. | `rapid close-up shots: a hand grips a meat cleaver, a power drill revs, a syringe gun is loaded, a rifle is cocked` | Her kesme bir alet sesiyle. Müzik vuruşu. |
-| 9 | 5 sn | Kepenk açılır, dördü sokağa çıkar. Duvarda sprey boyayla kocaman "DALGA 1" yazılı. Zombiler köşeden döner. | `four survivors step out of a shop into a street, giant spray-painted graffiti on a wall reads a big number one, zombies turn the corner toward them` | (Ekranda oyundaki gibi: **DALGA 1**) |
-| 10 | 6 sn | Aksiyon: Kasap satırı geniş savurur, Mühendis matkapla deler, Asker taarruz tüfeğiyle tarar. Ölen zombiler yere yeşil kristaller bırakır. Kurye koşarak kristalleri toplar. | `action shot: a butcher swings a cleaver in a wide arc, an engineer drills, a veteran fires an assault rifle; defeated zombies drop glowing green crystal shards, the courier sprints and collects them` | Kristal toplama "tıngırtısı" (oyundaki ses). |
-| 11 | 5 sn | Terk edilmiş bir silah dükkânı. Kurye kristalleri tezgâha döker; raftaki iki eski tabanca parlayıp birleşir, daha güçlü bir silaha dönüşür. | `inside an abandoned gun store, the courier pours glowing green crystals on the counter, two old pistols on the shelf glow and merge into one upgraded golden weapon` | Parlama sesi. Mühendis: *"Bunlar enerji. Ne kadar çok, o kadar güçlü."* |
-| 12 | 6 sn | Montaj, duvardaki yazı değişiyor: "DALGA 7", "DALGA 13", "DALGA 18". Yeni dostlar katılır: Madenci dinamit atar, Avcı çatıdan tek atış yapar, Boksör muştayla bir zombiyi havaya uçurur, Kimyager yeşil asit püskürtür. | `montage of escalating battles with graffiti numbers changing on walls; a miner throws dynamite, a hunter takes a rooftop sniper shot, a boxer launches a zombie into the air with brass knuckles, a chemist sprays green acid` | Ekranda: **DALGA 7 → 13 → 18**. Müzik hızlanır. |
-| 13 | 4 sn | Eski Asker'in kolundaki saat kırmızı yanıp söner, gözleri parlar. Kameraya bakar ve iki elinde ağır ateşle kalabalığı süpürür. | `close-up of a veteran as a red energy glow fills his eyes, he grins and unleashes a devastating barrage of heavy fire into the horde, shell casings flying in slow motion` | Asker: *"Benim sıram."* (Oyundaki ULTİ) |
-
-## PERDE 3 — "Şafak gelmiyor" (1:05–1:30)
-
-| # | Süre | Görüntü | Yapay zekâ komutu | Ses / Diyalog / Ekran yazısı |
-|---|---|---|---|---|
-| 14 | 5 sn | "DALGA 20". Ufukta güneş doğacak gibi bir ışık… ama ışığın önünde dev bir gölge yükselir. Kıyamet Lordu binaların arasından çıkıp kükrer, arabalar havaya uçar. | `survivors look at the horizon expecting dawn, instead a colossal mutated zombie titan rises between skyscrapers and roars, shockwave throws cars into the air` | Müzik tamamen keser, sonra dev kükreme. Ekranda: **DALGA 20 · KIYAMET LORDU** |
-| 15 | 6 sn | Hep birlikte koşarlar. Ağır çekim: Madenci dinamit demetini fırlatır, Avcı titanın gözüne ateş eder, Kasap dönerek bacağını biçer. Titan yıkılır. | `the whole group charges together; slow motion: a miner hurls a bundle of dynamite, a hunter fires at the titan's glowing eye, a butcher spins with his cleaver; the titan collapses in a massive explosion` | Kalp atışı, ağır çekim, sonra patlama. |
-| 16 | 4 sn | Toz dağılır. Yerde altın ışıklar saçan bir sandık. Kurye açar; yüzü altın ışıkla aydınlanır. Herkes nefes nefese gülüyor. | `dust settles, a glowing golden chest lies in the rubble, the courier opens it and golden light illuminates his face, exhausted survivors laugh with relief` | Zafer akoru. (Boss Sandığı) |
-| 17 | 5 sn | Ama gökyüzü kırmızı kalır. Telsiz cızırdar. Mühendis telsizi çevirir: ekranda dünya haritası, yüzlerce nokta yanıp sönüyor. Arka sokaktan yeni bir dalganın uğultusu yükselir. | `the sky stays blood red instead of dawn; an engineer turns a radio screen showing a world map with hundreds of glowing dots blinking; the rumble of a new horde rises behind them` | Telsiz: *"Sinyali alan herkes… kaç dalga dayandığınızı bildirin."* (Dünya sıralaması) |
-| 18 | 5 sn | Kurye çantasını omzuna atar, sapanını gerer, kameraya yan bakıp sırıtır. Arkasında ekip silahlarını kaldırır. Siyaha kesme. | `the courier slings his backpack over his shoulder, pulls back his slingshot and smirks at the camera, the whole team raises their weapons behind him, cut to black` | Kurye: *"Teslimat sürüyor."* Müzikte son vuruş. |
-| 19 | 6 sn | (Üretme, ben yaparım.) Oyunun kan ayı logosu: **DEADWAVE**. Altında yazılar. | — | **NE KADAR DAYANABİLİRSİN?** · 13 hayatta kalan · 40 silah · Sonsuz Mod · Dünya sıralaması · **Yakında Google Play'de** |
-
----
-
-## Diyaloglar ve seslendirme (Türkçe / İngilizce)
-
-| Kim | Türkçe | İngilizce |
+| Karakter | Kim? | Nasıl konuşur? |
 |---|---|---|
-| Kurye | Son teslimat… sonra eve. | Last delivery… then home. |
-| Kasap | Kapıyı kapat, evlat. | Shut the door, kid. |
-| Telsiz | …acil durum… şafağa kadar dayanın… yirmi dalga… | …emergency… hold out until dawn… twenty waves… |
-| Eski Asker | Yirmi mi? Kolay. | Twenty? Easy. |
-| Mühendis | Bunlar enerji. Ne kadar çok, o kadar güçlü. | It's energy. The more we get, the stronger we are. |
-| Eski Asker | Benim sıram. | My turn. |
-| Telsiz | Sinyali alan herkes… kaç dalga dayandığınızı bildirin. | Anyone receiving this… report how many waves you survived. |
-| Kurye | Teslimat sürüyor. | Delivery's still on. |
-
-Sesler için: kendin ve arkadaşların, Fiverr/Bionluk'tan seslendirme sanatçıları ya da bir yapay zekâ ses aracı (ElevenLabs vb.).
-Her karaktere farklı bir ses verilmeli. Telsiz sesine cızırtı efektini ben eklerim.
-
-## Müzik planı
-
-- 0:00–0:12 yağmur + tek piano, gerilim
-- 0:12–0:28 davullar, kovalamaca
-- 0:28–0:35 nefes, düşük drone (dükkân sahnesi)
-- 0:35–1:05 epik aksiyon, her kesmede vuruş
-- 1:05 tam sessizlik → kükreme → ağır çekim kalp atışı → zafer akoru
-- 1:20–1:30 son vuruş, logo
-
-Oyunun kendi müziğini (assets/audio/music) kullanırım ya da sen lisanssız bir sinematik parça seçersin.
-
-## 30 sn kısa sürüm (reklam / Shorts)
-
-Çekimler: **3 → 5 → 6 → 10 → 12 → 13 → 14 → 15 → 17 → 18 → 19**.
-Her biri 2–3 sn, ritme kesilir. Tek diyalog: "Teslimat sürüyor." Son kart: "NE KADAR DAYANABİLİRSİN?"
+| **EFE** (22, Kurye) | Sürekli koşan, şakacı, sorumluluk sahibi bir abi. Babası yok, Ela'ya o bakıyor. Silahı: sapan. | Hızlı, esprili; korkunca susar. |
+| **ELA** (8) | Efe'nin kız kardeşi. Filmde sadece telefonda ve telsizde duyulur. | Tatlı, ısrarcı, "abi" der. |
+| **HASAN USTA** (55, Kasap) | Mahallenin kasabı. Sert görünür, yumuşak kalplidir. Yıllar önce oğlunu kaybetmiş. Silahı: satır. | Az ve ağır konuşur. |
+| **ZEYNEP** (30, Sahra Doktoru) | Nöbetten çıkmış, yorgun ama soğukkanlı. Herkesi ayakta tutan o. Silahı: şırınga tabancası. | Sakin, net, şefkatli. |
+| **CAN** (26, Mühendis) | Gergin olunca konuşmayı bırakamayan, her şeyi tamir eden bir inek. Silahı: matkap. | Hızlı, teknik, istemeden komik. |
+| **RIZA BABA** (68, Eski Asker) | Emekli astsubay. Savaştan yorgun ama hâlâ keskin. Kara mizahı vardır. Silahı: taarruz tüfeği, bomba atar. | Kuru şakalar, kısa cümleler. |
+| Sonradan katılanlar | **Madenci**, **Avcı**, **Boksör**, **Kimyager**: kalabalık sahnelerde kendi aletleriyle. | Birer cümle. |
 
 ---
 
-## Nasıl üretilir? (adım adım)
+## SENARYO
 
-1. Bir araç seç: **Kling AI**, **Google Veo** (Gemini / Flow), **Runway** ya da **Hailuo**. Hepsi ücretli kredi ya da abonelik ister.
-2. Karakter kartlarındaki her tarif + stil sabitiyle birer **referans görsel** üret ve kaydet.
-3. Her çekim için **"Image to Video"** modunu seç. İlgili karakterin görselini yükle, tablodaki İngilizce komutu + stil sabitini
-   yapıştır. Süreyi 5–10 sn, oranı **16:9** seç. Beğenmezsen 2–3 kez yeniden üret.
-4. Dosyaları `cekim_01.mp4 … cekim_18.mp4` diye adlandır. Varsa seslendirmeleri `ses_kurye_1.mp3` gibi adlandır.
-5. Hepsini bana gönder. Kurguyu ben yaparım: sıralama, renk eşitleme, yazılar, logo, müzik, ses miksajı,
-   16:9 + 9:16 + 30 sn sürüm.
+### PERDE 1 — SÖZ
 
-> Komutlara gerçek film, stüdyo ya da marka adı yazma (telif ve araç kuralları). Gerekirse aynı çekimi farklı açılarla
-> 2 kez üret; kurguda en iyisini seçerim.
+**SAHNE 1 — DIŞ. ŞEHİR — GECE (03:09)**
+Yağmur. Neon tabelalar ıslak asfalta yansıyor. Kamera bulutların arasından süzülüp tek bir motosiklet farına iner.
+EFE, sırtında kare kurye çantası, trafiğin arasından kayarak ilerliyor. Kulağında kulaklık.
+
+> **ELA** *(telefondan, uykulu)*: Abi… geliyor musun? Mumları yakmadım daha. Sensiz üflemem.
+> **EFE**: Ela, saat üç! Sen niye uyumadın kız?
+> **ELA**: Doğum günüm bitmesin diye.
+> **EFE** *(gülümser, gaza basar)*: Bitmez. Son bir teslimatım var, sonra eve. Söz.
+> **ELA**: Serçe parmak sözü mü?
+> **EFE**: Serçe parmak sözü.
+
+**SAHNE 2 — DIŞ. APARTMAN KAPISI — GECE (03:16)**
+Efe kapıda. Zile basar. Ses yok. Tekrar basar. Çantasını açar: içinde küçük bir pasta kutusu, üstünde çocuk eliyle yazılmış
+"ELA 8" yazılı bir kart. Kendi siparişi. Telefonuna bakar: "Teslimat iptal edildi." İç çeker.
+
+> **EFE** *(kendi kendine)*: Tamam… sen de kendi evine teslim edersin, olur biter.
+
+Arka planda saat kulesi: **03:16**.
+
+**SAHNE 3 — DIŞ. ŞEHİR — GECE (03:17)**
+Saat kulesinin yelkovanı tık diye 17'ye geçer. Uzaktan başlayıp kameraya doğru, blok blok, bütün şehrin ışıkları söner.
+Son sönen, Efe'nin telefonunun ekranı. Yağmurdan başka ses kalmaz.
+
+> **EFE** *(fısıltı)*: …Ela?
+
+**SAHNE 4 — DIŞ. SOKAK — GECE**
+Bir rögar kapağı tıngırdar. Karanlıkta önce iki, sonra on, sonra yüzlerce sarı göz açılır.
+Hırıltı yükselir. Efe geri geri adım atar. Pasta kutusunu göğsüne bastırır.
+
+**SAHNE 5 — DIŞ. CADDE — GECE (KOVALAMACA)**
+Sürü koşmaya başlar. Efe koşar. Çantasından sapanını çeker, koşarken arkaya döner, ateş eder: öndeki zombi tökezler,
+arkadakiler domino gibi üstüne yığılır.
+
+> **EFE** *(nefes nefese)*: Hayır hayır hayır, bu gece olmaz, bu gece OLMAZ!
+
+**SAHNE 6 — DIŞ/İÇ. KASAP DÜKKÂNI — GECE**
+Efe yarı açık bir kepenge çarpar. Bir el yakasından tutup içeri çeker: HASAN USTA. Kepengi tek hamlede indirir.
+Zombiler metale çarpar, kepenk zangırdar. Hasan Usta satırını kaldırmış, nefes nefese Efe'ye bakar.
+
+> **HASAN USTA**: Isırıldın mı?
+> **EFE**: Ha-hayır.
+> **HASAN USTA** *(satırı indirir)*: İyi. Kapının önünden çekil evlat. Bu gece uzun sürecek.
+
+---
+
+### PERDE 2 — AİLE
+
+**SAHNE 7 — İÇ. KASAP DÜKKÂNI — GECE (MUM IŞIĞI)**
+Dükkânda başkaları da var. CAN tezgâhta eski bir telsizi söküyor. ZEYNEP birinin kolunu sarıyor. RIZA BABA kepenk aralığından
+dışarıyı izliyor, ağzında yakılmamış bir sigara.
+
+> **CAN** *(durmadan)*: Elektrik değil bu, şebeke tamamen gitti, trafo merkezleri, uydu, hepsi aynı anda, bu fiziksel olarak, yani…
+> **ZEYNEP**: Can. Nefes al.
+> **CAN**: …alıyorum. Hızlı alıyorum.
+
+Telsiz cızırdar. Herkes donar.
+
+> **TELSİZ** *(parçalı)*: …acil durum… tüm hayatta kalanlar… şafağa kadar dayanın… dalgalar halinde geliyorlar… yirmi dalga…
+> **RIZA BABA** *(sigarayı ağzından almadan)*: Yirmi dalga. Ben bu ülkede yirmi vergi zammı atlattım, evladım.
+
+Kimse gülmez. Sonra Efe güler. Sonra Zeynep. Gerginlik kırılır.
+
+**SAHNE 8 — İÇ. KASAP DÜKKÂNI — DEVAM**
+Efe köşede pasta kutusunu açar, ezilmiş pastaya bakar. Hasan Usta yanına çöker.
+
+> **HASAN USTA**: Kimin için?
+> **EFE**: Kardeşim. Sekiz yaşına girdi. Mumları bensiz üflemem dedi.
+> **HASAN USTA** *(uzun bir sessizlik; sonra satırını Efe'nin önüne değil, kendi dizine koyar)*: O zaman üflesin.
+> Seni ben götürürüm o kapıya. Şafak olunca.
+
+**SAHNE 9 — İÇ. KASAP DÜKKÂNI — HAZIRLIK (HIZLI YAKIN PLANLAR)**
+Müzik girer. Her kesmede bir alet: satır bileylenir · matkap vınlar · şırınga tabancasına yeşil bir tüp oturur ·
+tüfeğin mekanizması çekilir · Efe sapanının lastiğini dişleriyle gerer.
+
+> **ZEYNEP**: Kahraman olmamız gerekmiyor. Sadece işimizi yapacağız.
+> **RIZA BABA**: İşte en sevdiğim plan.
+
+**SAHNE 10 — DIŞ. SOKAK — GECE (DALGA 1)**
+Kepenk kalkar. Beşi sokağa çıkar. Karşı duvarda kocaman, akan kırmızı sprey: **DALGA 1**.
+Köşeden zombiler döner.
+
+> **HASAN USTA**: Arkamda kalın.
+> **CAN**: Önünde kalsak?
+> **HASAN USTA**: Arkamda, dedim.
+
+**SAHNE 11 — DIŞ. KAVŞAK — GECE (İLK SAVAŞ)**
+Hasan Usta satırla geniş bir yay çizer. Can matkapla yakına gelen birini durdurur. Rıza Baba tüfekle kısa, düzgün atışlar yapar.
+Zeynep şırınga tabancasıyla yeşil dumanlı oklar atar. Ölen zombiler yere küçük, parlak **yeşil kristaller** bırakır.
+
+> **EFE** *(kristali alır, parmaklarında ısınır)*: Bunlar… sıcak.
+> **CAN** *(gözlüklerini indirir)*: Bu enerji. Saf enerji. Topla, topla, hepsini topla!
+
+**SAHNE 12 — İÇ. TERK EDİLMİŞ SİLAH DÜKKÂNI — GECE**
+Efe avuç avuç kristali tezgâha döker. Raftaki iki eski tabanca titrer, parlar ve birleşip tek, altın kenarlı bir silaha dönüşür.
+
+> **RIZA BABA** *(silahı alır, tartar)*: Kırk yıldır bunu bekliyordum.
+
+**SAHNE 13 — DIŞ. ŞEHİR — MONTAJ (DALGA 7 → 13 → 18)**
+Müzik yükselir. Duvarlardaki sprey yazılar değişir: **DALGA 7… DALGA 13… DALGA 18.** Her dalga daha kalabalık.
+Yeni yüzler katılır:
+- Çatıdan bir **AVCI** tek atışla üç zombiyi deler. *"Aşağıdakiler sizin."*
+- Bir **MADENCİ** kafa lambasını yakar, dinamit demetini sürünün ortasına yuvarlar. *"Kulaklarınızı kapatın!"*
+- Bir **BOKSÖR** muştayla bir zombiyi havaya uçurur, Efe'ye göz kırpar. *"Sırada kim var?"*
+- Bir **KİMYAGER** gaz maskesinin arkasından yeşil asit püskürtür. *"Kimya dersi başladı."*
+
+**SAHNE 14 — DIŞ. SOKAK — GECE (RIZA BABA'NIN ANI)**
+Rıza Baba'nın etrafı sarılır. Gözlerinde kırmızı bir ışık yanar. Sigarasını sonunda yakar.
+
+> **RIZA BABA**: Gençler. Biraz geri çekilin.
+
+İki elle ağır ateş: kovanlar ağır çekimde havada döner, sokak boşalır. Sessizlik.
+
+> **CAN** *(ağzı açık)*: Bu… bu yasal mı?
+> **RIZA BABA**: Kıyamet bu evladım. Her şey yasal.
+
+---
+
+### PERDE 3 — ŞAFAK
+
+**SAHNE 15 — DIŞ. ÇATI — GECE (DALGA 20)**
+Herkes yorgun, yaralı, çatıda. Duvarda: **DALGA 20**. Ufuk kızarmaya başlar. Zeynep saatine bakar.
+
+> **ZEYNEP**: Altı dakika. Altı dakika sonra güneş doğuyor.
+> **EFE** *(pastaya bakar)*: Duydun mu Ela. Altı dakika.
+
+Ufuktaki ışığın önünde bir şey yükselir. Güneş değil. Binaların arasından, gökdelen boyunda bir gölge.
+**KIYAMET LORDU** kükrer; şok dalgası arabaları havaya fırlatır, camlar patlar.
+
+> **CAN** *(fısıltı)*: …Yirmi dalga dediler. Bunu söylemediler.
+
+**SAHNE 16 — DIŞ. CADDE — GECE (BOSS SAVAŞI)**
+Hasan Usta Efe'yi bir arabanın arkasına iter.
+
+> **HASAN USTA**: Sen pastayı koru. Gerisi bizde.
+> **EFE**: Usta!
+> **HASAN USTA** *(dönmeden)*: Oğlum da senin yaşındaydı. Bu sefer kapıya ben götüreceğim. Söz verdim.
+
+Hep birlikte koşarlar. **Ağır çekim:** Avcı titanın parlayan gözüne nişan alır, Madenci dinamiti fırlatır, Rıza Baba bomba atarla
+ateşler, Zeynep düşen Can'ı yerden kaldırır, Hasan Usta dönerek titanın bacağını biçer.
+Titan diz çöker. Son bir kükreme. Efe arabanın arkasından çıkar, sapanını gerer, Madenci'nin dinamitine ateş eder.
+Patlama. Titan yıkılır.
+
+**SAHNE 17 — DIŞ. CADDE — ŞAFAK OLMASI GEREKEN AN**
+Toz dağılır. Hasan Usta yerde, nefes nefese ama yaşıyor. Efe yanına koşar. Hasan Usta gülümser.
+
+> **HASAN USTA**: Ne bakıyorsun… pasta ezildi mi?
+> **EFE** *(gülerek ağlar)*: Ezildi usta.
+> **HASAN USTA**: Ela affeder.
+
+Enkazın içinde altın ışık saçan bir **sandık**. Efe açar; yüzü altın ışıkla aydınlanır. Herkes güler, birbirine sarılır.
+
+**SAHNE 18 — DIŞ. CADDE — "ŞAFAK"**
+Zeynep saatine bakar: altı dakika geçmiştir. Gökyüzü… kırmızı kalır. Güneş doğmaz.
+Kimse konuşmaz. Arkadaki sokaktan yeni bir uğultu yükselir. Telsiz cızırdar.
+
+> **TELSİZ** *(yeni bir ses)*: …sinyali alan herkes… dalgalar durmuyor. Tekrar ediyorum, durmuyor… Hayatta kalan her grup
+> kaç dalga dayandığını bildirsin. Yalnız değilsiniz.
+
+Can telsizin ekranını çevirir: bir **dünya haritası**. Önce bir ışık, sonra on, sonra yüzlerce. Dünyanın her yerinden.
+
+**SAHNE 19 — DIŞ. CADDE — DEVAM**
+Telsizden, cızırtının arasından, ince bir ses:
+
+> **ELA** *(telsizden)*: …abi? Abi beni duyuyor musun? Sığınaktayız… iyiyim. Mumları yakmadım daha.
+
+Efe'nin yüzü. Uzun bir an. Gözleri dolar, sonra gülümser. Telsizin düğmesine basar.
+
+> **EFE**: Seni duyuyorum fıstık. Yakma daha. Geliyorum.
+> **ELA**: Serçe parmak sözü mü?
+> **EFE**: Serçe parmak sözü.
+
+**SAHNE 20 — DIŞ. CADDE — FİNAL**
+Efe pasta kutusunu çantaya yerleştirir, çantayı omzuna atar. Arkasında ekip ayağa kalkar: Hasan Usta satırına dayanarak,
+Rıza Baba tüfeğini omzuna alarak, Zeynep Can'ın gözlüğünü düzelterek. Sokağın sonunda yeni dalga belirir.
+Efe sapanını gerer, kameraya yan bakar.
+
+> **RIZA BABA**: Kaçıncı dalga oluyor bu?
+> **EFE**: Önemi yok. Teslimat sürüyor.
+
+Siyaha kesme. Tek bir sapan sesi.
+
+**SAHNE 21 — LOGO**
+**DEADWAVE** — ZOMBIE ARENA
+> **NE KADAR DAYANABİLİRSİN?**
+> 13 hayatta kalan · 40 silah · bitmeyen dalgalar · dünya sıralaması
+> **Yakında Google Play'de**
+
+---
+
+## ÇEKİM KOMUTLARI (yapay zekâ video aracı için, İngilizce)
+
+**Ayarlar:** 16:9 · 5–8 sn · mümkünse "Image to Video" + ilgili karakterin referans görseli.
+**Stil sabiti** (her komuta zaten eklendi): *stylized 3D animated feature film look, expressive characters, cinematic lighting,
+warm orange streetlights against cold blue night, rain and volumetric fog, shallow depth of field, 24fps film look, no blood, no text, no logos*
+
+### Karakter referansları (önce bunlar)
+
+```
+Character design sheet, full body, front view: EFE, 22-year-old delivery courier, red cap worn backwards, blue rain jacket, big square delivery backpack, earbuds, kind tired eyes, a slingshot in his back pocket. Stylized 3D animated feature film look, expressive character, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet, full body, front view: HASAN, 55-year-old burly butcher, thick grey mustache, white apron with green stains, rolled sleeves, heavy meat cleaver, stern face with soft sad eyes. Stylized 3D animated feature film look, expressive character, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet, full body, front view: ZEYNEP, 30-year-old field medic, white coat over light blue scrubs, round glasses, hair in a messy bun, calm confident expression, syringe gun. Stylized 3D animated feature film look, expressive character, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet, full body, front view: CAN, 26-year-old nerdy engineer, orange goggles on forehead, orange work jacket with tool belt, nervous smile, cordless power drill. Stylized 3D animated feature film look, expressive character, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet, full body, front view: RIZA, 68-year-old retired army sergeant, olive helmet and jacket, grey stubble, unlit cigarette in mouth, dry humorous look, assault rifle, grenade launcher on back. Stylized 3D animated feature film look, expressive character, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet: four survivors side by side: a miner with yellow hard hat and headlamp holding dynamite, a hunter in a fur trapper hat with a scoped rifle, a boxer with red headband and brass knuckles, a chemist in a gas mask with a green acid tank. Stylized 3D animated feature film look, cinematic lighting, neutral grey background, no text
+```
+```
+Character design sheet: cartoon zombies with green-grey skin, torn everyday clothes, glowing yellow eyes, menacing but slightly comedic. Stylized 3D animated feature film look, cinematic lighting, neutral grey background, no blood, no text
+```
+```
+Creature design: colossal mutated zombie titan as tall as a skyscraper, bone armor plates, glowing green veins, roaring. Stylized 3D animated feature film look, dramatic lighting, dark background, no blood, no text
+```
+
+### Çekimler
+
+**01 — Sahne 1**
+```
+Aerial shot descending through rain clouds over a neon-lit night city, the camera glides down to a lone delivery scooter weaving through wet traffic, the young courier smiles while talking on earbuds. Stylized 3D animated feature film look, expressive characters, cinematic lighting, warm orange streetlights against cold blue night, rain and volumetric fog, shallow depth of field, 24fps film look, no blood, no text, no logos
+```
+**02 — Sahne 2**
+```
+A young courier in a red cap stands at an apartment door in the rain, rings the bell, no answer; he opens his delivery backpack and looks at a small birthday cake box with a child's handwritten card, he sighs softly; a clock tower glows in the background. Stylized 3D animated feature film look, expressive characters, cinematic lighting, warm orange streetlights against cold blue night, rain and volumetric fog, shallow depth of field, 24fps film look, no blood, no text, no logos
+```
+**03 — Sahne 3**
+```
+Close-up of a clock tower hand clicking forward, then the entire city's lights shut off block by block in a wave rushing toward the camera, the last light is a phone screen going dark in the courier's hand, his face lit only by rain reflections. Stylized 3D animated feature film look, expressive characters, cinematic lighting, cold blue night, rain and volumetric fog, shallow depth of field, 24fps film look, no blood, no text, no logos
+```
+**04 — Sahne 4**
+```
+Pitch dark street after a blackout, a manhole cover rattles, then two, ten, hundreds of glowing yellow eyes open in the darkness; the courier steps backwards clutching a cake box to his chest. Stylized 3D animated feature film look, expressive characters, cinematic lighting, cold blue night, rain and volumetric fog, shallow depth of field, 24fps film look, no blood, no text, no logos
+```
+**05 — Sahne 5**
+```
+A young courier sprints down a rainy avenue chased by a horde of cartoon zombies, he pulls a slingshot and fires backwards while running, the lead zombie trips and the ones behind pile up like dominoes. Stylized 3D animated feature film look, expressive characters, dynamic tracking shot, warm orange streetlights against cold blue night, rain, 24fps film look, no blood, no text, no logos
+```
+**06 — Sahne 6**
+```
+The courier crashes into a half-open metal shutter of a butcher shop, a burly mustached butcher grabs him by the collar, pulls him inside and slams the shutter down as zombies smash into it; the butcher raises a meat cleaver, breathing hard, staring at the boy. Stylized 3D animated feature film look, expressive characters, cinematic lighting, rain and volumetric fog, 24fps film look, no blood, no text, no logos
+```
+**07 — Sahne 7**
+```
+Candle-lit butcher shop interior: a nervous engineer with orange goggles takes apart an old radio, a calm medic with round glasses bandages someone's arm, an old army veteran with an unlit cigarette watches through the shutter gap; the radio suddenly crackles to life and everyone freezes. Stylized 3D animated feature film look, expressive characters, warm candlelight, shallow depth of field, 24fps film look, no blood, no text, no logos
+```
+**08 — Sahne 7 (gülme)**
+```
+Inside a candle-lit shop, tense survivors stare at a radio, then the young courier breaks into a laugh, then the medic laughs, the old veteran smirks; the tension melts. Stylized 3D animated feature film look, expressive faces, warm candlelight, shallow depth of field, 24fps film look, no text, no logos
+```
+**09 — Sahne 8**
+```
+Quiet emotional moment: the young courier sits in a corner opening a squashed birthday cake box, a burly butcher kneels beside him, looks at the cake, rests his cleaver on his knee and puts a hand on the boy's shoulder. Stylized 3D animated feature film look, expressive faces, warm candlelight, shallow depth of field, slow push-in, 24fps film look, no text, no logos
+```
+**10 — Sahne 9**
+```
+Rapid close-ups: a meat cleaver being sharpened with sparks, a power drill revving, a green vial clicking into a syringe gun, a rifle bolt pulled back, a slingshot band stretched by teeth. Stylized 3D animated feature film look, macro shots, warm candlelight with sparks, 24fps film look, no text, no logos
+```
+**11 — Sahne 10**
+```
+A metal shutter rolls up, five survivors step out into a rainy street: butcher in front, courier, medic, engineer, old veteran; on the wall opposite a giant dripping red spray-painted number one; zombies turn the corner toward them. Stylized 3D animated feature film look, low angle hero shot, warm orange streetlights against cold blue night, rain, 24fps film look, no blood, no text, no logos
+```
+**12 — Sahne 11**
+```
+Intersection battle: a butcher swings a cleaver in a wide arc, an engineer stops a zombie with a power drill, an old veteran fires short precise rifle bursts, a medic shoots green smoking darts; defeated zombies drop small glowing green crystal shards on the wet asphalt. Stylized 3D animated feature film look, dynamic camera, rain and sparks, 24fps film look, no blood, no text, no logos
+```
+**13 — Sahne 11 (kristal)**
+```
+Close-up of the courier picking up a glowing green crystal shard from wet asphalt, warm light glows between his fingers, the engineer pushes his goggles down excitedly behind him. Stylized 3D animated feature film look, macro detail, glowing green light, rain, shallow depth of field, 24fps film look, no text, no logos
+```
+**14 — Sahne 12**
+```
+Inside an abandoned gun store, the courier pours handfuls of glowing green crystals on the counter, two old pistols on the shelf tremble, glow and merge into a single upgraded weapon with golden edges; an old veteran picks it up and weighs it with a satisfied smile. Stylized 3D animated feature film look, magical green and gold light, 24fps film look, no text, no logos
+```
+**15 — Sahne 13 (montaj 1)**
+```
+Montage of escalating battles across the city, spray-painted wave numbers changing on walls, each horde bigger than the last; a hunter in a fur trapper hat fires a single rooftop shot that pierces through three zombies. Stylized 3D animated feature film look, dynamic camera, rain, 24fps film look, no blood, no text, no logos
+```
+**16 — Sahne 13 (montaj 2)**
+```
+A stocky miner switches on his headlamp and rolls a bundle of dynamite into the middle of a zombie horde, huge explosion; a boxer with a red headband launches a zombie into the air with brass knuckles and winks; a chemist in a gas mask sprays a cloud of green acid. Stylized 3D animated feature film look, dynamic action, rain and fire, 24fps film look, no blood, no text, no logos
+```
+**17 — Sahne 14**
+```
+An old army veteran surrounded by zombies, a red glow fills his eyes, he finally lights his cigarette, then unleashes devastating heavy fire with both hands, shell casings spin in slow motion, the street is cleared; a nerdy engineer stares with his mouth open. Stylized 3D animated feature film look, slow motion, red and orange light, 24fps film look, no blood, no text, no logos
+```
+**18 — Sahne 15**
+```
+Exhausted survivors on a rooftop look at the horizon turning red, expecting dawn; instead a colossal mutated zombie titan rises between the skyscrapers and roars, the shockwave throws cars into the air and shatters windows. Stylized 3D animated feature film look, epic wide shot, dramatic red sky, 24fps film look, no blood, no text, no logos
+```
+**19 — Sahne 16 (Usta)**
+```
+The burly butcher pushes the young courier behind a car to protect him and the cake, then turns toward the giant titan without looking back, gripping his cleaver; emotional close-up of the courier's face. Stylized 3D animated feature film look, expressive faces, red sky, rain, shallow depth of field, 24fps film look, no text, no logos
+```
+**20 — Sahne 16 (saldırı)**
+```
+Slow motion team charge at a colossal zombie titan: a hunter aims at its glowing eye, a miner hurls dynamite, a veteran fires a grenade launcher, a medic lifts a fallen engineer, a butcher spins with his cleaver slashing the titan's leg; the titan falls to its knees. Stylized 3D animated feature film look, epic slow motion, fire and red sky, 24fps film look, no blood, no text, no logos
+```
+**21 — Sahne 16 (son atış)**
+```
+The young courier steps out from behind a car, pulls back his slingshot and fires at a bundle of dynamite at the titan's feet, massive explosion, the giant titan collapses. Stylized 3D animated feature film look, heroic low angle, slow motion explosion, 24fps film look, no blood, no text, no logos
+```
+**22 — Sahne 17**
+```
+Dust settles, the burly butcher lies on the ground breathing and smiling, the courier runs to him laughing and crying at the same time; nearby a golden chest in the rubble glows, the courier opens it and golden light fills his face while the survivors hug each other. Stylized 3D animated feature film look, emotional, warm golden light, 24fps film look, no blood, no text, no logos
+```
+**23 — Sahne 18**
+```
+The survivors look up: the sky stays blood red, the sun never rises; silence; behind them the rumble of a new horde; the engineer turns a radio screen that shows a world map with hundreds of glowing dots lighting up one by one. Stylized 3D animated feature film look, eerie red sky, 24fps film look, no text, no logos
+```
+**24 — Sahne 19**
+```
+Extreme close-up of the young courier's face listening to a crackling radio, his eyes fill with tears, then he smiles and presses the radio button. Stylized 3D animated feature film look, expressive face, red light, shallow depth of field, slow push-in, 24fps film look, no text, no logos
+```
+**25 — Sahne 20**
+```
+The courier puts the cake box into his backpack and slings it over his shoulder, behind him the team stands up together with their weapons, a new horde appears at the end of the street; the courier pulls back his slingshot and smirks at the camera. Cut to black. Stylized 3D animated feature film look, heroic wide shot, red sky, rain, 24fps film look, no blood, no text, no logos
+```
+
+---
+
+## SESLENDİRME LİSTESİ (seslendirmen / ses aracı için)
+
+| # | Kim | Türkçe | İngilizce |
+|---|---|---|---|
+| 1 | Ela | Abi… geliyor musun? Mumları yakmadım daha. Sensiz üflemem. | Are you coming? I haven't lit the candles. I won't blow them out without you. |
+| 2 | Efe | Ela, saat üç! Sen niye uyumadın kız? | Ela, it's three a.m.! Why are you still awake? |
+| 3 | Ela | Doğum günüm bitmesin diye. | So my birthday doesn't end. |
+| 4 | Efe | Bitmez. Son bir teslimatım var, sonra eve. Söz. | It won't. One last delivery, then home. Promise. |
+| 5 | Ela / Efe | Serçe parmak sözü mü? / Serçe parmak sözü. | Pinky promise? / Pinky promise. |
+| 6 | Efe | Tamam… sen de kendi evine teslim edersin, olur biter. | Fine… I'll just deliver it home myself. |
+| 7 | Efe | …Ela? | …Ela? |
+| 8 | Efe | Hayır hayır hayır, bu gece olmaz, bu gece OLMAZ! | No, no, no, not tonight, NOT TONIGHT! |
+| 9 | Hasan | Isırıldın mı? | Were you bitten? |
+| 10 | Efe | Ha-hayır. | N-no. |
+| 11 | Hasan | İyi. Kapının önünden çekil evlat. Bu gece uzun sürecek. | Good. Step away from the door, kid. It's going to be a long night. |
+| 12 | Can | Elektrik değil bu, şebeke tamamen gitti, trafo merkezleri, uydu, hepsi aynı anda… | It's not a power cut, the whole grid's gone, substations, satellites, all at once… |
+| 13 | Zeynep / Can | Can. Nefes al. / …Alıyorum. Hızlı alıyorum. | Can. Breathe. / …I am. I'm breathing fast. |
+| 14 | Telsiz | …acil durum… tüm hayatta kalanlar… şafağa kadar dayanın… yirmi dalga… | …emergency… all survivors… hold out until dawn… twenty waves… |
+| 15 | Rıza | Yirmi dalga. Ben bu ülkede yirmi vergi zammı atlattım, evladım. | Twenty waves. Son, I've survived twenty tax hikes in this country. |
+| 16 | Hasan | Kimin için? | Who's it for? |
+| 17 | Efe | Kardeşim. Sekiz yaşına girdi. Mumları bensiz üflemem dedi. | My sister. She turned eight. Said she won't blow out the candles without me. |
+| 18 | Hasan | O zaman üflesin. Seni ben götürürüm o kapıya. Şafak olunca. | Then she will. I'll get you to that door myself. When the sun comes up. |
+| 19 | Zeynep | Kahraman olmamız gerekmiyor. Sadece işimizi yapacağız. | We don't have to be heroes. We just do our jobs. |
+| 20 | Rıza | İşte en sevdiğim plan. | My favorite kind of plan. |
+| 21 | Hasan / Can / Hasan | Arkamda kalın. / Önünde kalsak? / Arkamda, dedim. | Stay behind me. / What if we stay in front? / Behind me, I said. |
+| 22 | Efe / Can | Bunlar… sıcak. / Bu enerji. Saf enerji. Topla, topla, hepsini topla! | They're… warm. / It's energy. Pure energy. Grab it, grab all of it! |
+| 23 | Rıza | Kırk yıldır bunu bekliyordum. | I've waited forty years for this. |
+| 24 | Avcı | Aşağıdakiler sizin. | The ones down there are yours. |
+| 25 | Madenci | Kulaklarınızı kapatın! | Cover your ears! |
+| 26 | Boksör | Sırada kim var? | Who's next? |
+| 27 | Kimyager | Kimya dersi başladı. | Class is in session. |
+| 28 | Rıza | Gençler. Biraz geri çekilin. | Kids. Step back a little. |
+| 29 | Can / Rıza | Bu… bu yasal mı? / Kıyamet bu evladım. Her şey yasal. | Is… is that legal? / It's the apocalypse, son. Everything's legal. |
+| 30 | Zeynep / Efe | Altı dakika. Altı dakika sonra güneş doğuyor. / Duydun mu Ela. Altı dakika. | Six minutes. Sunrise in six minutes. / Hear that, Ela? Six minutes. |
+| 31 | Can | …Yirmi dalga dediler. Bunu söylemediler. | …They said twenty waves. They didn't say THAT. |
+| 32 | Hasan | Sen pastayı koru. Gerisi bizde. | You protect the cake. We've got the rest. |
+| 33 | Efe | Usta! | Hasan! |
+| 34 | Hasan | Oğlum da senin yaşındaydı. Bu sefer kapıya ben götüreceğim. Söz verdim. | My son was your age. This time I'm getting you to that door. I promised. |
+| 35 | Hasan / Efe / Hasan | Ne bakıyorsun… pasta ezildi mi? / Ezildi usta. / Ela affeder. | What are you staring at… is the cake squashed? / It's squashed. / Ela will forgive you. |
+| 36 | Telsiz | …sinyali alan herkes… dalgalar durmuyor. Tekrar ediyorum, durmuyor… Hayatta kalan her grup kaç dalga dayandığını bildirsin. Yalnız değilsiniz. | …anyone receiving this… the waves aren't stopping. I repeat, they're not stopping… Every surviving group, report how many waves you've held. You are not alone. |
+| 37 | Ela | …abi? Abi beni duyuyor musun? Sığınaktayız… iyiyim. Mumları yakmadım daha. | …brother? Can you hear me? We're at the shelter… I'm okay. I haven't lit the candles yet. |
+| 38 | Efe | Seni duyuyorum fıstık. Yakma daha. Geliyorum. | I hear you, peanut. Don't light them yet. I'm coming. |
+| 39 | Ela / Efe | Serçe parmak sözü mü? / Serçe parmak sözü. | Pinky promise? / Pinky promise. |
+| 40 | Rıza / Efe | Kaçıncı dalga oluyor bu? / Önemi yok. Teslimat sürüyor. | What wave is this now? / Doesn't matter. The delivery's still on. |
+
+---
+
+## 30 SN KISA SÜRÜM (reklam / Shorts)
+
+Çekimler: **01 → 03 → 05 → 06 → 12 → 14 → 16 → 17 → 18 → 21 → 23 → 24 → 25 → logo**.
+Ses: Ela'nın ilk cümlesi (1) açılışta, Efe'nin "Söz." (4), Can'ın "…Bunu söylemediler." (31), Ela'nın telsiz sesi (37),
+kapanışta "Teslimat sürüyor." (40). Son kart: **NE KADAR DAYANABİLİRSİN?**
+
+## Üretim notları
+
+- Önce karakter referanslarını üret ve her çekimde ilgili görseli kullan; yüzler sahneden sahneye aynı kalsın.
+- Dudak senkronu zayıfsa konuşan karakteri arkadan, uzaktan ya da yüzü yarı karanlıkta göster; sesi kurguda ben eklerim.
+- Dosyaları `cekim_01.mp4 … cekim_25.mp4`, sesleri `ses_01.mp3 … ses_40.mp3` (tablodaki numarayla) adlandırıp gönder.
+  Kurguyu, müziği, renk eşitlemeyi, yazıları, logoyu ve 16:9 + 9:16 + 30 sn sürümlerini ben yaparım.
+- Komutlara gerçek film, stüdyo ya da marka adı yazma.
