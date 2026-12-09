@@ -18,7 +18,19 @@ const BUILDINGS := {
 	"infirmary": {"max": 5, "base": 20, "step": 15},
 	"armory": {"max": 5, "base": 15, "step": 10},
 	"garden": {"max": 3, "base": 30, "step": 20},
+	"training": {"max": 10, "base": 40, "step": 15},
+	"scavenger": {"max": 5, "base": 50, "step": 25},
+	"lookout": {"max": 5, "base": 35, "step": 20},
 }
+
+## MARKET takviyeleri (tek kullanımlık). Sahip olunanlar sonraki run'da kendiliğinden kullanılır.
+## Günlük / haftalık meydan okumada kullanılmaz (adil sıralama).
+const BOOSTS := {
+	"revive_kit": 120,    ## ölünce (reklamla canlanma yoksa / reddedilirse) %50 canla kalk
+	"supply_crate": 60,   ## run başında +50 malzeme
+	"weapon_kit": 90,     ## başlangıç silahı Tier II başlar
+}
+const SUPPLY_CRATE_MATERIALS := 50
 
 
 # ---------------- Elmas ----------------
@@ -115,6 +127,50 @@ static func starting_materials() -> int:
 
 static func bonus_regen() -> float:
 	return float(building_level("garden"))
+
+
+## Talim Alanı: seviye başına +%1 hasar
+static func bonus_damage_pct() -> float:
+	return float(building_level("training"))
+
+
+## Hurdacı: seviye başına +%3 malzeme
+static func bonus_material_pct() -> float:
+	return 3.0 * building_level("scavenger")
+
+
+## Gözetleme Kulesi: seviye başına +3 şans
+static func bonus_luck() -> float:
+	return 3.0 * building_level("lookout")
+
+
+# ---------------- Market takviyeleri ----------------
+
+static func boost_count(id: String) -> int:
+	return int((SaveManager.meta.get("boosts", {}) as Dictionary).get(id, 0))
+
+
+static func buy_boost(id: String) -> bool:
+	if not BOOSTS.has(id) or not SaveManager.spend_gems(int(BOOSTS[id])):
+		return false
+	var b: Dictionary = SaveManager.meta.get("boosts", {})
+	b[id] = int(b.get(id, 0)) + 1
+	SaveManager.meta["boosts"] = b
+	SaveManager.save_meta()
+	print("[Vlys] Market: %s alındı (%d)" % [id, boost_count(id)])
+	return true
+
+
+## Takviyeyi harca (varsa). Meydan okuma run'larında harcanmaz.
+static func use_boost(id: String) -> bool:
+	if boost_count(id) <= 0 or RunState.daily_date != "" or RunState.weekly_week != "":
+		return false
+	var b: Dictionary = SaveManager.meta.get("boosts", {})
+	b[id] = int(b[id]) - 1
+	SaveManager.meta["boosts"] = b
+	SaveManager.save_meta()
+	print("[Vlys] Takviye kullanıldı: %s (kalan %d)" % [id, boost_count(id)])
+	return true
 
 
 # ---------------- Günlük meydan okuma ----------------

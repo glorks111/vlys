@@ -80,6 +80,12 @@ func _ready() -> void:
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
+	if RunState.wave == 1 and not RunState.resumed and not RunState.boosts_applied:   # Market takviyeleri
+		RunState.boosts_applied = true
+		if MetaProgress.use_boost("supply_crate"):
+			RunState.materials += MetaProgress.SUPPLY_CRATE_MATERIALS
+		if not RunState.weapons.is_empty() and int(RunState.weapons[0]["tier"]) < 2 and MetaProgress.use_boost("weapon_kit"):
+			RunState.weapons[0]["tier"] = 2
 	if "--test-t4" in GameArgs.user():   # CI: Tier IV güçleri + sinerjiler + efsanevi eşyalar
 		RunState.weapons = [{"family": "pistol", "tier": 4}, {"family": "molotov", "tier": 4}, {"family": "smg", "tier": 4},
 			{"family": "flamethrower", "tier": 4}, {"family": "machete", "tier": 4}, {"family": "revolver", "tier": 4}]
@@ -90,6 +96,11 @@ func _ready() -> void:
 			{"family": "smg", "tier": 4, "evo": true}]
 		for id in ["scope", "whetstone", "gunpowder"]:
 			RunState.add_item(id)
+	for a in GameArgs.user():   # test: --weapons=cleaver:4,dynamite:2 (karakter kısıtı yok)
+		if a.begins_with("--weapons="):
+			RunState.weapons = []
+			for part in a.get_slice("=", 1).split(","):
+				RunState.weapons.append({"family": part.get_slice(":", 0), "tier": int(part.get_slice(":", 1)) if ":" in part else 1})
 	arena.apply_theme(MapDB.get_map(RunState.map_id))
 	print("[Vlys] Harita: %s" % RunState.map_id)
 	player.apply_character()
@@ -334,6 +345,12 @@ func _on_player_died() -> void:
 			if state == State.WAVE:
 				player.revive(0.5)
 				return
+	# Market: Canlanma Kiti (run başına 1)
+	if state == State.WAVE and not RunState.kit_revive_used and MetaProgress.use_boost("revive_kit"):
+		RunState.kit_revive_used = true
+		Achievements.toast(tr("BOOST_REVIVE_KIT"), tr("BOOST_REVIVE_USED"))
+		player.revive(0.5)
+		return
 	if state == State.WAVE:
 		_end_run(false)
 

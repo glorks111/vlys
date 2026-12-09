@@ -33,6 +33,8 @@ var reroll_count: int = 0
 var levelup_reroll_count: int = 0
 var revive_used: bool = false
 var ad_revive_used: bool = false   ## reklamla canlanma (run başına 1)
+var kit_revive_used: bool = false  ## Market: Canlanma Kiti (run başına 1)
+var boosts_applied: bool = false   ## Market: run başı takviyeleri uygulandı
 var ad_reroll_wave: int = -1       ## mağazada reklamla ücretsiz yenilemenin kullanıldığı dalga
 var kills: int = 0
 var boss_kills: int = 0         ## sıralama skoru için
@@ -92,6 +94,8 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	levelup_reroll_count = 0
 	revive_used = false
 	ad_revive_used = false
+	kit_revive_used = false
+	boosts_applied = false
 	ad_reroll_wave = -1
 	kills = 0
 	boss_kills = 0
@@ -163,7 +167,7 @@ func item_tag_count(tag: String) -> int:
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
 	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
-	var mult := (1.0 + get_character().material_gain_pct / 100.0 + combo_bonus + event_material_bonus + 0.5 * item_tag_count("material_50")) * get_danger().material_multiplier \
+	var mult := (1.0 + (get_character().material_gain_pct + MetaProgress.bonus_material_pct()) / 100.0 + combo_bonus + event_material_bonus + 0.5 * item_tag_count("material_50")) * get_danger().material_multiplier \
 			* get_config().material_multiplier(wave)   # dalga süresi kademesine göre denge
 	if mult > 1.0:
 		var extra := value * (mult - 1.0)
@@ -413,6 +417,8 @@ func to_dict() -> Dictionary:
 		"weekly_mutators": weekly_mutators,
 		"revive_used": revive_used,
 		"ad_revive_used": ad_revive_used,
+		"kit_revive_used": kit_revive_used,
+		"boosts_applied": boosts_applied,
 		"ad_reroll_wave": ad_reroll_wave,
 		"kills": kills,
 		"boss_kills": boss_kills,
@@ -475,6 +481,8 @@ func from_dict(d: Dictionary) -> void:
 	reroll_count = 0
 	revive_used = bool(d.get("revive_used", false))
 	ad_revive_used = bool(d.get("ad_revive_used", false))
+	kit_revive_used = bool(d.get("kit_revive_used", false))
+	boosts_applied = bool(d.get("boosts_applied", true))
 	ad_reroll_wave = int(d.get("ad_reroll_wave", -1))
 	kills = int(d.get("kills", 0))
 	boss_kills = int(d.get("boss_kills", 0))

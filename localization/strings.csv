@@ -399,7 +399,7 @@ CODEX_BOSS_HIVE,"Endless boss. Spills zombies and splits into dog packs.","Sonsu
 CODEX_BOSS_SHADE,"Endless boss, always in pairs. Teleports next to you.","Sonsuz boss, hep ikili. Yanına ışınlanır."
 CODEX_BOSS_ROTTANK,"Endless boss. Armored: hit it while the barrel vents smoke.","Sonsuz boss. Zırhlı: namlusu tütüyorken vur."
 SHELTER_TITLE,Shelter,Sığınak
-SHELTER_INFO,"Earn gems by surviving waves. Buildings give permanent bonuses to every run.","Dalgalarda hayatta kalarak elmas kazan. Yapılar her run'a kalıcı bonus verir."
+SHELTER_INFO,"Earn gems by surviving waves (double them with an ad). Upgrades give permanent bonuses to every run.","Dalgalarda hayatta kalarak elmas kazan (reklamla 2 katı). Geliştirmeler her run'a kalıcı bonus verir."
 SHELTER_LEVEL,Level {n}/{m},Seviye {n}/{m}
 SHELTER_BUILD,Build ({c} gems),Kur ({c} elmas)
 SHELTER_MAXED,MAX,MAKS
@@ -428,7 +428,7 @@ SETTINGS_Q_HIGH,HIGH,YÜKSEK
 SETTINGS_Q_LOW,LOW,DÜŞÜK
 SETTINGS_FPS,FPS Counter,FPS Göstergesi
 MENU_T_DAILY,DAILY,GÜNLÜK
-MENU_T_SHELTER,SHELTER,SIĞINAK
+MENU_T_SHELTER,MARKET,MARKET
 MENU_T_CODEX,CODEX,KOD DEFTERİ
 MENU_T_AWARDS,AWARDS,BAŞARIMLAR
 MENU_T_SETTINGS,SETTINGS,AYARLAR
@@ -594,3 +594,68 @@ NO_ADS_WAIT,Loading price...,Fiyat yükleniyor...
 NO_ADS_OWNED,Purchased: no ads,Satın alındı: reklam yok
 NO_ADS_RESTORE,RESTORE,GERİ YÜKLE
 NO_ADS_MENU,NO ADS {p},REKLAMSIZ {p}
+WEAPON_CLEAVER,Cleaver,Kasap Satırı
+WEAPON_DRILL,Power Drill,Matkap
+WEAPON_PITCHFORK,Pitchfork,Yaba
+WEAPON_SKATEBOARD,Skateboard,Kaykay
+WEAPON_RITUAL_DAGGER,Ritual Dagger,Ayin Hançeri
+WEAPON_PICKAXE,Pickaxe,Kazma
+WEAPON_BRASS_KNUCKLES,Brass Knuckles,Muşta
+WEAPON_ASSAULT_RIFLE,Assault Rifle,Taarruz Tüfeği
+WEAPON_GRENADE_LAUNCHER,Grenade Launcher,Bomba Atar
+WEAPON_SLINGSHOT,Slingshot,Sapan
+WEAPON_SYRINGE_GUN,Syringe Gun,Şırınga Tabancası
+WEAPON_TASER,Taser,Şok Tabancası
+WEAPON_ACID_SPRAYER,Acid Sprayer,Asit Püskürtücü
+WEAPON_DYNAMITE,Dynamite,Dinamit
+WEAPON_HUNTING_RIFLE,Hunting Rifle,Av Tüfeği
+WEAPON_SIGNATURE,SIGNATURE: +{n}% damage for its profession,"İMZA SİLAHI: mesleğine özel, +%{n} hasar"
+EVO_CLEAVER,Butcher King,Kasaplar Kralı
+EVO_DRILL,Jackhammer,Kırıcı
+EVO_PITCHFORK,Devil's Fork,Şeytan Çatalı
+EVO_SKATEBOARD,Thunder Deck,Gök Gürültüsü Kaykayı
+EVO_RITUAL_DAGGER,Blood Oath,Kan Yemini
+EVO_PICKAXE,Earthbreaker,Yer Yaran
+EVO_BRASS_KNUCKLES,Iron Fist,Demir Yumruk
+EVO_ASSAULT_RIFLE,Bullet Storm,Kurşun Fırtınası
+EVO_GRENADE_LAUNCHER,Carpet Bomber,Halı Bombacısı
+EVO_SLINGSHOT,Goliath Slayer,Golyat Avcısı
+EVO_SYRINGE_GUN,Plague Doctor,Veba Hekimi
+EVO_TASER,Storm Caller,Fırtına Çağıran
+EVO_ACID_SPRAYER,Corroder,Aşındırıcı
+EVO_DYNAMITE,Quarry Blaster,Taş Ocağı
+EVO_HUNTING_RIFLE,Apex Predator,Zirve Avcı
+CHAR_MINER,Miner,Madenci
+CHAR_MINER_DESC,"Tough: +10 HP, +3 armor, a bit slower. Explosions and smashes 30% wider, melee x1.1. Signature: Pickaxe, Dynamite.","Dayanıklı: +10 can, +3 zırh, biraz yavaş. Patlama ve ezme alanı %30 geniş, yakın dövüş x1,1. İmza: Kazma, Dinamit."
+CHAR_HUNTER,Hunter,Avcı
+CHAR_HUNTER_DESC,"Range +60, gun crit +15%, ranged x1.1 but melee x0.85, -5 HP. Every kill sharpens focus (+0.4% dmg, max 40%). Signature: Hunting Rifle.","Menzil +60, ateşlide +%15 kritik, menzilli x1,1 ama yakın dövüş x0,85, -5 can. Her öldürme odak verir (+%0,4 hasar, en fazla %40). İmza: Av Tüfeği."
+CHAR_BOXER,Boxer,Boksör
+CHAR_BOXER_DESC,"Fists only (melee). +20 HP, +15% attack speed, +5% dodge, melee x1.15; a shield every wave. Signature: Brass Knuckles.","Sadece yakın dövüş. +20 can, +%15 saldırı hızı, +%5 kaçınma, yakın dövüş x1,15; her dalga kalkan. İmza: Muşta."
+ULT_CAVE_IN,CAVE-IN!,GÖÇÜK!
+ULT_FOCUS,HUNTER'S FOCUS!,AVCI ODAĞI!
+ULT_FLURRY,FLURRY!,YUMRUK YAĞMURU!
+UNLOCK_WIN_DANGER,Clear wave 20 on Danger {n} or higher,Tehlike {n} veya üstünde 20. dalgayı geç
+UNLOCK_CHARS_WON,Clear wave 20 with {n} different survivors,{n} farklı karakterle 20. dalgayı geç
+MARKET_TITLE,Gem Market,Elmas Marketi
+MARKET_TAB_UPGRADES,UPGRADES,GELİŞTİRMELER
+MARKET_TAB_CHARACTERS,SURVIVORS,KARAKTERLER
+MARKET_TAB_BOOSTS,BOOSTS,TAKVİYELER
+MARKET_CHAR_INFO,"Unlock a survivor by completing its goal, or right now with gems.",Karakteri hedefini tamamlayarak ya da hemen elmasla aç.
+MARKET_BOOST_INFO,Single use. Owned boosts are used automatically in your next run (not in daily/weekly challenges).,Tek kullanımlık. Sahip olduğun takviyeler sonraki run'da kendiliğinden kullanılır (günlük/haftalık meydan okumada değil).
+MARKET_ALL_OWNED,All survivors unlocked!,Tüm karakterler açık!
+MARKET_OWNED,UNLOCKED,AÇIK
+MARKET_BUY,Buy ({c} gems),Al ({c} elmas)
+MARKET_HAVE,Owned: {n},Elinde: {n}
+SHELTER_TRAINING,Training Yard,Talim Alanı
+SHELTER_TRAINING_DESC,+1% damage per level.,Seviye başına +%1 hasar.
+SHELTER_SCAVENGER,Scrapyard,Hurdacı
+SHELTER_SCAVENGER_DESC,+3% materials per level.,Seviye başına +%3 malzeme.
+SHELTER_LOOKOUT,Lookout Tower,Gözetleme Kulesi
+SHELTER_LOOKOUT_DESC,+3 luck per level (better shop and level-up rolls).,Seviye başına +3 şans (daha iyi mağaza ve seviye seçenekleri).
+BOOST_REVIVE_KIT,Revive Kit,Canlanma Kiti
+BOOST_REVIVE_KIT_DESC,"When you die (and skip the ad revive), get back up with 50% HP. Once per run.",Ölünce (reklamla canlanmazsan) %50 canla ayağa kalk. Run başına 1.
+BOOST_SUPPLY_CRATE,Supply Crate,İkmal Sandığı
+BOOST_SUPPLY_CRATE_DESC,+50 materials at the start of your next run.,Sonraki run'ın başında +50 malzeme.
+BOOST_WEAPON_KIT,Weapon Kit,Silah Kiti
+BOOST_WEAPON_KIT_DESC,Your starting weapon begins at Tier II.,Başlangıç silahın Tier II başlar.
+BOOST_REVIVE_USED,Back on your feet!,Ayağa kalktın!

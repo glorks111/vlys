@@ -146,6 +146,33 @@ func _draw() -> void:
 			draw_line(Vector2(-8, 0), Vector2(6, 0), outline, 5.0, true)
 			draw_line(Vector2(-7, 0), Vector2(5, 0), Color("c9ced6"), 2.5, true)
 			return
+		&"slingshot":   # taş
+			draw_circle(Vector2.ZERO, 5.5, outline)
+			draw_circle(Vector2.ZERO, 3.8, Color("9aa0a8"))
+			return
+		&"syringe_gun":   # yeşil sıvılı şırınga
+			draw_line(Vector2(-12, 0), Vector2(8, 0), outline, 6.0, true)
+			draw_line(Vector2(-11, 0), Vector2(1, 0), Color(0.4, 0.95, 0.5), 3.5, true)
+			draw_line(Vector2(1, 0), Vector2(8, 0), Color("d7dde6"), 1.5, true)
+			return
+		&"taser":   # elektrik oku
+			draw_polyline(PackedVector2Array([Vector2(-14, 0), Vector2(-8, -4), Vector2(-2, 3), Vector2(4, -2), Vector2(8, 0)]), Color(0.55, 0.85, 1.0, 0.6), 6.0)
+			draw_polyline(PackedVector2Array([Vector2(-14, 0), Vector2(-8, -4), Vector2(-2, 3), Vector2(4, -2), Vector2(8, 0)]), Color("f2fbff"), 2.0)
+			return
+		&"acid_sprayer":   # asit damlası
+			draw_circle(Vector2.ZERO, 7.0, Color(0.45, 0.9, 0.2, 0.35))
+			draw_circle(Vector2.ZERO, 4.5, Color("a8f04a"))
+			return
+		&"dynamite":   # dönen dinamit
+			draw_rect(Rect2(-9, -4, 16, 8), outline)
+			draw_rect(Rect2(-7, -2.5, 12, 5), Color("c8352b"))
+			draw_circle(Vector2(10, -3), 3.5, Color(1.0, 0.7, 0.2, 0.95))
+			return
+		&"grenade_launcher":   # bomba
+			draw_circle(Vector2.ZERO, 7.0, outline)
+			draw_circle(Vector2.ZERO, 5.0, Color("5f7a34"))
+			draw_circle(Vector2(-2, -2), 1.6, Color("c9d6a3"))
+			return
 	match style:
 		WeaponData.Style.PIERCE:
 			draw_line(Vector2(-26, 0), Vector2(8, 0), outline, 8.0, true)

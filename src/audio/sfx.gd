@@ -22,8 +22,10 @@ const SHOT := {
 	&"pistol": &"shot_pistol", &"revolver": &"shot_revolver", &"smg": &"shot_smg", &"shotgun": &"shot_shotgun",
 	&"sniper": &"shot_sniper", &"rocket": &"shot_rocket", &"bow": &"shot_bow", &"crossbow": &"shot_bow",
 	&"flamethrower": &"flame", &"dart": &"shot_dart", &"nailgun": &"shot_nail", &"molotov": &"throw",
+	&"assault_rifle": &"shot_smg", &"grenade_launcher": &"shot_rocket", &"slingshot": &"throw", &"syringe_gun": &"shot_dart",
+	&"taser": &"shot_nail", &"acid_sprayer": &"flame", &"dynamite": &"throw", &"hunting_rifle": &"shot_sniper",
 }
-const HEAVY_MELEE := [&"hammer", &"axe", &"bat", &"spiked_bat", &"scythe", &"wrench"]
+const HEAVY_MELEE := [&"hammer", &"axe", &"bat", &"spiked_bat", &"scythe", &"wrench", &"cleaver", &"pickaxe", &"skateboard", &"pitchfork"]
 
 static var _pickup_chain: int = 0
 static var _pickup_last_ms: int = 0
@@ -44,7 +46,7 @@ static func play(name: StringName, db_offset: float = 0.0, pitch: float = 1.0, v
 ## Silah atışı / savuruşu
 static func weapon_fire(family: StringName, melee: bool) -> void:
 	if melee:
-		if family == &"chainsaw":
+		if family == &"chainsaw" or family == &"drill":
 			play(&"chainsaw")
 		else:
 			play(&"swing_heavy" if family in HEAVY_MELEE else &"swing")

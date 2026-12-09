@@ -352,3 +352,21 @@ Amaç: oyuncu her girişte farklı bir şey denesin, sıralamalarda kasılsın; 
 - Evrim: tier IV verisinin kopyası, hasar ×1,5, bekleme ×0,85, +%8 kritik, menzil ×1,1 + tarife özel etki
   (geri itme+yavaşlatma, kritik, kanama, yanma, zehir, 360° savurma, uzun menzil+delme, çoklu mermi, seri atış, delme, büyük patlama).
 - Bulunan tarif kod defterine yazılır (Kod Defteri > Silah Evrimleri x/25); mağazada Tier IV silah seçilince ipucu.
+
+## Meslek silahları, 13 karakter, Elmas Marketi (onaylı)
+- **15 imza silahı** (src/weapons/weapon_db.gd `SIGNATURE`): yalnızca sahibi karakterin mağaza/sandık/başlangıç seçeneklerinde çıkar,
+  o karakterle **+%20 hasar**. Kasap: Kasap Satırı · Mühendis: Matkap · Eski Asker: Taarruz Tüfeği, Bomba Atar · Kurye: Sapan ·
+  Doktor: Şırınga Tabancası · Polis: Şok Tabancası · Kimyager: Asit Püskürtücü · Tarikatçı: Ayin Hançeri · Çiftçi: Yaba ·
+  Kaykaycı: Kaykay · Madenci: Kazma, Dinamit · Avcı: Av Tüfeği · Boksör: Muşta. Hepsinin 4 tier'ı ve gizli evrim tarifi var (toplam 40 tarif).
+- Mağaza/sandık %35 ihtimalle karakterin imza + meslek yakınlığı (`AFFINITY`) ailelerinden teklif eder: her karakter kendi build'ine yönelir.
+- **Yeni karakterler:** Madenci (dayanıklı, patlama/ezme alanı %30 geniş, ulti GÖÇÜK), Avcı (menzil/kritik, öldürdükçe odak,
+  ulti AVCI ODAĞI), Boksör (yalnızca yakın dövüş, +can/hız/kaçınma, dalga kalkanı, ulti YUMRUK YAĞMURU).
+- **Kilit merdiveni** (Tehlike 1'de her şey açılmasın): Kurye 10. dalga · Polis 15. dalga · Doktor 1 zafer · Çiftçi toplam 10.000 öldürme ·
+  Kaykaycı 25. dalga · Kimyager Tehlike 2+ zaferi · Madenci 3 farklı karakterle zafer · Tarikatçı 35. dalga · Avcı Tehlike 3+ zaferi ·
+  Boksör 5 farklı karakterle zafer. Her biri elmasla da hemen açılabilir (150–700).
+- **Elmas Marketi** (eski Sığınak, src/ui/meta/shelter_screen.gd): GELİŞTİRMELER (Atölye, Revir, Cephanelik, Bahçe + Talim Alanı +%1 hasar/sv,
+  Hurdacı +%3 malzeme/sv, Gözetleme Kulesi +3 şans/sv) · KARAKTERLER (elmasla aç) · TAKVİYELER (tek kullanımlık, sonraki run'da kendiliğinden:
+  Canlanma Kiti 120 — reklamla canlanmazsan %50 canla kalk; İkmal Sandığı 60 — +50 malzeme; Silah Kiti 90 — başlangıç silahı Tier II).
+  Takviyeler günlük/haftalık meydan okumada kullanılmaz.
+- Canlanmada (reklam ya da kit) 3 sn dokunulmazlık (yanıp sönme + altın halka).
+- Sonsuz boss süresi: boss canı ölçülen gerçek hasara göre taban VE tavan (`boss_measured_ceiling` 1.8) ile sınırlanır; yenilenme mutasyonu %0,3/sn.

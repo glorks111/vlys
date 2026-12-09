@@ -263,6 +263,19 @@ func _draw_accessory(origin: Vector2, sc: Vector2) -> void:
 			_shape(dome, col)
 			_circle(Vector2(-6, -32), 3.0, Color("ffd84a"))
 			_shape(PackedVector2Array([Vector2(4, -36), Vector2(10, -34), Vector2(7, -30)]), Color("ffffff"))
+		CharacterData.Accessory.MINER_HELMET:   # madenci baretı + kafa lambası
+			var dome := PackedVector2Array()
+			for i in 13:
+				var ang := PI + PI * i / 12.0
+				dome.append(Vector2(1, -23) + Vector2(cos(ang) * 18.0, sin(ang) * 16.0))
+			_shape(dome, col)
+			_shape(PackedVector2Array([Vector2(-21, -24), Vector2(23, -24), Vector2(23, -20), Vector2(-21, -20)]), col.darkened(0.25))
+			_circle(Vector2(12, -31), 4.5, Color("fff2a8"))
+			draw_circle(Vector2(12, -31), 9.0, Color(1.0, 0.95, 0.6, 0.18))
+		CharacterData.Accessory.TRAPPER_HAT:   # kürklü avcı şapkası, kulaklıklı
+			_shape(PackedVector2Array([Vector2(-17, -22), Vector2(-14, -35), Vector2(0, -39), Vector2(14, -36), Vector2(18, -22)]), col)
+			_shape(PackedVector2Array([Vector2(-19, -24), Vector2(-11, -24), Vector2(-11, -8), Vector2(-17, -6), Vector2(-20, -12)]), Color("d8c8a8"))
+			_shape(PackedVector2Array([Vector2(-18, -25), Vector2(19, -25), Vector2(19, -21), Vector2(-18, -21)]), Color("d8c8a8"))
 
 
 # ---------------- Çizim yardımcıları ----------------

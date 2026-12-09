@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/ultimates/whirlwind_ultimate.gd" id="ult_s"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/wave_shield_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+max_hp = 20.0
+attack_speed_pct = 15.0
+dodge = 5.0
+ranged_damage = -3.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+max_hp_ratio = 0.15
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_FLURRY"
+color = Color(1, 0.3, 0.25, 1)
+duration = 3.0
+radius = 145.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"boxer"
+name_key = "CHAR_BOXER"
+desc_key = "CHAR_BOXER_DESC"
+color = Color(0.85, 0.2, 0.2, 1)
+stat_modifiers = SubResource("S")
+can_use_ranged = false
+melee_damage_multiplier = 1.15
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+ultimate = SubResource("ULT")
+starting_weapon_options = PackedStringArray("brass_knuckles", "bat", "wrench")
+hair_color = Color(0.12, 0.1, 0.1, 1)
+jacket_color = Color(0.75, 0.15, 0.15, 1)
+shirt_color = Color(0.95, 0.95, 0.95, 1)
+pants_color = Color(0.15, 0.15, 0.4, 1)
+skin_color = Color(0.72, 0.5, 0.36, 1)
+accessory = 1
+accessory_color = Color(0.9, 0.15, 0.15, 1)
+unlocked_by_default = false
+unlock_type = 5
+unlock_value = 5
+gem_cost = 700

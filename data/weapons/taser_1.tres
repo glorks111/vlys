@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/taser_2.tres" id="2_next"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/slow_effect.gd" id="3_fx"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 1.0
+amount = 0.6
+duration = 0.8
+
+[resource]
+script = ExtResource("1_wd")
+id = &"taser_1"
+family = &"taser"
+name_key = "WEAPON_TASER"
+tier = 1
+kind = 1
+style = 4
+base_damage = 9
+stat_scaling = 0.9
+cooldown = 0.7
+attack_range = 330.0
+crit_chance = 0.05
+crit_multiplier = 2.0
+knockback = 20.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1600.0
+pierce = 2
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 28
+effects = Array[ExtResource("4_he")]([SubResource("FX")])
+next_tier = ExtResource("2_next")

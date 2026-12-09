@@ -75,5 +75,8 @@
   WaveManager._physics_process); zombi atlas hücresi boyu %6 kademeli (ZombieVisual.quant_radius) -> sonsuzda atlas sıfırlaması yok.
 - Boss sandığı ekranı içerik görünmeme koruması: SafeAreaMargin mantıksız güvenli alanı sınırlar/odakta yeniden ölçer,
   BossChestScreen._fit (ekrana sığdır) + _watchdog (başlık ekranda değilse yeniden kur).
+- Bitti: 15 meslek (imza) silahı (WeaponDB.SIGNATURE, sahibine +%20, mağazada meslek ağırlığı; test: --weapons=aile:tier,...),
+  13 karakter (Madenci, Avcı, Boksör eklendi; zorlaşan kilit merdiveni + elmasla açma), Elmas Marketi (Sığınak ekranı: geliştirmeler /
+  karakterler / takviyeler; test: --shelter-test --market-tab=N), canlanmada 3 sn dokunulmazlık, boss canı tavanı (docs/TASARIM.md sonu).
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

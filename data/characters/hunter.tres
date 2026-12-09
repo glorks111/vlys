@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/character_data.gd" id="1_cd"]
+[ext_resource type="Script" path="res://src/data_types/stat_block.gd" id="2_sb"]
+[ext_resource type="Script" path="res://src/data_types/ultimates/minigun_ultimate.gd" id="ult_s"]
+[ext_resource type="Script" path="res://src/data_types/abilities/character_ability.gd" id="ca"]
+[ext_resource type="Script" path="res://src/data_types/abilities/kill_stack_ability.gd" id="ab0"]
+
+[sub_resource type="Resource" id="S"]
+script = ExtResource("2_sb")
+attack_range = 60.0
+crit_chance = 5.0
+max_hp = -5.0
+move_speed_pct = 5.0
+
+[sub_resource type="Resource" id="AB0"]
+script = ExtResource("ab0")
+per_kill_pct = 0.4
+max_pct = 40.0
+
+[sub_resource type="Resource" id="ULT"]
+script = ExtResource("ult_s")
+name_key = "ULT_FOCUS"
+color = Color(0.55, 0.85, 0.4, 1)
+duration = 5.0
+fire_rate = 2.0
+
+[resource]
+script = ExtResource("1_cd")
+id = &"hunter"
+name_key = "CHAR_HUNTER"
+desc_key = "CHAR_HUNTER_DESC"
+color = Color(0.4, 0.55, 0.25, 1)
+stat_modifiers = SubResource("S")
+ranged_crit_bonus = 15.0
+ranged_damage_multiplier = 1.1
+melee_damage_multiplier = 0.85
+abilities = Array[ExtResource("ca")]([SubResource("AB0")])
+ultimate = SubResource("ULT")
+starting_weapon_options = PackedStringArray("hunting_rifle", "bow", "crossbow")
+hair_color = Color(0.45, 0.25, 0.12, 1)
+jacket_color = Color(0.35, 0.42, 0.22, 1)
+shirt_color = Color(0.75, 0.25, 0.2, 1)
+pants_color = Color(0.4, 0.32, 0.22, 1)
+skin_color = Color(0.95, 0.78, 0.6, 1)
+accessory = 14
+accessory_color = Color(0.55, 0.38, 0.2, 1)
+unlocked_by_default = false
+unlock_type = 4
+unlock_value = 3
+gem_cost = 600

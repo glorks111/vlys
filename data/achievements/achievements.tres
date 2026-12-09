@@ -92,7 +92,7 @@ show_progress = false
 color = Color(1, 0.45, 0.55, 1)
 reward_weapons = PackedStringArray()
 reward_items = PackedStringArray()
-reward_characters = PackedStringArray("medic")
+reward_characters = PackedStringArray()
 
 [sub_resource type="Resource" id="architect"]
 script = ExtResource("2_a")

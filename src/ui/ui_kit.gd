@@ -91,6 +91,8 @@ static func character_icon(c: CharacterData, s: float = 1.6) -> Node2D:
 static func weapon_desc(data: WeaponData) -> String:
 	var scale_key := "STAT_MELEE_DAMAGE" if data.is_melee() else "STAT_RANGED_DAMAGE"
 	var lines: PackedStringArray = []
+	if WeaponDB.is_signature(String(data.family)):   # mesleğin imza silahı
+		lines.append(_t("WEAPON_SIGNATURE").format({"n": int(WeaponDB.SIGNATURE_BONUS)}))
 	var dmg := "%s: %s" % [_t("SHOP_DAMAGE"), _num(data.base_damage)]
 	if data.projectile_count > 1:
 		dmg += " x%d" % data.projectile_count

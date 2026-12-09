@@ -250,7 +250,7 @@ jobs:
       - name: Duman testi 9 (yeni karakterler ve ultileri)
         run: |
           : > smoke9.log
-          for c in police chemist cultist skater; do
+          for c in police chemist cultist skater miner hunter boxer; do
             timeout 120 ~/godot/godot --headless --fixed-fps 60 --quit-after 900 res://src/game/game.tscn -- --test-wave=6 --auto --god --full-rage --character=$c 2>&1 | tee -a smoke9.log || true
           done
           timeout 180 ~/godot/godot --headless --fixed-fps 60 --quit-after 2100 res://src/game/game.tscn -- --test-wave=1 --auto --god --full-rage --character=farmer 2>&1 | tee -a smoke9.log || true
@@ -259,7 +259,15 @@ jobs:
             echo "::error::Karakter testinde hata oluştu (yukarıya bakın)"
             exit 1
           fi
-          for m in "Ulti: ULT_FLASHBANG" "Ulti: ULT_TOXIC" "Ulti: ULT_BLOOD_RITE" "Ulti: ULT_KICKFLIP" "Ulti: ULT_HARVEST" "Zehir sıçradı" "Hasat: +"; do
+          # 15 meslek (imza) silahı, Tier I-IV
+          timeout 150 ~/godot/godot --headless --fixed-fps 60 --quit-after 1200 res://src/game/game.tscn -- --test-wave=6 --auto --god --character=miner --weapons=cleaver:4,drill:4,pitchfork:4,skateboard:4,ritual_dagger:4,pickaxe:4 2>&1 | tee -a smoke9.log || true
+          timeout 150 ~/godot/godot --headless --fixed-fps 60 --quit-after 1200 res://src/game/game.tscn -- --test-wave=6 --auto --god --character=hunter --weapons=brass_knuckles:4,assault_rifle:4,grenade_launcher:4,slingshot:4,syringe_gun:4,taser:4 2>&1 | tee -a smoke9.log || true
+          timeout 150 ~/godot/godot --headless --fixed-fps 60 --quit-after 1200 res://src/game/game.tscn -- --test-wave=6 --auto --god --character=boxer --weapons=acid_sprayer:1,dynamite:2,hunting_rifle:3,acid_sprayer:4,dynamite:4,hunting_rifle:4 2>&1 | tee -a smoke9.log || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading|Silah verisi yok" smoke9.log; then
+            echo "::error::Yeni silah testinde hata"
+            exit 1
+          fi
+          for m in "Ulti: ULT_FLASHBANG" "Ulti: ULT_TOXIC" "Ulti: ULT_BLOOD_RITE" "Ulti: ULT_KICKFLIP" "Ulti: ULT_HARVEST" "Ulti: ULT_CAVE_IN" "Ulti: ULT_FOCUS" "Ulti: ULT_FLURRY" "Zehir sıçradı" "Hasat: +"; do
             grep -q "\[Vlys\] $m" smoke9.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
           grep -q "\[Vlys\] Tarikatçı güçlendi" smoke9.log && echo "Tarikatçı güçlendi" || echo "::warning::Tarikatçı güçlenmedi"
@@ -460,6 +468,14 @@ jobs:
             --fixed-fps 60 --quit-after 2500 res://src/game/game.tscn -- --test-wave=3 --auto --god --end-after-wave --character=courier 2>&1 | grep "\[Vlys\] Sıralama" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/meta/leaderboard_screen.tscn -- --shot=$S/rank.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=0 --shot=$S/market0.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=1 --shot=$S/market1.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=2 --shot=$S/market2.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 700 res://src/game/game.tscn -- --test-wave=6 --god --character=miner --weapons=cleaver:4,pickaxe:4,dynamite:4,assault_rifle:4,taser:4,hunting_rifle:4 --shot=$S/new_weapons.png@600 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --nick --shot=$S/nick.png@100 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \

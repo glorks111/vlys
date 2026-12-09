@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"grenade_launcher_4"
+family = &"grenade_launcher"
+name_key = "WEAPON_GRENADE_LAUNCHER"
+tier = 4
+kind = 1
+style = 8
+base_damage = 57.6
+stat_scaling = 1.45
+cooldown = 1.17
+attack_range = 490.0
+crit_chance = 0.09
+crit_multiplier = 2.0
+knockback = 100.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 700.0
+pierce = 0
+aoe_radius = 115.0
+swing_arc_degrees = 100.0
+price = 294

@@ -2,8 +2,9 @@ class_name CharacterData
 extends Resource
 ## Oynanabilir karakter. data/characters/<id>.tres
 
-enum Accessory { NONE, HEADBAND, BEARD, GLASSES, GOGGLES, HELMET, APRON, CAP, POLICE_CAP, GAS_MASK, HOOD, STRAW_HAT, SKATE_HELMET }
-enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
+enum Accessory { NONE, HEADBAND, BEARD, GLASSES, GOGGLES, HELMET, APRON, CAP, POLICE_CAP, GAS_MASK, HOOD, STRAW_HAT, SKATE_HELMET, MINER_HELMET, TRAPPER_HAT }
+## WIN_DANGER: en az unlock_value tehlikesinde 20. dalgayı geç · CHARS_WON: unlock_value farklı karakterle 20. dalgayı geç
+enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS, WIN_DANGER, CHARS_WON }
 
 @export var id: StringName = &""
 @export var name_key: String = ""
@@ -34,6 +35,7 @@ enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS }
 @export var no_regen: bool = false            ## Tarikatçı: can yenilenmesi yok
 @export_range(0.0, 0.9) var front_guard: float = 0.0   ## Polis: önden gelen hasar azaltma oranı
 @export var dash_cooldown_multiplier: float = 1.0     ## Kaykaycı: 0.5
+@export var explosion_radius_multiplier: float = 1.0  ## Madenci: patlama ve ezme yarıçapı
 
 @export_group("Başlangıç")
 ## Run başında seçilebilecek silah aileleri (tier I)
@@ -69,4 +71,27 @@ func is_unlocked(meta: Dictionary) -> bool:
 		Unlock.BEST_WAVE: return int(stats.get("best_wave", 0)) >= unlock_value
 		Unlock.TOTAL_KILLS: return int(stats.get("kills", 0)) >= unlock_value
 		Unlock.WINS: return int(stats.get("wins", 0)) >= unlock_value
+		Unlock.WIN_DANGER:
+			var best := -1
+			for v in (meta.get("character_best_danger", {}) as Dictionary).values():
+				best = maxi(best, int(v))
+			return best >= unlock_value
+		Unlock.CHARS_WON:
+			return (meta.get("character_best_danger", {}) as Dictionary).size() >= unlock_value
 	return false
+
+
+## Kilit ilerlemesi: [şu an, hedef] (ilerleme çubuğu için)
+func unlock_progress(meta: Dictionary) -> Vector2i:
+	var stats: Dictionary = meta.get("stats", {})
+	match unlock_type:
+		Unlock.BEST_WAVE: return Vector2i(int(stats.get("best_wave", 0)), unlock_value)
+		Unlock.TOTAL_KILLS: return Vector2i(int(stats.get("kills", 0)), unlock_value)
+		Unlock.WINS: return Vector2i(int(stats.get("wins", 0)), unlock_value)
+		Unlock.CHARS_WON: return Vector2i((meta.get("character_best_danger", {}) as Dictionary).size(), unlock_value)
+		Unlock.WIN_DANGER:
+			var best := -1
+			for v in (meta.get("character_best_danger", {}) as Dictionary).values():
+				best = maxi(best, int(v))
+			return Vector2i(maxi(best, 0), unlock_value)
+	return Vector2i(0, 0)

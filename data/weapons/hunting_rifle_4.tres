@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"hunting_rifle_4"
+family = &"hunting_rifle"
+name_key = "WEAPON_HUNTING_RIFLE"
+tier = 4
+kind = 1
+style = 7
+base_damage = 93.6
+stat_scaling = 2.03
+cooldown = 1.014
+attack_range = 710.0
+crit_chance = 0.31
+crit_multiplier = 2.5
+knockback = 40.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1700.0
+pierce = 4
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 252

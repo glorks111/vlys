@@ -33,6 +33,22 @@ const RECIPES := {
 	"bow": ["feather", "multi"],
 	"crossbow": ["clover", "crit"],
 	"flamethrower": ["phoenix_feather", "burn"],
+	# meslek (imza) silahları
+	"cleaver": ["bloody_bag", "bleed"],
+	"drill": ["coffee", "rapid"],
+	"pitchfork": ["protein_bar", "reach"],
+	"skateboard": ["wind_boots", "knock"],
+	"ritual_dagger": ["vampire_cape", "crit"],
+	"pickaxe": ["leather_vest", "circle"],
+	"brass_knuckles": ["adrenaline", "crit"],
+	"assault_rifle": ["weapon_belt", "rapid"],
+	"grenade_launcher": ["gunpowder", "blast"],
+	"slingshot": ["running_shoes", "multi"],
+	"syringe_gun": ["vaccine", "poison"],
+	"taser": ["magnet", "pierce"],
+	"acid_sprayer": ["herbal_tea", "poison"],
+	"dynamite": ["shelter_map", "blast"],
+	"hunting_rifle": ["eagle_eye", "pierce"],
 }
 
 static var _cache: Dictionary = {}

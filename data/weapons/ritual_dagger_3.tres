@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Resource" path="res://data/weapons/ritual_dagger_4.tres" id="2_next"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/bleed_effect.gd" id="3_fx"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 1.0
+dps = 6.0
+duration = 3.0
+
+[resource]
+script = ExtResource("1_wd")
+id = &"ritual_dagger_3"
+family = &"ritual_dagger"
+name_key = "WEAPON_RITUAL_DAGGER"
+tier = 3
+kind = 0
+style = 0
+base_damage = 21.6
+stat_scaling = 1.17
+cooldown = 0.425
+attack_range = 180.0
+crit_chance = 0.34
+crit_multiplier = 2.5
+knockback = 0.0
+projectile_count = 1
+spread_degrees = 0.0
+inaccuracy_degrees = 0.0
+projectile_speed = 1400.0
+pierce = 0
+aoe_radius = 0.0
+swing_arc_degrees = 90.0
+price = 114
+effects = Array[ExtResource("4_he")]([SubResource("FX")])
+next_tier = ExtResource("2_next")

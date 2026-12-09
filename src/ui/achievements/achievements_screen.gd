@@ -124,7 +124,8 @@ func _card(a: AchievementData) -> Control:
 	var desc := UiKit.label(tr(a.desc_key), 17, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(desc)
-	box.add_child(UiKit.label(tr("ACH_REWARD").format({"r": Achievements.reward_text(a)}), 17, Color("ffd98a"), HORIZONTAL_ALIGNMENT_LEFT))
+	if Achievements.reward_text(a) != "":
+		box.add_child(UiKit.label(tr("ACH_REWARD").format({"r": Achievements.reward_text(a)}), 17, Color("ffd98a"), HORIZONTAL_ALIGNMENT_LEFT))
 	if done:
 		box.add_child(UiKit.label(tr("ACH_DONE"), 17, Color("8fe08a"), HORIZONTAL_ALIGNMENT_LEFT))
 	elif a.show_progress and a.target > 1:

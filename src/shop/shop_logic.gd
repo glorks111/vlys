@@ -59,12 +59,23 @@ static func _roll_weapon() -> Dictionary:
 	for w in RunState.weapons:
 		if w["family"] in families:
 			owned.append(w["family"])
-	var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.35) else families[RunState.rng.randi() % families.size()]
+	var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.35) else _pick_family(families)
 	var tier := clampi(config().roll_rarity(RunState.wave, _luck(), RunState.rng) + 1, 1, GameConst.MAX_TIER)
 	var data := WeaponDB.get_weapon(family, tier)
 	if data == null:
 		return {}
 	return {"type": "weapon", "family": family, "tier": tier, "price": scaled_price(data.price), "locked": false}
+
+
+## Rastgele aile; %35 ihtimalle karakterin imza / meslek silahlarından biri (build kurmak kolaylaşsın)
+static func _pick_family(families: Array) -> String:
+	var pref := []
+	for f in WeaponDB.preferred_for(RunState.get_character()):
+		if f in families:
+			pref.append(f)
+	if not pref.is_empty() and RunState.rng.randf() < 0.35:
+		return pref[RunState.rng.randi() % pref.size()]
+	return families[RunState.rng.randi() % families.size()]
 
 
 static func _roll_item() -> Dictionary:
@@ -193,7 +204,7 @@ static func _chest_weapon(tier4: bool, taken: Array) -> Dictionary:
 		if w["family"] in families:
 			owned.append(w["family"])
 	for attempt in 8:
-		var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.4) else families[RunState.rng.randi() % families.size()]
+		var family: String = owned.pick_random() if (not owned.is_empty() and RunState.rng.randf() < 0.4) else _pick_family(families)
 		var tier := 4 if tier4 else (3 if RunState.wave >= 8 else 2)   # ilk boss (4) Tier II: erken güç sıçraması olmasın
 		if WeaponDB.get_weapon(family, tier) == null:
 			continue

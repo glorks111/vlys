@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data_types/weapon_data.gd" id="1_wd"]
+[ext_resource type="Script" path="res://src/data_types/effects/hit_effect.gd" id="4_he"]
+[ext_resource type="Script" path="res://src/data_types/effects/poison_effect.gd" id="3_fx"]
+
+[sub_resource type="Resource" id="FX"]
+script = ExtResource("3_fx")
+chance = 0.6
+dps = 9.0
+duration = 3.0
+
+[resource]
+script = ExtResource("1_wd")
+id = &"acid_sprayer_4"
+family = &"acid_sprayer"
+name_key = "WEAPON_ACID_SPRAYER"
+tier = 4
+kind = 1
+style = 5
+base_damage = 14.4
+stat_scaling = 0.725
+cooldown = 0.546
+attack_range = 330.0
+crit_chance = 0.09
+crit_multiplier = 2.0
+knockback = 0.0
+projectile_count = 5
+spread_degrees = 30.0
+inaccuracy_degrees = 0.0
+projectile_speed = 900.0
+pierce = 1
+aoe_radius = 0.0
+swing_arc_degrees = 100.0
+price = 224
+effects = Array[ExtResource("4_he")]([SubResource("FX")])

@@ -97,6 +97,8 @@ func refresh_stats() -> void:
 	stats.max_hp += MetaProgress.bonus_max_hp()          # Sığınak: Revir
 	stats.hp_regen += MetaProgress.bonus_regen()         # Sığınak: Bahçe
 	stats.damage_pct += MetaProgress.codex_damage_pct()  # Kod defteri ustalığı
+	stats.damage_pct += MetaProgress.bonus_damage_pct()  # Market: Talim Alanı
+	stats.luck += MetaProgress.bonus_luck()              # Market: Gözetleme Kulesi
 	# Azalan getiri: tek stata yığmak sonsuza ölçeklenmesin (150 üstü %60, 250 üstü %35 etkili)
 	stats.damage_pct = soft_cap(stats.damage_pct)
 	stats.attack_speed_pct = soft_cap(stats.attack_speed_pct)
