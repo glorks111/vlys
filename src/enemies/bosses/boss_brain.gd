@@ -249,7 +249,7 @@ func _tick_common(delta: float, player: Player) -> void:
 	if _last_hp <= 0.0:
 		_last_hp = enemy.hp
 	if has_mut(&"regen") and enemy.hp < enemy.max_hp:
-		enemy.hp = minf(enemy.hp + enemy.max_hp * 0.006 * delta, enemy.max_hp)
+		enemy.hp = minf(enemy.hp + enemy.max_hp * 0.003 * delta, enemy.max_hp)
 	if has_mut(&"toxic"):
 		_trail_t -= delta
 		if _trail_t <= 0.0:

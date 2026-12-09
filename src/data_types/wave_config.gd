@@ -92,6 +92,8 @@ extends Resource
 ## (alan hasarı, yanma, ulti dahil). Boss canı en az ölçülen × bu pay × boss_ttk olur: silah verisi tahmini
 ## güçlü dizilişi küçümsese bile boss birkaç saniyede erimez.
 @export var boss_measured_share: float = 0.4
+## Tavan: boss canı en fazla ölçülen × pay × ttk × bu (sonsuz büyüme + diziliş çarpanı boss'u dakikalarca sürdürmesin)
+@export var boss_measured_ceiling: float = 1.8
 ## Sonsuz Mod: her yeni sonsuz boss'ta can ek olarak bu oranla katlanır
 @export var endless_boss_growth: float = 1.15   ## (eski) artık sonsuz boss canı zombilerle aynı büyür: _endless_factor
 ## Sonsuzda güçlü dizilişe karşı boss can çarpanı tavanı her boss'ta gevşer (1,4 -> en fazla 2,5)

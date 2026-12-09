@@ -442,7 +442,11 @@ func spawn_enemy_now(data: EnemyData, pos: Vector2) -> Enemy:
 		var pdps := BossBalance.player_dps(Game.get_player())
 		var hp := config.boss_hp(data.boss_ttk, wave, RunState.danger, pdps)
 		var real := measured_dps()
-		hp = maxf(hp, real * config.boss_measured_share * data.boss_ttk * RunState.get_danger().enemy_hp_multiplier)
+		if real > 0.0:
+			# Gerçek hasara göre band: en az floor (boss erimesin), en çok floor × tavan (sonsuzda 10 dk sürmesin).
+			# Hedef: boss savaşı build'e göre ~40-90 sn (kullanıcı: "30. dalga boss'u 10 dk sürdü").
+			var floor_hp := real * config.boss_measured_share * data.boss_ttk * RunState.get_danger().enemy_hp_multiplier
+			hp = clampf(hp, floor_hp, floor_hp * config.boss_measured_ceiling)
 		print("[Vlys] Boss canı: %d | ölçülen gerçek dps %d" % [int(hp), int(real)])
 		if test_boss_hp_scale < 1.0:   # test: ölçekle ve oyuncunun ~10 sn'de kesebileceği cana sınırla
 			hp = minf(hp * test_boss_hp_scale, maxf(pdps, 40.0 if config.is_final_boss_wave(wave) else 25.0) * 10.0)   # final boss tek vuruşta ölmesin (klon testi)

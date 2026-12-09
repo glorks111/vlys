@@ -39,6 +39,8 @@ var character: CharacterData
 var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
 var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
 var _invuln_timer: float = 0.0     ## darbe sonrası kısa dokunulmazlık
+const REVIVE_INVULN := 3.0
+var _revive_t: float = 0.0          ## canlanma dokunulmazlığı görseli
 var _granted_timer: float = 0.0    ## kaçış/ulti/aşı dokunulmazlığı (her hasarı engeller)
 var _contact_tokens: float = 2.0   ## kalabalık sınırı: her temas vuruşu 1 jeton harcar
 var contact_attempts: int = 0      ## denge ölçümü: zombi temas denemesi / geçen vuruş
@@ -124,6 +126,10 @@ static func armor_multiplier(armor: float) -> float:
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
 	_granted_timer = maxf(_granted_timer - delta, 0.0)
+	if _revive_t > 0.0:
+		_revive_t = maxf(_revive_t - delta, 0.0)
+		visual.modulate.a = 1.0 if _revive_t <= 0.0 else (0.45 if fmod(_revive_t, 0.25) < 0.12 else 1.0)
+		queue_redraw()
 	var hps := RunState.get_config().contact_hits_per_second(RunState.wave)
 	_contact_tokens = minf(_contact_tokens + hps * delta, maxf(hps, RunState.get_config().contact_burst))
 	_tick_regen(delta)
@@ -261,6 +267,10 @@ func set_shield(value: float) -> void:
 
 
 func _draw() -> void:
+	if _revive_t > 0.0:   # canlanma dokunulmazlığı: kalan süreyle küçülen altın halka
+		var k := _revive_t / REVIVE_INVULN
+		draw_arc(Vector2.ZERO, 52.0, -PI / 2.0, -PI / 2.0 + TAU * k, 48, Color(1.0, 0.84, 0.3, 0.9), 5.0, true)
+		draw_circle(Vector2.ZERO, 50.0, Color(1.0, 0.84, 0.3, 0.10))
 	if shield > 0.0:
 		draw_arc(Vector2(0, 0), 46.0, 0.0, TAU, 40, Color(0.45, 0.8, 1.0, 0.75), 4.0, true)
 		draw_circle(Vector2(0, 0), 44.0, Color(0.45, 0.8, 1.0, 0.12))
@@ -274,6 +284,8 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 	leeches = 0
 	_invuln_timer = 0.0
 	_granted_timer = 0.0
+	_revive_t = 0.0
+	visual.modulate.a = 1.0
 	Events.player_health_changed.emit(hp, max_hp)
 
 
@@ -360,7 +372,8 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 func revive(frac: float = 0.5) -> void:
 	is_dead = false
 	hp = maxf(1.0, roundf(max_hp * frac))
-	_granted_timer = 2.5
+	_granted_timer = REVIVE_INVULN   # canlanınca 3 sn dokunulmaz (altın halka + yanıp sönme)
+	_revive_t = REVIVE_INVULN
 	_invuln_timer = 0.0
 	leeches = 0
 	for e in Enemy.active:

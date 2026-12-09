@@ -275,7 +275,7 @@ Fıskiyesi, Veba Tankı, Kanlı Şef, Kemik Kraliçe, Kıyamet İkizi). Yalnızc
 
 Mutasyon sayısı katlanır (1, 1, 2, 2, 3...) ve her biri **görünür**: *Hızlı* (+%25 hız, -%25 bekleme; kırmızı hız izi),
 *Zehirli* (asit gölü izi; yeşil hale + kabarcıklar), *Kemik Zırhlı* (4 kemik kalkan + 7 sn'de bir 3 bumerang kemik fırlatır),
-*Yenilenen* (%0,6/sn can; yeşil artı nabzı), *Kan Öfkeli* (%50'de +%30 hız; alevler, yarı canın altında büyür).
+*Yenilenen* (%0,3/sn can; yeşil artı nabzı), *Kan Öfkeli* (%50'de +%30 hız; alevler, yarı canın altında büyür).
 Her 4. sonsuz boss **ikili** gelir (40, 60...: iki farklı boss, %65 can).
 - Can artık zombilerle aynı büyür: × endless_growth^(dalga-20) (×1,1/dalga; 25'te ×1,61, 30'da ×2,59...).
 - Güçlü dizilişe karşı can çarpanı tavanı sonsuzda her boss'ta +0,15 gevşer (1,4 → en çok 2,5).
