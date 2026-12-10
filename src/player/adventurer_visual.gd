@@ -24,6 +24,7 @@ extends EntityVisual
 @export var accessory: CharacterData.Accessory = CharacterData.Accessory.NONE:
 	set(v): accessory = v; queue_redraw()
 @export var accessory_color: Color = Color("e04848")
+@export var aura_color: Color = Color(0, 0, 0, 0)   ## kıyafet parıltısı (Elit / ortak kıyafetler); a=0 kapalı
 
 ## Ayak altındaki oyuncu halkası (oyunda açık; menü ikonlarında kapalı)
 @export var show_ring: bool = true
@@ -38,10 +39,12 @@ var _motion: float = 0.0
 var _idle_t: float = 0.0
 
 
-## Karakter verisinden renkleri ve aksesuarı alır
-func apply_character(c: CharacterData) -> void:
+## Karakter verisinden renkleri ve aksesuarı alır; skin "?" = karakterin giydiği kıyafet (Cosmetics), "" = varsayılan
+func apply_character(c: CharacterData, skin: String = "?") -> void:
 	if c == null:
 		return
+	boot_color = Color("4a2e1a")
+	aura_color = Color(0, 0, 0, 0)
 	skin_color = c.skin_color
 	hair_color = _readable(c.hair_color, 0.28)
 	hair_shade = hair_color.darkened(0.15)
@@ -50,6 +53,30 @@ func apply_character(c: CharacterData) -> void:
 	pants_color = _readable(c.pants_color, 0.34)
 	accessory_color = _readable(c.accessory_color, 0.4)
 	accessory = c.accessory
+	if not Engine.is_editor_hint():
+		apply_skin(Cosmetics.colors(Cosmetics.equipped(String(c.id)) if skin == "?" else skin, c))
+	queue_redraw()
+
+
+## Kıyafet renklerini uygular (Cosmetics.colors sözlüğü)
+func apply_skin(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	if d.has("jacket"):
+		jacket_color = _readable(d["jacket"], 0.16)
+	if d.has("shirt"):
+		shirt_color = d["shirt"]
+	if d.has("pants"):
+		pants_color = _readable(d["pants"], 0.16)
+	if d.has("boot"):
+		boot_color = d["boot"]
+	if d.has("hair"):
+		hair_color = d["hair"]
+		hair_shade = hair_color.darkened(0.15)
+	if d.has("accessory_color"):
+		accessory_color = d["accessory_color"]
+	if d.has("aura"):
+		aura_color = d["aura"]
 	queue_redraw()
 
 
@@ -88,6 +115,16 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
 	var lift := -bob / 3.5
 	DrawUtil.soft_shadow(self, Vector2(0, 31), 18.0 - lift * 3.0, 5.5 - lift, 1.15 - lift * 0.35)
+	if aura_color.a > 0.0:   # kıyafet parıltısı: ayak altında nabız gibi atan ışık + yükselen kıvılcımlar
+		var pulse := 0.5 + 0.5 * sin(_idle_t * 3.0)
+		for k in 3:
+			var rr := 22.0 + k * 5.0 + pulse * 2.0
+			draw_colored_polygon(DrawUtil.ellipse_points(Vector2(0, 31), rr, rr * 0.36, 24),
+				Color(aura_color, (0.16 - k * 0.045) * (0.7 + 0.3 * pulse)))
+		for k in 5:
+			var t := fposmod(_idle_t * 0.55 + k * 0.2, 1.0)
+			var px := sin(k * 2.4 + _idle_t * 1.3) * 15.0
+			draw_circle(Vector2(px, 28.0 - t * 62.0), 1.8 * (1.0 - t) + 0.4, Color(aura_color.lightened(0.3), 0.75 * (1.0 - t)))
 	if show_ring:
 		var ring := DrawUtil.ellipse_points(Vector2(0, 31), 19.0, 6.5, 28)
 		ring.append(ring[0])

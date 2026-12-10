@@ -375,6 +375,8 @@ func _end_run(victory: bool) -> void:
 			msg += "\n" + tr("RUN_NEW_RECORD")
 	if RunState.last_gem_reward > 0:
 		msg += "\n" + tr("RUN_GEMS").format({"n": RunState.last_gem_reward})
+	if RunState.last_pass_xp > 0:
+		msg += "\n" + tr("RUN_PASS_XP").format({"n": RunState.last_pass_xp, "t": SeasonPass.tier(), "m": SeasonPass.TIERS})
 	await Ads.interstitial("run_end")   # zorunlu geçiş reklamı (sıklık sınırlı)
 	intermission.show_message(msg, tr("BTN_OK"), tr("RANK_TITLE"))
 	var gems := RunState.last_gem_reward

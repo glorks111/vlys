@@ -691,3 +691,50 @@ MONTH_9,September,Eylül
 MONTH_10,October,Ekim
 MONTH_11,November,Kasım
 MONTH_12,December,Aralık
+RUN_PASS_XP,+{n} season pass points (tier {t}/{m}),+{n} sezon bileti puanı (kademe {t}/{m})
+PASS_TITLE,Season Pass,Sezon Bileti
+PASS_FREE,FREE,ÜCRETSİZ
+PASS_PREMIUM,PREMIUM,PREMIUM
+PASS_INFO,"Every run earns pass points (wave, bosses, kills, victory; max {cap} per run). Rewards reset every month — collect them before the season ends!","Her run sezon puanı kazandırır (dalga, boss, öldürme, galibiyet; run başına en fazla {cap}). Ödüller her ay sıfırlanır — sezon bitmeden al!"
+PASS_SEASON,{name} season · ends in {days} days,{name} sezonu · bitişe {days} gün
+PASS_TIER,Tier {t} / {m},Kademe {t} / {m}
+PASS_TIER_N,Tier {n},Kademe {n}
+PASS_CLAIM_ALL,COLLECT ALL ({n}),HEPSİNİ AL ({n})
+PASS_CLAIM,COLLECT,AL
+PASS_CLAIMED,✓ Collected,✓ Alındı
+PASS_LOCKED,Premium,Premium
+PASS_ACTIVE,✓ PREMIUM ACTIVE,✓ PREMIUM AKTİF
+PASS_BUY,UNLOCK PREMIUM {p},PREMİUMU AÇ {p}
+PASS_R_GEMS,+{n} gems,+{n} elmas
+PASS_STORE_DESC,"30 tiers every month. Premium track: 3 exclusive outfits, ~700 gems, boosts. Outfits are cosmetic only.","Her ay 30 kademe. Premium hat: 3 özel kıyafet, ~700 elmas, takviyeler. Kıyafetler yalnızca görseldir."
+PASS_OPEN,OPEN PASS,BİLETİ AÇ
+IAP_PLAY_ONLY,"Purchases work only in the version installed from Google Play.","Satın almalar yalnızca Google Play'den kurulan sürümde çalışır."
+STARTER_MENU,STARTER PACK,BAŞLANGIÇ PAKETİ
+STARTER_TITLE,STARTER PACK,BAŞLANGIÇ PAKETİ
+STARTER_DESC,"{g} gems + exclusive outfit ""{s}"" (any survivor) + {k} Revive Kits.","{g} elmas + özel kıyafet ""{s}"" (her karaktere) + {k} Canlanma Kiti."
+STARTER_ONCE,One-time offer · best value,Tek seferlik · en avantajlı paket
+NO_ADS_TITLE,NO ADS,REKLAMSIZ
+NO_ADS_DESC,"No forced ads, forever. Rewarded bonuses are given without ads. +{g} gems bonus.","Zorunlu reklam yok, sonsuza dek. Ödüllü bonuslar reklamsız verilir. +{g} elmas hediye."
+GEM_BONUS,+{n}% EXTRA,+%{n} FAZLA
+GEM_PACK,{n} gems,{n} elmas
+MARKET_TAB_OUTFITS,OUTFITS,KIYAFETLER
+MARKET_TAB_STORE,STORE,MAĞAZA
+MARKET_OUTFIT_INFO,"Outfits are cosmetic only (no power). Pick a survivor, then buy or wear an outfit.","Kıyafetler yalnızca görseldir (güç vermez). Karakter seç, kıyafeti al ya da giy."
+MARKET_STORE_INFO,"Payments are handled by Google Play. Outfits and gems never make the ranking unfair: power comes from playing.","Ödemeler Google Play üzerinden yapılır. Kıyafetler güç vermez; sıralamada güç oynayarak kazanılır."
+SKIN_DEFAULT,Default,Varsayılan
+SKIN_ALT,Spare Outfit,Yedek Kıyafet
+SKIN_ELITE,Elite Suit,Elit Takım
+SKIN_WINTER_SOLDIER,Winter Soldier,Kış Askeri
+SKIN_NIGHT_HUNTER,Night Hunter,Gece Avcısı
+SKIN_BLOOD_MOON,Blood Moon,Kan Ayı
+SKIN_HAZMAT,Hazmat,Tehlikeli Madde
+SKIN_NEON_RUNNER,Neon Runner,Neon Koşucu
+SKIN_DESERT_RANGER,Desert Ranger,Çöl Korucusu
+SKIN_TOXIC_PUNK,Toxic Punk,Zehirli Punk
+SKIN_GOLDEN_SURVIVOR,Golden Survivor,Altın Hayatta Kalan
+SKIN_DOOMSDAY_COURIER,Doomsday Courier,Kıyamet Kuryesi
+SKIN_WORN,✓ Wearing,✓ Giyiliyor
+SKIN_EQUIP,WEAR,GİY
+SKIN_FROM_PASS,Season Pass reward,Sezon Bileti ödülü
+SKIN_FROM_STARTER,Starter Pack exclusive,Başlangıç Paketine özel
+MENU_PASS,PASS {t}/{m},BİLET {t}/{m}

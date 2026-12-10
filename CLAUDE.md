@@ -81,5 +81,9 @@
 - Bitti: Sezonlu sıralama (aylık, src/meta/season.gd; ay sonu ödül penceresi src/ui/main_menu/season_dialog.gd, rozetler;
   test: --season-reward=SIRA:TOPLAM) + ülke sıralaması ("Ülkem" sekmesi, country sütunu: docs/SIRALAMA.md; test: --rank-tab=season|country).
   Sıralamada "Dünyada / bu sezon / ülkende #N" gösterilir. Mağazadaki "Kilitle" butonu kaldırıldı (kullanıcı isteği).
+- Bitti: para paketi — Sezon Bileti (src/meta/season_pass.gd, ekran season_pass_screen; ana menü BİLET), Başlangıç Paketi,
+  elmas paketleri, Reklamsız +300 elmas (src/meta/products.gd; PlayBilling çok ürünlü + consumePurchase), kıyafetler
+  (src/meta/cosmetics.gd; Market > KIYAFETLER / MAĞAZA). Play Console ürün kimlikleri: docs/SATIN_ALMA.md.
+  Test: --iap-test --iap-auto=ID, --pass-xp=N --pass-premium --pass-test, --skin=ID, --all-skins, --starter-offer.
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

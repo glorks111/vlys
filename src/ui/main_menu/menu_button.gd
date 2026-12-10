@@ -4,7 +4,7 @@ extends Button
 ## primary: kan kırmızısı gradyan + nabız gibi atan parıltı + kayan parlama. tile: kare kutucuk
 ## (ortada ikon, altında küçük yazı). Üzerine gelince/dokununca büyür, vurgu rengi yanar, ses çıkar.
 
-enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK, RANK }
+enum Icon { NONE, PLAY, CONTINUE, TROPHY, GEAR, EXIT, DAILY, SHELTER, BOOK, RANK, PASS }
 
 const ACCENT := Color("e8412f")
 const RUST := Color("8a3a24")
@@ -253,6 +253,14 @@ func _draw_icon() -> void:
 			_icon.draw_rect(Rect2(c + Vector2(-17, -1), Vector2(11, 15)), col.darkened(0.15))
 			_icon.draw_rect(Rect2(c + Vector2(6, 3), Vector2(11, 11)), col.darkened(0.3))
 			_poly(PackedVector2Array([c + Vector2(0, -19), c + Vector2(3, -13), c + Vector2(-3, -13)]), accent, ol)
+		Icon.PASS:   # bilet (kenarları çentikli) + yıldız
+			_poly(PackedVector2Array([c + Vector2(-17, -11), c + Vector2(17, -11), c + Vector2(17, -4), c + Vector2(13, 0),
+				c + Vector2(17, 4), c + Vector2(17, 11), c + Vector2(-17, 11), c + Vector2(-17, 4), c + Vector2(-13, 0),
+				c + Vector2(-17, -4)]), col, ol)
+			var star := PackedVector2Array()
+			for i in 10:
+				star.append(c + Vector2.from_angle(-PI / 2 + TAU * i / 10.0) * (7.0 if i % 2 == 0 else 3.0))
+			_icon.draw_colored_polygon(star, accent.darkened(0.1))
 		Icon.EXIT:
 			_icon.draw_rect(Rect2(c + Vector2(-14, -15), Vector2(16, 30)), col, false, 3.5)
 			_icon.draw_line(c + Vector2(-2, 0), c + Vector2(16, 0), col, 4.0)

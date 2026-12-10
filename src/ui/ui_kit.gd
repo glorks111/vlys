@@ -137,3 +137,18 @@ static func thousands(n: int) -> String:
 		out = "." + s.right(3) + out
 		s = s.left(s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+## Elmas çizimi (count tane üst üste)
+static func gem_art(min_size: Vector2, count: int = 1, scale: float = 1.6) -> Control:
+	var ic := Control.new()
+	ic.custom_minimum_size = min_size
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic.draw.connect(func() -> void:
+		for i in count:
+			var c := ic.size * 0.5 + Vector2((i - (count - 1) * 0.5) * 14.0 * scale * 0.6, (i % 2) * 6.0)
+			var s := scale
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10) * s, c + Vector2(10, -2) * s, c + Vector2(0, 11) * s, c + Vector2(-10, -2) * s]), Color("6fe0ff"))
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10) * s, c + Vector2(10, -2) * s, c + Vector2(0, -2) * s]), Color("c8f6ff"))
+			ic.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2) * s, c + Vector2(10, -2) * s, c + Vector2(0, 11) * s]), Color("2fa8d8")))
+	return ic

@@ -12,6 +12,7 @@ const SCENE_WEEKLY := "res://src/ui/meta/weekly_screen.tscn"
 const SCENE_CODEX := "res://src/ui/meta/codex_screen.tscn"
 const SCENE_SHELTER := "res://src/ui/meta/shelter_screen.tscn"
 const SCENE_LEADERBOARD := "res://src/ui/meta/leaderboard_screen.tscn"
+const SCENE_PASS := "res://src/ui/meta/season_pass_screen.tscn"
 
 # ---------------- Fizik katmanları (bit maskeleri) ----------------
 # project.godot > layer_names ile aynı sırada.

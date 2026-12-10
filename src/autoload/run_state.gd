@@ -49,6 +49,7 @@ var daily_date: String = ""          ## günlük meydan okuma run'ı ise tarih
 var weekly_week: String = ""         ## haftalık meydan okuma run'ı ise hafta ("W2918")
 var weekly_mutators: Array = []      ## o haftanın kuralları (kayıttan dönüşte yeniden kurulur)
 var last_gem_reward: int = 0
+var last_pass_xp: int = 0     ## son run'ın Sezon Bileti puanı
 var ach: Dictionary = {}        ## başarım sayaçları (yakın öldürme, taret öldürme...)
 var resumed: bool = false       ## kayıttan devam edildi (oyun sahnesi doğrudan mağazaya gider)
 
@@ -378,6 +379,9 @@ func _record_meta(victory: bool) -> void:
 	if last_gem_reward > 0:
 		SaveManager.meta["gems"] = int(SaveManager.meta.get("gems", 0)) + last_gem_reward
 		print("[Vlys] Elmas kazanıldı: %d" % last_gem_reward)
+	last_pass_xp = SeasonPass.run_xp(wave, kills, boss_kills, victory or win_recorded)
+	SeasonPass.add_xp(last_pass_xp)
+	print("[Vlys] Sezon Bileti puanı: +%d (kademe %d / %d)" % [last_pass_xp, SeasonPass.tier(), SeasonPass.TIERS])
 	var stats: Dictionary = SaveManager.meta.get("stats", {})
 	stats["runs"] = int(stats.get("runs", 0)) + 1
 	stats["kills"] = int(stats.get("kills", 0)) + maxi(kills - kills_banked, 0)

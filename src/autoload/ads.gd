@@ -63,25 +63,44 @@ func status_text() -> String:
 
 ## Satın alma butonu gösterilsin mi? (Play sürümü + henüz alınmamış; testte --iap-test)
 func can_buy_ad_free() -> bool:
-	return not ad_free() and (billing != null or GameArgs.has("--iap-test"))
+	return not ad_free() and iap_available()
 
 
 ## Buton yazısı için fiyat ("" = henüz Play'den gelmedi)
 func ad_free_price() -> String:
-	if billing:
-		return billing.price
-	return "TEST" if GameArgs.has("--iap-test") else ""
+	return iap_price(Products.REMOVE_ADS)
 
 
 ## Satın alma ekranını açar. Sonuç Ads.ad_free_changed ile gelir.
 func buy_ad_free() -> bool:
+	return iap_buy(Products.REMOVE_ADS)
+
+
+# ---------------- Gerçek parayla ürünler (Products) ----------------
+
+## Satın alma yapılabilir mi? (Play'den kurulan Android sürümü; testte --iap-test)
+func iap_available() -> bool:
+	return billing != null or GameArgs.has("--iap-test")
+
+
+## Ürünün Play fiyatı ("" = henüz bilinmiyor / satın alma yok)
+func iap_price(id: String) -> String:
 	if billing:
-		return billing.buy()
-	if GameArgs.has("--iap-test"):   # test: satın alınmış say
-		SaveManager.meta["ad_free"] = true
-		SaveManager.save_meta()
-		print("[Vlys] Test: Reklamları Kaldır satın alındı")
-		on_ad_free()
+		return String(billing.prices.get(id, ""))
+	return "TEST" if GameArgs.has("--iap-test") else ""
+
+
+## Satın alma ekranını açar. Sonuç ad_free_changed sinyaliyle gelir (arayüz yenilensin).
+func iap_buy(id: String) -> bool:
+	if billing:
+		return billing.buy(id)
+	if GameArgs.has("--iap-test"):   # test: hemen satın alınmış say
+		print("[Vlys] Test satın alma: %s" % id)
+		Products.grant(id)
+		if id == Products.REMOVE_ADS:
+			on_ad_free()
+		else:
+			ad_free_changed.emit()
 		return true
 	return false
 

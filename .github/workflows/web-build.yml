@@ -279,7 +279,15 @@ jobs:
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/codex_screen.tscn 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/daily_screen.tscn 2>&1 | tee -a smoke10.log || true
           timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/leaderboard_screen.tscn 2>&1 | tee -a smoke10.log || true
+          # para sistemi: Sezon Bileti (premium + ödüller), Başlangıç Paketi, elmas paketi, kıyafet sekmesi, mağaza
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/season_pass_screen.tscn -- --iap-test --pass-xp=2000 --pass-test 2>&1 | tee -a smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/shelter_screen.tscn -- --iap-test --iap-auto=starter_pack --market-tab=3 2>&1 | tee -a smoke10.log || true
+          timeout 60 ~/godot/godot --headless --fixed-fps 60 --quit-after 30 res://src/ui/meta/shelter_screen.tscn -- --iap-test --iap-auto=gems_550 --market-tab=4 2>&1 | tee -a smoke10.log || true
           grep "\[Vlys\]" smoke10.log || true
+          grep -q "Sezon Bileti puanı: +" smoke10.log || { echo "::error::Run sonunda sezon puanı verilmedi"; exit 1; }
+          grep -q "Sezon Bileti testi: premium true | kademe 10 | alınan ödül 20" smoke10.log || { echo "::error::Sezon Bileti premium/ödül akışı bozuk"; exit 1; }
+          grep -q "Satın alma ödülü verildi: starter_pack" smoke10.log || { echo "::error::Başlangıç Paketi verilmedi"; exit 1; }
+          grep -q "Satın alma ödülü verildi: gems_550" smoke10.log || { echo "::error::Elmas paketi verilmedi"; exit 1; }
           if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke10.log; then
             echo "::error::Meta testinde hata oluştu (yukarıya bakın)"
             exit 1
@@ -488,6 +496,14 @@ jobs:
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=1 --shot=$S/market1.png@70 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=2 --shot=$S/market2.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=3 --shot=$S/market3.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=4 --iap-test --shot=$S/market4.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 90 res://src/ui/meta/season_pass_screen.tscn -- --pass-xp=1500 --shot=$S/pass.png@70 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --test-wave=3 --god --skin=golden_survivor --character=boxer --shot=$S/skin_game.png@380 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 700 res://src/game/game.tscn -- --test-wave=6 --god --character=miner --weapons=cleaver:4,pickaxe:4,dynamite:4,assault_rifle:4,taser:4,hunting_rifle:4 --shot=$S/new_weapons.png@600 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \

@@ -127,6 +127,14 @@ func _chips() -> Control:
 	var best := int(SaveManager.meta["stats"].get("best_wave", 0))
 	if best > 0:
 		box.add_child(_chip(tr("MENU_BEST").format({"n": best}), false))
+	var outer := VBoxContainer.new()   # 2. satır: bilet / paket / reklamsız / hediye butonları (sağ sütunu itmesin)
+	outer.add_theme_constant_override("separation", 8)
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.add_child(box)
+	box = HBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.add_child(box)
 	var left := Ads.daily_left("gift", Ads.DAILY_GIFTS)
 	if left > 0 and Ads.rewarded_ready("gift"):   # ödüllü reklam: günlük hediye
 		var gift := UiKit.button(tr("AD_GIFT").format({"n": Ads.DAILY_GIFT_GEMS, "left": left}), 18, Vector2(0, 38), Color("2a6f9a"))
@@ -139,6 +147,21 @@ func _chips() -> Control:
 				SceneRouter.go_to(GameConst.SCENE_MAIN_MENU)   # elmas göstergesi tazelensin
 			gift.disabled = false)
 		box.add_child(gift)
+	# Sezon Bileti: kademe + alınabilir ödül sayısı
+	var pass_n := SeasonPass.claimable_count()
+	var pb := UiKit.button(tr("MENU_PASS").format({"t": SeasonPass.tier(), "m": SeasonPass.TIERS}) + (" · %d!" % pass_n if pass_n > 0 else ""),
+			18, Vector2(0, 38), Color("b8781e") if pass_n > 0 else Color("6a5020"))
+	pb.pressed.connect(func() -> void:
+		UiSound.click()
+		SceneRouter.go_to(GameConst.SCENE_PASS))
+	box.add_child(pb)
+	if Products.starter_offer_left() > 0 and Ads.iap_available():   # Başlangıç Paketi (ilk run'lardan sonra 48 saat ana menüde)
+		var sp := UiKit.button(tr("STARTER_MENU"), 18, Vector2(0, 38), Color("c8501e"))
+		sp.pressed.connect(func() -> void:
+			UiSound.click()
+			SaveManager.meta["market_tab"] = 4
+			SceneRouter.go_to(GameConst.SCENE_SHELTER))
+		box.add_child(sp)
 	if Ads.can_buy_ad_free():   # Reklamları Kaldır (satın alma); fiyat Play'den gelince görünür
 		var na := UiKit.button("", 18, Vector2(0, 38), Color("3f7a2a"))
 		na.pressed.connect(func() -> void:
@@ -153,7 +176,7 @@ func _chips() -> Control:
 		upd.call()
 		Ads.ad_free_changed.connect(upd)
 		na.tree_exiting.connect(func() -> void: Ads.ad_free_changed.disconnect(upd))
-	return box
+	return outer
 
 
 func _chip(text_value: String, gem: bool) -> Control:

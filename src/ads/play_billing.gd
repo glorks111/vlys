@@ -1,9 +1,10 @@
 class_name PlayBilling
 extends Node
-## Google Play satın alma: "Reklamları Kaldır" (tek seferlik, tüketilmeyen ürün; Play Console ürün kimliği REMOVE_ADS_ID).
-## Resmi Godot Google Play Billing eklentisinin (v3.x, MIT) Android tekiline doğrudan bağlanır; eklenti CI'da
+## Google Play satın alma: Products'taki bütün ürünler (Reklamları Kaldır, Başlangıç Paketi, Sezon Bileti, elmas paketleri).
+## Resmi Godot Google Play Billing eklentisinin Android tekiline doğrudan bağlanır; eklenti CI'da
 ## indirilir (.github/workflows/web-build.yml), repoda yoktur. Web'de/eklentisiz derlemede available() false.
-## Satın alınınca SaveManager.meta["ad_free"] = true (Ads.ad_free). Her açılışta Play'den satın alımlar sorgulanır:
+## Akış: satın alındı -> Products.grant (jeton başına bir kez) -> tüketilir ürünse consumePurchase, değilse acknowledge.
+## Her açılışta Play'den satın alımlar sorgulanır: tüketilmemiş (yarım kalmış) satın alımlar o an ödüllendirilir;
 ## telefon değişse / oyun silinip kurulsa da reklamsızlık geri gelir; iade edilirse kalkar.
 
 const REMOVE_ADS_ID := "remove_ads"
@@ -11,11 +12,12 @@ const SINGLETON := "GodotGooglePlayBilling"
 const PURCHASED := 1   ## PurchaseState.PURCHASED
 const PENDING := 2
 
-signal changed   ## fiyat / durum / reklamsızlık değişti (arayüz yenilensin)
+signal changed   ## fiyat / durum / satın alma değişti (arayüz yenilensin)
 
 var _b: Object
 var connected := false
-var price := ""            ## Play'in gösterdiği fiyat (ör. "₺49,99"); boşsa henüz bilinmiyor
+var price := ""            ## Reklamları Kaldır fiyatı (eski arayüz için)
+var prices := {}           ## ürün kimliği -> Play'in gösterdiği fiyat (ör. "₺49,99")
 var status := "-"          ## tanı (Ayarlar > Reklam durumu)
 var pending := false       ## ödeme bekliyor (ör. nakit ödeme)
 var _retry := 0
@@ -36,6 +38,7 @@ func _ready() -> void:
 	_b.connect("query_purchases_response", _on_purchases)
 	_b.connect("on_purchase_updated", _on_purchase_updated)
 	_b.connect("acknowledge_purchase_response", _on_ack)
+	_b.connect("consume_purchase_response", _on_consume)
 	_connect_service()
 
 
@@ -49,7 +52,7 @@ func _on_connected() -> void:
 	_retry = 0
 	status = "bağlı"
 	print("[Vlys] Play Billing: bağlandı")
-	_b.call("queryProductDetails", PackedStringArray([REMOVE_ADS_ID]), "inapp")
+	_b.call("queryProductDetails", Products.all_ids(), "inapp")
 	refresh_purchases()
 
 
@@ -85,14 +88,17 @@ func _on_details(r: Dictionary) -> void:
 		changed.emit()
 		return
 	for d in r.get("product_details", []):
-		if d is Dictionary and String(d.get("product_id", "")) == REMOVE_ADS_ID:
-			var offers = d.get("one_time_purchase_offer_details_list")
-			if offers is Array and not offers.is_empty():
-				price = String(offers[0].get("formatted_price", ""))
-	if price == "" and not r.get("unfetched_products", []).is_empty():
-		status = "ürün Play Console'da yok: %s" % REMOVE_ADS_ID
-	else:
-		status = "hazır %s" % price
+		if not d is Dictionary:
+			continue
+		var offers = d.get("one_time_purchase_offer_details_list")
+		if offers is Array and not offers.is_empty():
+			prices[String(d.get("product_id", ""))] = String(offers[0].get("formatted_price", ""))
+	price = String(prices.get(REMOVE_ADS_ID, ""))
+	var missing := PackedStringArray()
+	for u in r.get("unfetched_products", []):
+		if u is Dictionary:
+			missing.append(String(u.get("product_id", "")))
+	status = "hazır %d ürün" % prices.size() + (" | Play Console'da yok: %s" % ", ".join(missing) if not missing.is_empty() else "")
 	print("[Vlys] Play Billing: %s" % status)
 	changed.emit()
 
@@ -124,12 +130,12 @@ func _on_purchase_updated(r: Dictionary) -> void:
 	changed.emit()
 
 
-## Satın alımları işler; reklamsızlık sahibi mi döndürür.
+## Satın alımları işler (ödül + tüketme/onay); reklamsızlık sahibi mi döndürür.
 func _handle(purchases: Array) -> bool:
 	var owned := false
 	pending = false
 	for p in purchases:
-		if not p is Dictionary or not REMOVE_ADS_ID in Array(p.get("product_ids", [])):
+		if not p is Dictionary:
 			continue
 		var st := int(p.get("purchase_state", 0))
 		if st == PENDING:
@@ -137,16 +143,29 @@ func _handle(purchases: Array) -> bool:
 			continue
 		if st != PURCHASED:
 			continue
-		owned = true
-		if not bool(p.get("is_acknowledged", false)):   # 3 gün içinde onaylanmazsa Google iade eder
-			_b.call("acknowledgePurchase", String(p.get("purchase_token", "")))
-		if not Ads.ad_free():
-			print("[Vlys] Play Billing: Reklamları Kaldır satın alındı")
-		SaveManager.meta["ad_free"] = true
-		SaveManager.meta["ad_free_src"] = "play"
-		SaveManager.save_meta()
+		var token := String(p.get("purchase_token", ""))
+		var consume := false
+		for id in Array(p.get("product_ids", [])):
+			var pid := String(id)
+			if pid == REMOVE_ADS_ID:
+				owned = true
+				if not Ads.ad_free():
+					print("[Vlys] Play Billing: Reklamları Kaldır satın alındı")
+				SaveManager.meta["ad_free_src"] = "play"
+			Products.grant(pid, token)
+			if Products.is_consumable(pid):
+				consume = true
+		if consume:   # elmas / sezon bileti: tüketilmezse yeniden alınamaz
+			_b.call("consumePurchase", token)
+		elif not bool(p.get("is_acknowledged", false)):   # 3 gün içinde onaylanmazsa Google iade eder
+			_b.call("acknowledgePurchase", token)
+	if owned:
 		Ads.on_ad_free()
 	return owned
+
+
+func _on_consume(r: Dictionary) -> void:
+	print("[Vlys] Play Billing: tüketildi %s" % str(r.get("response_code")))
 
 
 func _on_ack(r: Dictionary) -> void:
@@ -154,10 +173,10 @@ func _on_ack(r: Dictionary) -> void:
 
 
 ## Satın alma ekranını açar (sonuç on_purchase_updated ile gelir).
-func buy() -> bool:
-	if not connected or price == "":
+func buy(id: String = REMOVE_ADS_ID) -> bool:
+	if not connected or String(prices.get(id, "")) == "":
 		return false
-	var r: Dictionary = _b.call("purchase", REMOVE_ADS_ID, "", "", false)
+	var r: Dictionary = _b.call("purchase", id, "", "", false)
 	if int(r.get("response_code", 0)) != 0:
 		status = "satın alma açılamadı (kod %s)" % str(r.get("response_code"))
 		changed.emit()

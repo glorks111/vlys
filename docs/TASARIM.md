@@ -378,3 +378,14 @@ Amaç: oyuncu her girişte farklı bir şey denesin, sıralamalarda kasılsın; 
   ilk 3 → 300 + rozet, ilk %10 → 150 + rozet, ilk %25 → 60, katılım → 20. Rozetler Sezon sekmesinde listelenir.
 - Ülke: cihaz dili/bölgesinden otomatik (ör. tr_TR → TR), Ülkem sekmesinde elle değiştirilebilir.
 - Mağaza teklif kilitleme kaldırıldı (her yenilemede tüm teklifler yenilenir).
+
+## Para kazanma paketi (Sezon Bileti, paketler, kıyafetler)
+- Sezon Bileti: aylık 30 kademe, kademe başı 200 puan; run sonu puanı = dalga×10 + boss×40 + öldürme/25 (+100 galibiyet),
+  run başına en fazla 600. Ücretsiz hat: 10 elmas/kademe, takviyeler, 15. kademede kıyafet, 30'da 100 elmas.
+  Premium hat (Play "season_pass"): 25 elmas/kademe, 1. kademe 100 elmas, takviyeler, 8/18/30. kademede özel kıyafet.
+  Kıyafetler 8'lik havuzdan her ay dönüşümlü; sahip olunan kıyafet yerine 200 elmas.
+- Başlangıç Paketi (tek seferlik): 600 elmas + "Kıyamet Kuryesi" kıyafeti + 2 Canlanma Kiti. 2 run sonrası 48 saat ana menüde,
+  Market > MAĞAZA'da her zaman. Reklamsız paketine +300 elmas eklendi. Elmas paketleri: 200 / 550 / 1.200 / 3.000.
+- Kıyafetler (yalnız görsel): her karaktere Yedek Kıyafet (150 elmas) ve Elit Takım (300 elmas, parıltılı) + 9 ortak kıyafet
+  (Bilet / Paket). Market > KIYAFETLER'de giyilir; oyunda, menüde ve karakter seçiminde görünür.
+- Play Console ürün kurulumu: docs/SATIN_ALMA.md.
