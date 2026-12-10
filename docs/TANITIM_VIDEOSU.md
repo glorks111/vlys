@@ -1,4 +1,4 @@
-# Deadwave: Zombie Arena — Hikâyeli 3D Tanıtım Filmi
+# Rotwave: Zombie Arena — Hikâyeli 3D Tanıtım Filmi
 # "SON TESLİMAT" (v3, senaryo)
 
 **Tür:** 3D animasyon kısa film / oyun fragmanı · **Süre:** ~2 dk (kısa sürüm 30 sn, en altta)
@@ -210,7 +210,7 @@ Efe sapanını gerer, kameraya yan bakar.
 Siyaha kesme. Tek bir sapan sesi.
 
 **SAHNE 21 — LOGO**
-**DEADWAVE** — ZOMBIE ARENA
+**ROTWAVE** — ZOMBIE ARENA
 > **NE KADAR DAYANABİLİRSİN?**
 > 13 hayatta kalan · 40 silah · bitmeyen dalgalar · dünya sıralaması
 > **Yakında Google Play'de**

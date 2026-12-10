@@ -2,8 +2,8 @@
 """Oynanabilir reklamı paketler: marketing/playable/index.html + Anton yazı tipi (base64, gömülü).
 Çıktı (OUT dizini, varsayılan build/web):
   playable/index.html            denemek için (GitHub Pages: /playable/)
-  deadwave_playable_google.zip   Google Ads (App kampanyası, HTML5): ExitApi betiği eklenir
-  deadwave_playable_mraid.html   Unity / AppLovin / ironSource / Mintegral (MRAID, tek dosya)
+  rotwave_playable_google.zip   Google Ads (App kampanyası, HTML5): ExitApi betiği eklenir
+  rotwave_playable_mraid.html   Unity / AppLovin / ironSource / Mintegral (MRAID, tek dosya)
 Sınırlar: Google Ads HTML5 zip <= 5 MB; diğer ağlar tek HTML <= 5 MB."""
 import base64, os, sys, zipfile
 
@@ -18,14 +18,14 @@ plain = src.replace('<!--EXITAPI-->', '')
 open(os.path.join(OUT, 'playable', 'index.html'), 'w', encoding='utf-8').write(plain)
 
 google = src.replace('<!--EXITAPI-->', '<script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>')
-zp = os.path.join(OUT, 'deadwave_playable_google.zip')
+zp = os.path.join(OUT, 'rotwave_playable_google.zip')
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('index.html', google)
 
 mraid = src.replace('<!--EXITAPI-->', '<script src="mraid.js"></script>')
-open(os.path.join(OUT, 'deadwave_playable_mraid.html'), 'w', encoding='utf-8').write(mraid)
+open(os.path.join(OUT, 'rotwave_playable_mraid.html'), 'w', encoding='utf-8').write(mraid)
 
-for p in [os.path.join(OUT, 'playable', 'index.html'), zp, os.path.join(OUT, 'deadwave_playable_mraid.html')]:
+for p in [os.path.join(OUT, 'playable', 'index.html'), zp, os.path.join(OUT, 'rotwave_playable_mraid.html')]:
     kb = os.path.getsize(p) / 1024
     print('%s: %.0f KB' % (p, kb))
     assert kb < 5 * 1024, 'playable 5 MB sınırını aşıyor'

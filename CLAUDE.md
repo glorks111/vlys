@@ -5,11 +5,13 @@
 - Her push'tan sonra `.github/workflows/web-build.yml` çalışır, oyunu Web'e export edip `gh-pages` dalına yayınlar.
 - Push sonrası Actions çalışmasının başarılı bittiğini kontrol et (`gh api repos/glorks111/vlys/actions/runs?per_page=1`),
   başarısızsa logdaki hatayı düzelt, sonra yanıtının sonunda linki ver:
-  **https://glorks111.github.io/vlys/**  (APK: https://glorks111.github.io/vlys/deadwave.apk)
+  **https://glorks111.github.io/vlys/**  (APK: https://glorks111.github.io/vlys/rotwave.apk)
 - Web export tek iş parçacıklı (thread_support=false) yapılır; GitHub Pages COOP/COEP başlığı vermediği için gerekli.
 
 ## Proje
-- Oyunun adı: **Deadwave: Zombie Arena** (repo/link adı Vlys olarak kaldı). Paket: com.deadwave.zombiearena.
+- Oyunun adı: **Rotwave: Zombie Arena** (repo/link adı Vlys olarak kaldı). Paket: com.rotwave.zombiearena.
+  (2026-12: eski ad "Deadwave" Google Play'de "Deadwave: Zombie Defense" ve Steam'de "DEADWAVE" zombi oyunlarıyla çakıştığı
+  için değiştirildi; logo/simge/açılış tools/gen_icon.py ile yeniden üretildi. Test imza anahtarının iç adları "deadwave" kaldı.)
 - Godot 4.5+, GDScript, Android hedefli 2D arena roguelite. Mimari için README.md'ye bak.
 - Kullanıcı Türkçe konuşuyor; yanıtlar Türkçe.
 - Aşama aşama ilerlenir; her aşamanın sonunda kullanıcının onayı beklenir.
@@ -86,7 +88,7 @@
   (src/meta/cosmetics.gd; Market > KIYAFETLER / MAĞAZA). Play Console ürün kimlikleri: docs/SATIN_ALMA.md.
   Test: --iap-test --iap-auto=ID, --pass-xp=N --pass-premium --pass-test, --skin=ID, --all-skins, --starter-offer.
 - Kullanıcı edinme reklamları (docs/REKLAM_KAMPANYASI.md): oynanabilir reklam marketing/playable/index.html (tek dosya HTML5,
-  CI -> /playable/, deadwave_playable_google.zip (ExitApi), deadwave_playable_mraid.html; tools/build_playable.py),
+  CI -> /playable/, rotwave_playable_google.zip (ExitApi), rotwave_playable_mraid.html; tools/build_playable.py),
   video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
 - Kullanıcı APK test reklamlarını onayladı: data/ads/admob.cfg test_mode=false (GERÇEK reklamlar).
 - Bitti: Tehlike 1-8 (6 Mutasyon: mor auralı mutant zombi; 7 Kuşatma: iki yönden sürü + hızlı boss; 8 Son Gün: iyileşme -%35 +

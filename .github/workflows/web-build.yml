@@ -133,7 +133,7 @@ jobs:
 
       - name: Android APK export et
         # Gradle derlemesi (AdMob eklentisi için gerekli), sabit test anahtarıyla imzalı APK (yeni sürüm eskisinin üstüne kurulur).
-        # Repo secret'ı ANDROID_KEYSTORE_B64 varsa o anahtar kullanılır (Play Store). İndirme: <site>/deadwave.apk
+        # Repo secret'ı ANDROID_KEYSTORE_B64 varsa o anahtar kullanılır (Play Store). İndirme: <site>/rotwave.apk
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
@@ -167,18 +167,18 @@ jobs:
           mkdir -p build/android
           # Maven Central bazen 429 (hız sınırı) verir: bekleyip en fazla 3 kez dene
           for try in 1 2 3; do
-            timeout 1500 ~/godot/godot --headless --export-release "Android" build/android/deadwave.apk 2>&1 | tee android.log
-            [ -f build/android/deadwave.apk ] && break
+            timeout 1500 ~/godot/godot --headless --export-release "Android" build/android/rotwave.apk 2>&1 | tee android.log
+            [ -f build/android/rotwave.apk ] && break
             grep -q "status code 429" android.log || break
             echo "Maven 429: $((try * 90)) sn bekleniyor ($try/3)"; sleep $((try * 90))
           done
-          test -f build/android/deadwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
-          cp build/android/deadwave.apk build/web/deadwave.apk
+          test -f build/android/rotwave.apk || { echo "::error::APK üretilemedi (android.log)"; exit 1; }
+          cp build/android/rotwave.apk build/web/rotwave.apk
           AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt 2>/dev/null | tail -1)
-          if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/deadwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; grep -q "com.android.vending.BILLING" perms.txt || { echo "::error::APK'da BILLING izni yok (satın alma eklentisi eklenmedi)"; grep -iE "billing|error" android.log | head -40; exit 1; }; fi
-          if [ -n "$AAPT" ]; then $AAPT dump xmltree build/android/deadwave.apk AndroidManifest.xml > manifest.txt; grep -q "com.google.android.gms.ads.APPLICATION_ID" manifest.txt || { echo "::error::APK'da AdMob APPLICATION_ID yok (reklam eklentisi eklenmedi)"; grep -iE "admob|error" android.log | head -40; exit 1; }; echo "AdMob manifest: tamam"; fi
-          unzip -lv build/android/deadwave.apk | sort -k3 -n -r | head -12 || true
-          SIZE=$(stat -c %s build/android/deadwave.apk); echo "APK boyutu: $((SIZE/1048576)) MB"
+          if [ -n "$AAPT" ]; then $AAPT dump permissions build/android/rotwave.apk | tee perms.txt; grep -q "android.permission.INTERNET" perms.txt || { echo "::error::APK'da INTERNET izni yok (dünya sıralaması çalışmaz)"; exit 1; }; grep -q "com.android.vending.BILLING" perms.txt || { echo "::error::APK'da BILLING izni yok (satın alma eklentisi eklenmedi)"; grep -iE "billing|error" android.log | head -40; exit 1; }; fi
+          if [ -n "$AAPT" ]; then $AAPT dump xmltree build/android/rotwave.apk AndroidManifest.xml > manifest.txt; grep -q "com.google.android.gms.ads.APPLICATION_ID" manifest.txt || { echo "::error::APK'da AdMob APPLICATION_ID yok (reklam eklentisi eklenmedi)"; grep -iE "admob|error" android.log | head -40; exit 1; }; echo "AdMob manifest: tamam"; fi
+          unzip -lv build/android/rotwave.apk | sort -k3 -n -r | head -12 || true
+          SIZE=$(stat -c %s build/android/rotwave.apk); echo "APK boyutu: $((SIZE/1048576)) MB"
           [ "$SIZE" -lt 99000000 ] || { echo "::error::APK 100 MB'tan büyük (GitHub Pages'e yüklenemez)"; exit 1; }
           ls -la build/android
 

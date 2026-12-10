@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="ad.orientation" content="portrait,landscape">
-<title>Deadwave: Zombie Arena</title>
+<title>Rotwave: Zombie Arena</title>
 <!--EXITAPI-->
 <style>
 /*FONT*/
@@ -16,12 +16,12 @@ canvas{display:block;width:100%;height:100%}
 <body>
 <canvas id="c"></canvas>
 <script>
-/* Deadwave: Zombie Arena — oynanabilir reklam (playable ad). Tek dosya, dış kaynak yok.
+/* Rotwave: Zombie Arena — oynanabilir reklam (playable ad). Tek dosya, dış kaynak yok.
    Sürükle = hareket, silah kendiliğinden ateş eder; seviye atlayınca 3 güçten biri; ~25. saniyede dev zombi.
    Sonda (zafer / ölüm / 45 sn) indirme kartı. Mağaza açma: Google ExitApi > MRAID > window.open. */
 (function () {
 'use strict';
-var STORE = 'https://play.google.com/store/apps/details?id=com.deadwave.zombiearena';
+var STORE = 'https://play.google.com/store/apps/details?id=com.rotwave.zombiearena';
 var TR = /^tr/i.test((navigator.language || 'en'));
 var T = TR ? {
   drag: 'SÜRÜKLE VE HAYATTA KAL', lvl: 'SEVİYE ATLADIN! BİR GÜÇ SEÇ', boss: 'DEV ZOMBİ GELİYOR!',
@@ -436,8 +436,8 @@ function endCard() {
   cx.font = ls + 'px ' + FONT; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   var lg = cx.createLinearGradient(0, H * 0.4 - ls / 2, 0, H * 0.4 + ls / 2);
   lg.addColorStop(0, '#ff7a5a'); lg.addColorStop(0.55, '#d8321e'); lg.addColorStop(1, '#6a0e0a');
-  cx.lineWidth = ls / 9; cx.strokeStyle = '#140808'; cx.strokeText('DEADWAVE', W / 2, H * 0.4);
-  cx.fillStyle = lg; cx.fillText('DEADWAVE', W / 2, H * 0.4);
+  cx.lineWidth = ls / 9; cx.strokeStyle = '#140808'; cx.strokeText('ROTWAVE', W / 2, H * 0.4);
+  cx.fillStyle = lg; cx.fillText('ROTWAVE', W / 2, H * 0.4);
   txt('Z O M B I E   A R E N A', W / 2, H * 0.4 + ls * 0.68, ls * 0.24, '#efe6dc');
   txt(T.sub, W / 2, H * 0.53, 22, '#e8e0f0', 'center', false);
   txt(T.more, W / 2, H * 0.58, 26, '#ffb070', 'center', false);

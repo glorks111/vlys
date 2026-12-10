@@ -1,4 +1,4 @@
-"""Deadwave açılış ekranı + simge üretici (simge = açılış görselinin kare hali: kan ayı, sürü, DEADWAVE logosu).
+"""Rotwave açılış ekranı + simge üretici (simge = açılış görselinin kare hali: kan ayı, sürü, ROTWAVE logosu).
 Kullanım: python3 tools/gen_icon.py <proje_kökü>
 Üretir: icon.png, assets/icons/*.png, assets/splash.png
 """
@@ -99,7 +99,7 @@ def spaced(draw, text, font, cx, y, spacing, fill):
 
 
 def poster(W, H, f=1.0, my=0.36, mr=0.5, ty_f=0.5, scene=True, text=True, fade=True):
-    """Kan ayı + şehir + sürü + DEADWAVE logosu. scene=False: yalnız logo (şeffaf), text=False: yalnız sahne."""
+    """Kan ayı + şehir + sürü + ROTWAVE logosu. scene=False: yalnız logo (şeffaf), text=False: yalnız sahne."""
     sp = radial(W, H, W * 0.5, H * (my + 0.06), max(W, H) * 0.62, (96, 20, 20), BG) if scene else Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sp = Image.alpha_composite(sp, glow_disc(W, H, W * 0.5, H * my, H * 0.34, (255, 70, 40), 90)) if scene else sp
     ms = int(H * mr)
@@ -161,7 +161,7 @@ def poster(W, H, f=1.0, my=0.36, mr=0.5, ty_f=0.5, scene=True, text=True, fade=T
         # logo: ana menüdeki gibi kızıl gradyan dolgu + koyu dış çizgi + parlama
         font = ImageFont.truetype(FONT_LOGO, int(400 * f))
         tmp = ImageDraw.Draw(sp)
-        text = "DEADWAVE"
+        text = "ROTWAVE"
         tw = tmp.textlength(text, font=font)
         tx, ty = W / 2 - tw / 2, H * ty_f
         asc, desc = font.getmetrics()

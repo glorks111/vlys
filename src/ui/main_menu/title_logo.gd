@@ -1,11 +1,11 @@
 class_name TitleLogo
 extends Control
-## Oyun logosu: "DEADWAVE" — Anton yazı tipi, metalik kırmızı gradyan dolgu (logo_fill.gdshader),
+## Oyun logosu: "ROTWAVE" — Anton yazı tipi, metalik kırmızı gradyan dolgu (logo_fill.gdshader),
 ## koyu kalın kontur, yumuşak gölge ve hafif nabız gibi atan kızıl parıltı; altında harf aralıklı alt başlık.
 
 const FILL_SHADER := preload("res://src/ui/main_menu/logo_fill.gdshader")
 
-@export var title: String = "DEADWAVE"
+@export var title: String = "ROTWAVE"
 @export var subtitle: String = "ZOMBIE ARENA"
 @export var font_size: int = 132
 

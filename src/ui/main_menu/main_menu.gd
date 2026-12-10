@@ -1,7 +1,7 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
 ##   MenuBackground (kızıl ay, yıkık şehir, sisten gelen sürü, ay ışığında tüfekli hayatta kalan)
-##   Sağ sütun: TitleLogo ("DEADWAVE" metalik) + [Devam Et] + OYNA + kare kutucuklar
+##   Sağ sütun: TitleLogo ("ROTWAVE" metalik) + [Devam Et] + OYNA + kare kutucuklar
 ##   Sol üst: elmas / en iyi dalga göstergeleri
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 
