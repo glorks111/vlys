@@ -360,7 +360,7 @@ jobs:
           grep -q "\[Vlys\] Dalga 11 bitti" smoke4.log || { echo "::error::11. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sürü geldi" smoke4.log || { echo "::error::Koşucu sürüsü gelmedi"; exit 1; }
 
-      - name: Duman testi 4b (Tehlike 8: mutant, kuşatma, son gün)
+      - name: Duman testi 4b (Tehlike 8 - mutant, kuşatma, son gün)
         run: |
           timeout 400 ~/godot/godot --headless --fixed-fps 60 --quit-after 5200 res://src/game/game.tscn -- --test-wave=6 --danger=8 --auto --god 2>&1 | tee smoke4b.log || true
           grep "\[Vlys\]" smoke4b.log | grep -v "Test: level-up" | tail -40 || true
