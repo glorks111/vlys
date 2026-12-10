@@ -34,3 +34,5 @@ l37s [0] 0.00 | Abi?... Beni duyuyor musun? ->  Abi beni duyuyor musun?
 l40b [0] 0.00 | Önemi yok. ->  Önemi yok.
 l40b [1] 0.00 | Teslimat sürüyor. ->  Teslimat sürüyor.
 l12 [0] 0.01 | Elektrik değil bu, şebeke tamamen gitti, trafo merkezleri, uydu, hepsi aynı anda, bu fiziksel olarak, yani. ->  Elektrik değil bu. Şemek'e tamamen gitti. Trafo merkezleri uydu. Hepsi aynı anda bu fiziksel olarak yani.
+l13a [0] 0.33 | Can... Nefes al. ->  Şuan nefesol
+l13b [0] 0.00 | Alıyorum. -> Alıyorum.
