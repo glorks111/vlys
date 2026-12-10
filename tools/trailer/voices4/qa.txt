@@ -1,0 +1,16 @@
+l01 [0] 0.00 | Abi. -> Abi.
+l01 [1] 0.00 | geliyor musun? ->  Geliyor musun?
+l01 [2] 0.00 | Mumları yakmadım daha. ->  Mumları yakmadım daha.
+l01 [3] 0.13 | Sensiz üflemem. ->  Sensiz yuflemem.
+l08 [0] 0.00 | Hayır hayır hayır, bu gece olmaz, bu gece olmaz! ->  Hayır, hayır, hayır. Bu gece olmaz. Bu gece olmaz.
+l11 [0] 0.00 | İyi. -> İyi.
+l11 [1] 0.00 | Kapının önünden çekil evlat. ->  Kapının önünden çekil evlat.
+l11 [2] 0.00 | Bu gece uzun sürecek. ->  Bu gece uzun sürecek.
+l15 [0] 0.00 | Yirmi dalga. ->  Yirmi dalga.
+l15 [1] 0.14 | Ben bu ülkede yirmi vergi zammı atlattım, evladım. ->  Ben bu ülkede 20 vergi zammı atlattım evladım.
+l17 [0] 0.00 | Kardeşim. -> Kardeşim.
+l17 [1] 0.50 | Sekiz yaşına girdi. ->  8 yaşına girdi.
+l17 [2] 0.04 | Mumları bensiz üflemem dedi. ->  Mumları bensiz yüflemem dedi.
+l34 [0] 0.00 | Oğlum da senin yaşındaydı. ->  Oğlum da senin yaşındaydı.
+l34 [1] 0.00 | Bu sefer kapıya ben götüreceğim. ->  Bu sefer kapıya ben götüreceğim.
+l34 [2] 0.06 | Söz verdim. ->  Söz verdim.
