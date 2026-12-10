@@ -490,11 +490,49 @@ func spawn_boss(data: EnemyData, pos: Vector2, hp_ratio: float = 1.0, muts: Arra
 const SEP_MAX_NEIGHBORS := 10
 var _sep_parity := 0
 
+## Mermi isabeti için paylaşılan ızgara (Performans 3): zombiler artık fizik motorunda çarpışma şekli taşımıyor
+## (250 Area2D'nin her karede taşınması fizik süresinin ~%25'iydi). Mermiler bu ızgaradan en yakın hücrelere bakar.
+static var hit_grid: Dictionary = {}       ## hücre anahtarı -> hit_list indeksleri
+static var hit_list: Array[Enemy] = []      ## ızgaranın kurulduğu andaki Enemy.active kopyası
+static var hit_big: Array[Enemy] = []       ## ızgara hücresine sığmayan dev boss'lar (yarıçap > HIT_BIG_RADIUS)
+const HIT_BIG_RADIUS := 80.0
+
+
+static func cell_key(p: Vector2) -> int:
+	var inv := 1.0 / SEPARATION_CELL
+	return (floori(p.x * inv) + 4096) * 8192 + (floori(p.y * inv) + 4096)
+
+
+## p noktasına r (+ düşman yarıçapı) mesafede canlı düşmanlar; out'a ekler (mermi isabeti)
+static func enemies_near(p: Vector2, r: float, out: Array[Enemy]) -> void:
+	var inv := 1.0 / SEPARATION_CELL
+	var cx := floori(p.x * inv) + 4096
+	var cy := floori(p.y * inv) + 4096
+	for dx in 3:
+		for dy in 3:
+			var cell: Variant = hit_grid.get((cx + dx - 1) * 8192 + cy + dy - 1)
+			if cell == null:
+				continue
+			for j: int in cell:
+				var e := hit_list[j]
+				if is_instance_valid(e) and e.is_alive and e.radius <= HIT_BIG_RADIUS:
+					var rr := r + e.radius
+					if p.distance_squared_to(e.global_position) <= rr * rr:
+						out.append(e)
+	for e in hit_big:
+		if is_instance_valid(e) and e.is_alive:
+			var rr := r + e.radius
+			if p.distance_squared_to(e.global_position) <= rr * rr:
+				out.append(e)
+
 
 func _physics_process(_delta: float) -> void:
 	var list := Enemy.active
 	var n := list.size()
+	hit_list = list.duplicate()
+	hit_big.clear()
 	if n == 0:
+		hit_grid = {}
 		return
 	var pos := PackedVector2Array()
 	pos.resize(n)
@@ -510,12 +548,15 @@ func _physics_process(_delta: float) -> void:
 		pos[i] = p
 		rad[i] = e.radius
 		mass[i] = e.mass
+		if e.radius > HIT_BIG_RADIUS:
+			hit_big.append(e)
 		var key := (floori(p.x * inv) + 4096) * 8192 + (floori(p.y * inv) + 4096)
 		var cell: Variant = grid.get(key)
 		if cell == null:
 			grid[key] = [i]
 		else:
 			(cell as Array).append(i)
+	hit_grid = grid
 	_sep_parity = 1 - _sep_parity
 	for i in range(_sep_parity if n > 60 else 0, n, 2 if n > 60 else 1):
 		var p := pos[i]

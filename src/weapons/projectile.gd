@@ -1,6 +1,7 @@
 class_name Projectile
 extends Area2D
-## Havuzlanan oyuncu mermisi. Düşman Area2D'lerine örtüşmeyle çarpar.
+## Havuzlanan oyuncu mermisi. Düşmanlara WaveManager'ın paylaşılan ızgarasıyla çarpar (zombilerin fizik şekli yok);
+## harita objelerine (MapProp) fizik örtüşmesiyle.
 ## Delip geçme (pierce), alan patlaması (roket) ve menzil sonunda yok olmayı yönetir.
 
 var velocity: Vector2 = Vector2.ZERO
@@ -22,6 +23,8 @@ var _effects: Array = []
 var _family: StringName = &""
 var source: StringName = &"ranged"   ## taret mermileri &"turret" (başarım takibi)
 var _active: bool = false
+const HIT_RADIUS := 7.0
+static var _near: Array[Enemy] = []
 
 
 func _ready() -> void:
@@ -86,6 +89,23 @@ func _physics_process(delta: float) -> void:
 	var arena := Game.get_arena()
 	if arena and not arena.get_rect().grow(20.0).has_point(global_position):
 		_finish()
+		return
+	_check_enemies()
+
+
+## Izgara ile isabet: bu karede değdiği düşmanlar (en yakından uzağa; delip geçme sırası doğru olsun)
+func _check_enemies() -> void:
+	_near.clear()
+	WaveManager.enemies_near(global_position, HIT_RADIUS * scale.x, _near)
+	if _near.is_empty():
+		return
+	if _near.size() > 1:
+		var p := global_position
+		_near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return p.distance_squared_to(a.global_position) < p.distance_squared_to(b.global_position))
+	for e in _near:
+		if not _active:
+			return
+		_hit_enemy(e)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -101,7 +121,12 @@ func _on_area_entered(area: Area2D) -> void:
 			_finish()
 		return
 	var enemy := area as Enemy
-	if enemy == null or not enemy.is_alive or _hit.has(enemy.get_instance_id()):
+	if enemy:
+		_hit_enemy(enemy)
+
+
+func _hit_enemy(enemy: Enemy) -> void:
+	if not enemy.is_alive or _hit.has(enemy.get_instance_id()):
 		return
 	_hit[enemy.get_instance_id()] = true
 	if _aoe_radius > 0.0:

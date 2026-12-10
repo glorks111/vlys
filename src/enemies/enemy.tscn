@@ -18,3 +18,4 @@ script = ExtResource("2_shape")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_enemy")
+disabled = true

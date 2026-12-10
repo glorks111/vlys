@@ -93,5 +93,9 @@
   zehirli gölet; src/data_types/danger/*_mod.gd). Tüm kademeler yeniden ayarlandı + güç dengesi rampası (WaveConfig.danger_scaled:
   1. dalgada etkinin %55'i, 8. dalgada tamamı). Test: --danger=8. Ana menü sol altta her zaman REKLAMLARI KALDIR butonu
   (satın alma yoksa "yalnızca Play sürümü" uyarısı).
+- Performans 3 (kullanıcı: A34'te FPS düşüyor): asfalt zemin shader'ı artık DecalBake SubViewport'una bir kez çizilir
+  (eskiden her karede her pikselde ~50 gürültü); zombilerin fizik şekli kapalı, mermi isabeti WaveManager.hit_grid ızgarasıyla
+  (Projectile._check_enemies); MapProp.resolve düz dizilerle; mobilde Engine.max_fps=60 + max_physics_steps_per_frame=2;
+  otomatik grafik düşürmesi kaydedilir (sonraki açılışta düşük başlar). FPS göstergesi sağ üstte, duraklat tuşunun solunda.
 - SIRADAKİ: release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

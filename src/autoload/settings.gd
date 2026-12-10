@@ -39,6 +39,12 @@ func _ready() -> void:
 	if theme:
 		theme.default_font = UiFonts.UI
 	load_settings()
+	# Mobil: 60 FPS sınırı (A34 gibi 90/120 Hz ekranlarda oyun 120'de çizmeye çalışıp ısınıyor -> işlemci kısılıyor
+	# -> FPS düşüyor). Fizik geride kalınca kare başına en çok 2 adım: yavaş karede 4 adım hesaplayıp daha da
+	# yavaşlama (ölüm sarmalı) olmasın.
+	if OS.has_feature("mobile"):
+		Engine.max_fps = 60
+		Engine.max_physics_steps_per_frame = 2
 	_perf = GameArgs.has("--perf")
 	if GameArgs.has("--fps"):
 		show_fps = true
@@ -61,6 +67,7 @@ func load_settings() -> void:
 	if not (quality in ["auto", "high", "low"]):
 		quality = "auto"
 	show_fps = bool(cfg.get_value("graphics", "show_fps", show_fps))
+	_auto_dropped = bool(cfg.get_value("graphics", "auto_dropped", false))   # cihaz zayıfsa bir dahaki açılışta da düşük
 	if not (locale in SUPPORTED_LOCALES):
 		locale = "en"
 
@@ -76,6 +83,7 @@ func save_settings() -> void:
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("graphics", "quality", quality)
 	cfg.set_value("graphics", "show_fps", show_fps)
+	cfg.set_value("graphics", "auto_dropped", _auto_dropped)
 	cfg.save(PATH)
 
 
@@ -140,6 +148,7 @@ func _process(delta: float) -> void:
 				_auto_dropped = true
 				print("[Vlys] Otomatik grafik: FPS düşük (%.0f), düşük kaliteye geçildi" % fps)
 				_apply_quality()
+				save_settings()   # sonraki açılışlarda doğrudan düşük başla
 	if _perf:
 		_perf_t -= delta
 		if _perf_t <= 0.0:
@@ -167,19 +176,33 @@ func _log_perf() -> void:
 		enemies, MaterialPickup.all.size()])
 
 
+## FPS göstergesi: sağ üstte, duraklat tuşunun hemen solunda (sol üst köşe çentik/yuvarlak köşede kalıyordu).
+## Güvenli alan içinde durur; HUD ile aynı SafeAreaMargin kullanılır.
 func _update_fps_label() -> void:
 	if show_fps and _fps_label == null:
 		_fps_layer = CanvasLayer.new()
 		_fps_layer.layer = 120
 		add_child(_fps_layer)
+		var safe := SafeAreaMargin.new()
+		safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fps_layer.add_child(safe)
+		var root := Control.new()
+		root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		safe.add_child(root)
 		_fps_label = Label.new()
-		_fps_label.position = Vector2(8, 4)
-		_fps_label.add_theme_font_size_override("font_size", 20)
+		_fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_fps_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_fps_label.offset_left = -260
+		_fps_label.offset_right = -108   # duraklat tuşu 96 px + boşluk
+		_fps_label.offset_top = 4
+		_fps_label.offset_bottom = 40
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 26)
 		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		_fps_label.add_theme_constant_override("outline_size", 6)
+		_fps_label.add_theme_constant_override("outline_size", 7)
 		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fps_label.text = "-- FPS"
-		_fps_layer.add_child(_fps_label)
+		root.add_child(_fps_label)
 	elif not show_fps and _fps_label:
 		_fps_layer.queue_free()
 		_fps_layer = null
@@ -192,6 +215,8 @@ func set_option(key: String, value: Variant) -> void:
 		push_warning("Bilinmeyen ayar: %s" % key)
 		return
 	set(key, value)
+	if key == "quality":
+		_auto_dropped = false   # elle seçim otomatik düşürmeyi sıfırlar
 	apply()
 	save_settings()
 

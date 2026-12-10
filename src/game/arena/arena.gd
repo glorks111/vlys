@@ -121,12 +121,15 @@ func _rebuild_visuals() -> void:
 		MapTheme.Style.FOREST:
 			mat.set_shader_parameter("grass", 1.0)
 	ground.material = mat
-	_visual_root.add_child(ground)
 
-	# Performans: işaretler + detaylar (yüzlerce çokgen) bir SubViewport dokusuna BİR KEZ çizilir,
-	# sahnede tek sprite olarak görünür. Çok büyük haritalarda (doku sınırı) canlı çizime düşer.
+	# Performans: zemin shader'ı (piksel başına ~50 gürültü örneği) + işaretler + detaylar (yüzlerce çokgen)
+	# bir SubViewport dokusuna BİR KEZ çizilir, sahnede tek sprite olarak görünür. Eskiden zemin her karede
+	# ekranın her pikselinde yeniden hesaplanıyordu (yüksek çözünürlüklü telefonlarda GPU'yu en çok yoran şey).
+	# Çok büyük haritalarda (doku sınırı) canlı çizime düşer.
 	var holder: Node = _visual_root
-	if size.x <= 4096.0 and size.y <= 4096.0:
+	if size.x > 4096.0 or size.y > 4096.0:
+		_visual_root.add_child(ground)
+	else:
 		var vp := SubViewport.new()
 		vp.name = "DecalBake"
 		vp.size = Vector2i(ceili(size.x), ceili(size.y))
@@ -141,6 +144,7 @@ func _rebuild_visuals() -> void:
 		spr.material = PREMULT
 		_visual_root.add_child(spr)
 		holder = vp
+		vp.add_child(ground)   # en altta: zemin de dokuya bir kez çizilir
 
 	var marks := Node2D.new()
 	marks.name = "Marks"

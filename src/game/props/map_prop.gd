@@ -44,10 +44,30 @@ static func hit_sector(origin: Vector2, dir: Vector2, r: float, half_angle: floa
 
 
 ## Engelleyen nesnelerin dışına itilmiş konum (Enemy hareketi kullanır)
+## Performans: 250 zombi × her obje için yöntem çağrısı + global_position okuması zombi süresinin ~%30'uydu.
+## Engelleyen objelerin konum/yarıçapı fizik karesi başına bir kez düz dizilere alınır.
+static var _blk_pos := PackedVector2Array()
+static var _blk_rad := PackedFloat32Array()
+static var _blk_frame: int = -1
+
+
 static func resolve(pos: Vector2, r: float) -> Vector2:
-	for p in active:
-		if p.blocks and not p.broken:
-			pos = p.push_out(pos, r)
+	var f := Engine.get_physics_frames()
+	if f != _blk_frame:
+		_blk_frame = f
+		_blk_pos.clear()
+		_blk_rad.clear()
+		for p in active:
+			if p.blocks and not p.broken:
+				_blk_pos.append(p.global_position)
+				_blk_rad.append(p.radius)
+	for i in _blk_pos.size():
+		var c := _blk_pos[i]
+		var d := pos - c
+		var md := _blk_rad[i] + r
+		var l2 := d.length_squared()
+		if l2 < md * md:
+			pos = c + (d / sqrt(l2) if l2 > 0.0001 else Vector2.RIGHT) * md
 	return pos
 
 
