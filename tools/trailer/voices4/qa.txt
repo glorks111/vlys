@@ -26,3 +26,11 @@ l06 [0] 0.00 | Tamam. -> Tamam.
 l06 [1] 0.00 | sen de kendi evine teslim edersin, olur biter. ->  Sen de kendi evine teslim edersin. Olur biter.
 l07 [0] 0.00 | Ela? -> Ela?
 l09 [0] 0.08 | Isırıldın mı? ->  İsırıldın mı
+l10 [0] 0.11 | Ha... hayır. ->  Haa hayır.
+l04s [0] 0.01 | Söz. -> Söz.
+l31 [0] 0.00 | Yirmi dalga dediler. ->  "Yirmi dalga dediler
+l31 [1] 0.00 | Bunu söylemediler. ->  Bunu söylemediler.
+l37s [0] 0.00 | Abi?... Beni duyuyor musun? ->  Abi beni duyuyor musun?
+l40b [0] 0.00 | Önemi yok. ->  Önemi yok.
+l40b [1] 0.00 | Teslimat sürüyor. ->  Teslimat sürüyor.
+l12 [0] 0.01 | Elektrik değil bu, şebeke tamamen gitti, trafo merkezleri, uydu, hepsi aynı anda, bu fiziksel olarak, yani. ->  Elektrik değil bu. Şemek'e tamamen gitti. Trafo merkezleri uydu. Hepsi aynı anda bu fiziksel olarak yani.

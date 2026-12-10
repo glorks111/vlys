@@ -8,7 +8,7 @@ from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 import sherpa_onnx
 HERE = os.path.dirname(os.path.abspath(__file__))
 REFS, WD = sys.argv[1], sys.argv[2]
-ONLY = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else None
+ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 src = open(os.path.join(HERE, '..', 'voices3', 'gen.py'), encoding='utf-8').read()
 ns = {}; exec(src[src.index('LINES = {'):src.index('def lp_noise')], ns)
 LINES, PHONE, RADIO, MASK = ns['LINES'], ns['PHONE'], ns['RADIO'], ns['MASK']
@@ -43,8 +43,8 @@ def trim(y):
 def bandpass(y, lo, hi, fs): return sosfilt(butter(4, [lo, hi], btype='band', fs=fs, output='sos'), y)
 envf = os.path.join(HERE, 'env.json'); env_all = json.load(open(envf)) if os.path.exists(envf) else {}
 log = open(os.path.join(HERE, 'qa.txt'), 'a', encoding='utf-8')
-for lid, (who, mood, text) in LINES.items():
-    if ONLY and lid not in ONLY: continue
+for lid in (ONLY or list(LINES)):
+    who, mood, text = LINES[lid]
     ex, cfg, temp, lvl = MOOD[mood]
     ref = os.path.join(REFS, who + '.wav')
     model.prepare_conditionals(ref, exaggeration=ex)
