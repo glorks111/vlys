@@ -14,3 +14,9 @@ l17 [2] 0.04 | Mumları bensiz üflemem dedi. ->  Mumları bensiz yüflemem dedi
 l34 [0] 0.00 | Oğlum da senin yaşındaydı. ->  Oğlum da senin yaşındaydı.
 l34 [1] 0.00 | Bu sefer kapıya ben götüreceğim. ->  Bu sefer kapıya ben götüreceğim.
 l34 [2] 0.06 | Söz verdim. ->  Söz verdim.
+l02 [0] 0.00 | Ela, saat üç! ->  Ela saat 3.
+l02 [1] 0.03 | Sen niye uyumadın kız? ->  Sen niye uyumadın kız?
+l03 [0] 0.04 | Doğum günüm bitmesin diye. ->  doğum günün bitmesin diye
+l04 [0] 0.00 | Bitmez. -> Bitmez.
+l04 [1] 0.00 | Son bir teslimatım var, sonra eve. ->  Son bir teslimatım var. Sonra eve.
+l04 [2] 0.00 | Söz. -> Söz.
