@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Deadwave cine renderer</title>
+<style>
+@font-face { font-family: 'Anton'; src: url('../../assets/fonts/Anton-Regular.ttf'); }
+@font-face { font-family: 'BlackOps'; src: url('../../assets/fonts/BlackOpsOne-Regular.ttf'); }
+@font-face { font-family: 'Oswald'; src: url('../../assets/fonts/Oswald-SemiBold.ttf'); }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#out { display: block; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="out"></canvas>
+<script type="module" src="./cine.js"></script>
+</body>
+</html>

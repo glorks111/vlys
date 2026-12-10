@@ -118,7 +118,7 @@ async function mixAudio(cues, music, dur, videoPath, finalPath) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
     page.on('pageerror', e => console.log('[pageerror]', e.message));
     const q = ['film', 'cut', 'lang'].filter(k => args[k]).map(k => `&${k}=${args[k]}`).join('');
-    await page.goto(`http://127.0.0.1:${port}/tools/trailer/trailer.html?w=${w}&h=${h}${q}`);
+    await page.goto(`http://127.0.0.1:${port}/tools/trailer/${args.page || 'trailer'}.html?w=${w}&h=${h}${q}`);
     await page.waitForFunction(() => window.READY && window.renderFrame);
     await page.evaluate(() => window.READY);
     const DUR = await page.evaluate(() => window.DURATION);

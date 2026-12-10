@@ -50,17 +50,24 @@ for lid, (who, mood, text) in LINES.items():
     model.prepare_conditionals(ref, exaggeration=ex)
     # cümle/duraklama parçaları
     pieces = [p.strip() for p in re.split(r'(?<=[.?!…])\s+|\.\.\.', text) if p.strip(' .…')]
+    merged = []
+    for p in pieces:
+        if merged and len(norm(merged[-1])) == 1 and len(merged[-1]) <= 4: merged[-1] = merged[-1].rstrip('.') + '... ' + p
+        else: merged.append(p)
+    pieces = merged
     out = []
     for i, p in enumerate(pieces):
         t = p if p[-1] in '.?!' else p + '.'
         best = None
         for k in range(4 if len(t) > 3 else 2):
             torch.manual_seed(1000 * k + sum(map(ord, lid)) + i)
-            y = model.generate(t, language_id='tr', exaggeration=ex, cfg_weight=cfg, temperature=temp).squeeze(0).numpy()
+            try: y = model.generate(t, language_id='tr', exaggeration=ex, cfg_weight=cfg, temperature=temp).squeeze(0).numpy()
+            except Exception as err: print('hata', lid, t, err, flush=True); continue
             y = trim(y); h = hear(y) if len(norm(t)) > 1 else t
             sc = cer(t, h) + max(0, len(y) / SR - (len(t) * .11 + 1.0)) * .1
             if best is None or sc < best[0]: best = (sc, y, h)
             if sc < .05: break
+        if best is None: print('parça atlandı', lid, t, flush=True); continue
         print(f'{lid} [{i}] {best[0]:.2f} | {t} -> {best[2]}', file=log, flush=True)
         out.append(best[1])
         if i < len(pieces) - 1:

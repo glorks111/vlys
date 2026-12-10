@@ -20,3 +20,9 @@ l03 [0] 0.04 | Doğum günüm bitmesin diye. ->  doğum günün bitmesin diye
 l04 [0] 0.00 | Bitmez. -> Bitmez.
 l04 [1] 0.00 | Son bir teslimatım var, sonra eve. ->  Son bir teslimatım var. Sonra eve.
 l04 [2] 0.00 | Söz. -> Söz.
+l05a [0] 0.00 | Serçe parmak sözü mü? ->  Serçe parmak sözü mü?
+l05b [0] 0.05 | Serçe parmak sözü. ->  Serçe Parmak Sözü
+l06 [0] 0.00 | Tamam. -> Tamam.
+l06 [1] 0.00 | sen de kendi evine teslim edersin, olur biter. ->  Sen de kendi evine teslim edersin. Olur biter.
+l07 [0] 0.00 | Ela? -> Ela?
+l09 [0] 0.08 | Isırıldın mı? ->  İsırıldın mı
