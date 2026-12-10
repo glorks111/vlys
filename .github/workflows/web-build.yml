@@ -63,6 +63,8 @@ jobs:
           ~/godot/godot --headless --export-release "Web" build/web/vlys-$SHA.html 2>&1 | tee export.log
           test -f build/web/vlys-$SHA.wasm
           mv build/web/vlys-$SHA.html build/web/index.html
+          # oynanabilir reklam (marketing/playable): /playable/ + Google Ads zip + MRAID tek dosya (docs/REKLAM_KAMPANYASI.md)
+          python3 tools/build_playable.py build/web
           ls -la build/web
 
       - name: Android test imza anahtarı (önbellek)

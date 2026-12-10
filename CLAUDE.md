@@ -85,5 +85,8 @@
   elmas paketleri, Reklamsız +300 elmas (src/meta/products.gd; PlayBilling çok ürünlü + consumePurchase), kıyafetler
   (src/meta/cosmetics.gd; Market > KIYAFETLER / MAĞAZA). Play Console ürün kimlikleri: docs/SATIN_ALMA.md.
   Test: --iap-test --iap-auto=ID, --pass-xp=N --pass-premium --pass-test, --skin=ID, --all-skins, --starter-offer.
+- Kullanıcı edinme reklamları (docs/REKLAM_KAMPANYASI.md): oynanabilir reklam marketing/playable/index.html (tek dosya HTML5,
+  CI -> /playable/, deadwave_playable_google.zip (ExitApi), deadwave_playable_mraid.html; tools/build_playable.py),
+  video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
 - SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
