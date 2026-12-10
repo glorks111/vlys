@@ -88,5 +88,6 @@
 - Kullanıcı edinme reklamları (docs/REKLAM_KAMPANYASI.md): oynanabilir reklam marketing/playable/index.html (tek dosya HTML5,
   CI -> /playable/, deadwave_playable_google.zip (ExitApi), deadwave_playable_mraid.html; tools/build_playable.py),
   video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
-- SIRADAKİ: kullanıcı APK'da test reklamlarını onaylayınca test_mode=false; sonra release imzası/AAB + Google Play.
+- Kullanıcı APK test reklamlarını onayladı: data/ads/admob.cfg test_mode=false (GERÇEK reklamlar).
+- SIRADAKİ: release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
