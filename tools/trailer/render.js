@@ -141,6 +141,34 @@ async function mixAudio(cues, music, dur, videoPath, finalPath) {
       await mixAudio(cues, MUSIC, DUR, path.join(OUT, `video_${NAME}_${tag}.mp4`), path.join(OUT, `${NAME}_${tag}.mp4`));
       console.log('HAZIR:', tag); await page.close(); continue;
     }
+    if (!args.from && !args.to && !args['no-chunks']) { // parça parça render: kesilirse kaldığı yerden devam eder
+      const N = Math.round(DUR * FPS), CH = FPS * 10, segs = [];
+      const t0 = Date.now(); let done = 0;
+      for (let k = 0; k * CH < N; k++) {
+        const seg = path.join(OUT, 'seg', `${NAME}_${tag}_${FPS}_${String(k).padStart(3, '0')}.mp4`); segs.push(seg);
+        if (fs.existsSync(seg)) continue;
+        fs.mkdirSync(path.dirname(seg), { recursive: true });
+        const tmp = seg + '.part.mp4';
+        const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+        const fin = new Promise(r => ff.on('close', r));
+        for (let i = k * CH; i < Math.min(N, (k + 1) * CH); i++) {
+          const data = await page.evaluate(t => window.renderFrame(t), i / FPS);
+          const buf = Buffer.from(data.split(',')[1], 'base64');
+          if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+          done++;
+        }
+        ff.stdin.end(); await fin; fs.renameSync(tmp, seg);
+        console.log(`${tag} parça ${k + 1}/${Math.ceil(N / CH)}  ${((Date.now() - t0) / 1000 / done).toFixed(2)} sn/kare`);
+      }
+      const video = path.join(OUT, `video_${NAME}_${tag}.mp4`), list = path.join(OUT, 'seg', `${NAME}_${tag}.txt`);
+      fs.writeFileSync(list, segs.map(f => `file '${f}'`).join('\n'));
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', video]);
+      const cues = await page.evaluate(() => window.getCues());
+      fs.writeFileSync(path.join(OUT, `cues_${NAME}.json`), JSON.stringify(cues));
+      const final = path.join(OUT, `${NAME}_${tag}.mp4`);
+      await mixAudio(cues, MUSIC, DUR, video, final);
+      console.log('HAZIR:', final); await page.close(); continue;
+    }
     const from = +(args.from || 0), to = +(args.to || DUR);
     const n = Math.round((to - from) * FPS);
     const video = path.join(OUT, `video_${NAME}_${tag}.mp4`);
