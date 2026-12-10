@@ -35,6 +35,7 @@ var mass: float = 1.0
 var is_alive: bool = false
 var separation: Vector2 = Vector2.ZERO   ## WaveManager her fizik karesinde yazar
 var revived: bool = false   ## Tehlike 5: bir kez yeniden kalktı
+var mutant: bool = false    ## Tehlike 6: mutant (mor aura, güçlü, fazladan malzeme)
 var brain: BossBrain   ## yalnızca boss'larda
 var last_hit_source: StringName = &""   ## son vuran kaynak (öldürme sayaçları: yakın/ateşli/taret)
 
@@ -76,6 +77,7 @@ var _lunge_cd: float = 2.0
 func setup(p_data: EnemyData, hp_multiplier: float, damage_multiplier: float, speed_multiplier: float = 1.0) -> void:
 	data = p_data
 	revived = false
+	mutant = false
 	visual.lift = 0.0
 	last_hit_source = &""
 	max_hp = maxf(1.0, data.max_hp * hp_multiplier)
@@ -146,6 +148,17 @@ func _exit_tree() -> void:
 
 
 ## Elit ya da boss (ölüm patlaması, yeniden kalkmama vb. için)
+## Tehlike 6: mutant yap (can/hız/hasar artar, aura çizilir)
+func make_mutant(hp_mult: float, speed_mult: float, dmg_mult: float) -> void:
+	mutant = true
+	max_hp *= hp_mult
+	hp = max_hp
+	speed *= speed_mult
+	_damage_mult *= dmg_mult
+	contact_damage *= dmg_mult
+	queue_redraw()
+
+
 func is_elite() -> bool:
 	return data != null and (data.behavior == EnemyData.Behavior.ELITE or data.behavior == EnemyData.Behavior.BOSS)
 
@@ -617,8 +630,10 @@ func die() -> void:
 	var drop := data.drop_chance
 	if data.material_drop <= 3:   # sıradan zombi: ihtimal dalgayla azalır (1. dalga %100)
 		drop *= RunState.get_config().material_drop_chance(RunState.wave) * WaveManager.drop_scale
+	if mutant:   # risk = ödül: mutant her zaman ve fazladan malzeme bırakır
+		drop = 1.0
 	if Game.current and randf() < drop:
-		MaterialPickup.drop(global_position, data.material_drop, MATERIAL_SCENE, Game.current.pickups_root)
+		MaterialPickup.drop(global_position, data.material_drop + (1 if mutant else 0), MATERIAL_SCENE, Game.current.pickups_root)
 	Pools.despawn(self)
 
 
@@ -661,6 +676,12 @@ func _draw() -> void:
 	if brain:
 		brain.draw_all(self)   # boss uyarıları (can barı HUD'da)
 		return
+	if mutant:   # Tehlike 6: gövdenin altında mor zehirli aura
+		draw_set_transform(Vector2(0, radius * 0.55), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, radius * 1.55, Color(0.7, 0.2, 1.0, 0.22))
+		draw_circle(Vector2.ZERO, radius * 1.15, Color(0.8, 0.35, 1.0, 0.3))
+		draw_arc(Vector2.ZERO, radius * 1.55, 0.0, TAU, 28, Color(0.85, 0.45, 1.0, 0.85), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
 	if not is_elite():
 		return
 	if _state == AiState.WINDUP:

@@ -290,7 +290,7 @@ func surge_size(wave: int, danger: int) -> int:
 	if e > 0:
 		n += endless_surge_per_wave * float(e)
 		cap = endless_surge_max
-	return mini(roundi(n * get_danger(danger).spawn_rate_multiplier), cap)
+	return mini(roundi(n * danger_scaled(get_danger(danger).spawn_rate_multiplier, wave)), cap)
 
 
 func speed_multiplier(wave: int) -> float:
@@ -351,15 +351,30 @@ func max_danger() -> int:
 	return maxi(danger_levels.size() - 1, 0)
 
 
+## Tehlike çarpanı güç dengesine göre devreye girer: ilk dalgalarda oyuncu henüz zayıfken etkinin
+## %55'i, 8. dalgadan itibaren tamamı (yüksek kademe 1. dalgada anında öldürmesin; bkz. docs/TASARIM.md).
+const DANGER_RAMP_START := 0.55
+const DANGER_RAMP_FULL_WAVE := 8
+
+
+func danger_ramp(wave: int) -> float:
+	return clampf(DANGER_RAMP_START + (1.0 - DANGER_RAMP_START) * float(wave - 1) / float(DANGER_RAMP_FULL_WAVE - 1), DANGER_RAMP_START, 1.0)
+
+
+## Kademenin ham çarpanını dalgaya göre yumuşatır (1 + (m-1) × rampa)
+func danger_scaled(mult: float, wave: int) -> float:
+	return 1.0 + (mult - 1.0) * danger_ramp(wave)
+
+
 func hp_multiplier(wave: int, danger: int) -> float:
 	var w := float(wave - 1)
 	var m := 1.0 + hp_growth_linear * w + hp_growth_quadratic * w * w
-	return m * get_danger(danger).enemy_hp_multiplier * _endless_factor(wave)
+	return m * danger_scaled(get_danger(danger).enemy_hp_multiplier, wave) * _endless_factor(wave)
 
 
 func damage_multiplier(wave: int, danger: int) -> float:
 	var m := 1.0 + damage_growth_linear * float(wave - 1)
-	return m * get_danger(danger).enemy_damage_multiplier * _endless_factor(wave)
+	return m * danger_scaled(get_danger(danger).enemy_damage_multiplier, wave) * _endless_factor(wave)
 
 
 func spawn_rate(wave: int, danger: int) -> float:
@@ -368,7 +383,7 @@ func spawn_rate(wave: int, danger: int) -> float:
 	if e > 0:
 		cap = minf(max_spawn_rate + endless_spawn_rate_per_wave * float(e), endless_max_spawn_rate)
 	var r := minf(base_spawn_rate + spawn_rate_per_wave * (wave - 1), cap)
-	return r * spawn_bracket_multiplier(wave) * get_danger(danger).spawn_rate_multiplier
+	return r * spawn_bracket_multiplier(wave) * danger_scaled(get_danger(danger).spawn_rate_multiplier, wave)
 
 
 func xp_required(level: int) -> float:

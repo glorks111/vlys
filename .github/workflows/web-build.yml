@@ -360,6 +360,19 @@ jobs:
           grep -q "\[Vlys\] Dalga 11 bitti" smoke4.log || { echo "::error::11. dalga tamamlanamadı"; exit 1; }
           grep -q "\[Vlys\] Sürü geldi" smoke4.log || { echo "::error::Koşucu sürüsü gelmedi"; exit 1; }
 
+      - name: Duman testi 4b (Tehlike 8: mutant, kuşatma, son gün)
+        run: |
+          timeout 400 ~/godot/godot --headless --fixed-fps 60 --quit-after 5200 res://src/game/game.tscn -- --test-wave=6 --danger=8 --auto --god 2>&1 | tee smoke4b.log || true
+          grep "\[Vlys\]" smoke4b.log | grep -v "Test: level-up" | tail -40 || true
+          if grep -hE "^ERROR|SCRIPT ERROR|Parse Error|Invalid call|Invalid access|Invalid assignment|Cannot call|Nonexistent function|Failed loading" smoke4b.log | grep -v ERR_CANT_OPEN; then
+            echo "::error::Tehlike 8 testinde hata oluştu (yukarıya bakın)"
+            exit 1
+          fi
+          grep -q "\[Vlys\] Tehlike kademesi: 8" smoke4b.log || { echo "::error::Tehlike 8 ayarlanmadı"; exit 1; }
+          grep -q "\[Vlys\] Mutant zombi doğdu" smoke4b.log || { echo "::error::Mutant zombi doğmadı"; exit 1; }
+          grep -q "\[Vlys\] Kuşatma geldi" smoke4b.log || { echo "::error::Kuşatma sürüsü gelmedi"; exit 1; }
+          grep -q "\[Vlys\] Zehirli gölet" smoke4b.log || { echo "::error::Son Gün zehirli göleti oluşmadı"; exit 1; }
+
       - name: Duman testi 5 (boss'lar 8/12/16 + Sonsuz Mod 25/40 mutant ve ikili boss)
         run: |
           : > smoke5.log
@@ -472,6 +485,8 @@ jobs:
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --danger-step --shot=$S/danger.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 1000 res://src/game/game.tscn -- --test-wave=11 --danger=4 --god --shot=$S/night.png@900 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=9 --danger=8 --god --shot=$S/danger8.png@1250 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
             --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --shot=$S/achievements.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \

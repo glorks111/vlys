@@ -7,7 +7,7 @@ statlar `StatBlock` birimlerinde (yüzde statlarda 10 = %10).
 > yerine 5 hayatta kalan · tüm düşmanlar zombi türleri · arena koyu asfalt + barikatlı sınır.
 >
 > **Durum:** ✅ 20 dalga + Sonsuz Mod · ✅ 5 hayatta kalan + yetenekler · ✅ yeni silahlar + kanama/yanma/yavaşlatma ·
-> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri (data/danger/*.tres + DangerModifier) · ✅ Başarımlar + kilitler (data/achievements, Achievements autoload) · ✅ Boss'lar (5 ana + sonsuz mutantlar, bkz. Boss sistemi)
+> ✅ zombi türleri · ✅ asfalt arena · ✅ Tehlike Kademeleri 1-8 (data/danger/*.tres + DangerModifier) · ✅ Başarımlar + kilitler (data/achievements, Achievements autoload) · ✅ Boss'lar (5 ana + sonsuz mutantlar, bkz. Boss sistemi)
 
 | Eski düşman | Yeni zombi | Davranış |
 |---|---|---|
@@ -52,22 +52,28 @@ Efektler: **Kanama** 3 sn × 3 hasar/sn · **Yanma** 4 sn × 2 hasar/sn · **Yav
 
 ---
 
-## 2. Tehlike Kademeleri (0–5)
+## 2. Tehlike Kademeleri (1–8; 0 seçilemez)
 
 - 20. dalga bitince bir sonraki kademe açılır (herhangi bir karakterle).
 - Karakter bazında en yüksek kademe rozet olarak kartta görünür.
 - Kademeler **birikimlidir**: her kademe öncekilerin mekaniklerini de içerir.
+- **Güç dengesi rampası** (2026-12, kullanıcı: "8'e çıkar, güç dengesine göre baştan ayarla"): can/hasar/yoğunluk çarpanının
+  etkisi 1. dalgada %55, 8. dalgadan itibaren %100 (`WaveConfig.danger_scaled`). Oyuncu henüz silahsızken yüksek kademe
+  anında öldürmez; build oturdukça kademenin tam gücü gelir. Bot ölçümü: rampasız Tehlike 8'de bot 1-2. dalgada ölüyordu.
 
-| Kademe | İsim | Can / Hasar | Yoğunluk | Yeni mekanik |
-|---|---|---|---|---|
-| 0 | Sakin | %100 / %100 | ×1,0 | Temel oyun. 4/8/12/16. dalga boss'ları, 20. dalga final boss. |
-| 1 | Koşucular | +%10 / +%5 | ×1,05 | Koşucu zombi hızı **+%20**. Her 4. dalgada fazladan **sürü** (8–12 koşucu, tek noktadan). |
-| 2 | Asit | +%20 / +%10 | ×1,1 | **Asit Tüküren** (menzilli, 4. dalgadan itibaren). Düştüğü yere asit gölü: 3 sn, 0,5 sn'de 2 hasar. |
-| 3 | Patlayan Elitler | +%30 / +%20 | ×1,15 | 6, 12 ve 16. dalgalarda ek elit. **Patlayan Elit** ölünce 0,8 sn sonra 120 px patlama (5 hasar). Normal zombilerin %5'i ölünce küçük patlama. |
-| 4 | Gece | +%40 / +%25 | ×1,2 | 11–19 arası tek dalgalar **gece**: görüş 420 px ışık halesi. Doğma uyarısı 1,0 → 0,6 sn. Mağaza +%10. |
-| 5 | Kıyamet | +%55 / +%35 | ×1,3 | 20. dalgada **çift boss** (Kıyamet Lordu + Kasap Şefi, %75/%60 can); Kıyamet Lordu Tehlike 4-5'te klonunu da çağırır. Ölen zombilerin %8'i 1,5 sn sonra %50 canla **yeniden kalkar**. Altın rozet. |
+| Kademe | İsim | Can / Hasar | Yoğunluk | Malzeme | Mağaza | Elmas | Yeni mekanik |
+|---|---|---|---|---|---|---|---|
+| 1 | Koşucular | +%10 / +%5 | ×1,10 | +%3 | – | ×1,25 | Koşucu hızı **+%20**. Her 4. dalgada **sürü** (8–12 koşucu, tek noktadan). |
+| 2 | Asit | +%20 / +%10 | ×1,18 | +%6 | – | ×1,5 | **Asit Tüküren** sık; düştüğü yere asit gölü (3 sn, 0,5 sn'de 2 hasar). |
+| 3 | Patlayan Elitler | +%32 / +%17 | ×1,26 | +%9 | – | ×1,75 | 6/12/16'da ek elit; elit ölünce 0,8 sn sonra patlar, normallerin %5'i de. Doğma uyarısı ×0,85. |
+| 4 | Gece | +%45 / +%25 | ×1,34 | +%12 | +%5 | ×2 | 11–19 arası tek dalgalar **gece** (420 px ışık). Doğma uyarısı ×0,65. |
+| 5 | Kıyamet | +%60 / +%33 | ×1,42 | +%15 | +%10 | ×2,3 | 20. dalgada **çift boss**; ölen zombilerin %8'i yarı canla **yeniden kalkar**. |
+| 6 | Mutasyon | +%78 / +%42 | ×1,50 | +%18 | +%10 | ×2,65 | Sıradan zombilerin %12'si **mutant** (mor aura): can ×1,7, hız ×1,12, hasar ×1,2; her zaman +1 malzeme bırakır. |
+| 7 | Kuşatma | +%98 / +%52 | ×1,58 | +%21 | +%15 | ×3 | Her dalgada (kalan süre %55 ve %30) **iki yönden** aynı anda sürü (6 + dalga×0,45, en çok 16). Boss'lar %15 hızlı. |
+| 8 | Son Gün | +%120 / +%65 | ×1,66 | +%24 | +%20 | ×3,5 | **Tüm iyileşme −%35**; 4. dalgadan sonra ölen zombilerin %8'i zehirli gölet bırakır. |
 
-Malzeme düşme oranı kademe başına ×1,03 artar (ekonomi tıkanmasın).
+Malzeme çarpanı yükselen can × yoğunluğu kısmen dengeler (ekonomi tıkanmasın); asıl zorluk (can×yoğunluk/malzeme)
+1'de ×1,18, 5'te ×1,98, 8'de ×2,95. Sıralama skoru çarpanı 1 + 0,25 × (kademe − 1) → Tehlike 8'de ×2,75.
 Dalga içi artış (can/hasar/hız/yoğunluk) `wave_config.tres` ile korunur.
 
 ---

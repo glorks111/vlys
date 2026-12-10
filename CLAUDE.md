@@ -89,5 +89,9 @@
   CI -> /playable/, deadwave_playable_google.zip (ExitApi), deadwave_playable_mraid.html; tools/build_playable.py),
   video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
 - Kullanıcı APK test reklamlarını onayladı: data/ads/admob.cfg test_mode=false (GERÇEK reklamlar).
+- Bitti: Tehlike 1-8 (6 Mutasyon: mor auralı mutant zombi; 7 Kuşatma: iki yönden sürü + hızlı boss; 8 Son Gün: iyileşme -%35 +
+  zehirli gölet; src/data_types/danger/*_mod.gd). Tüm kademeler yeniden ayarlandı + güç dengesi rampası (WaveConfig.danger_scaled:
+  1. dalgada etkinin %55'i, 8. dalgada tamamı). Test: --danger=8. Ana menü sol altta her zaman REKLAMLARI KALDIR butonu
+  (satın alma yoksa "yalnızca Play sürümü" uyarısı).
 - SIRADAKİ: release imzası/AAB + Google Play.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

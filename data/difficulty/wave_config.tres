@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/danger/danger_3.tres" id="d3"]
 [ext_resource type="Resource" path="res://data/danger/danger_4.tres" id="d4"]
 [ext_resource type="Resource" path="res://data/danger/danger_5.tres" id="d5"]
+[ext_resource type="Resource" path="res://data/danger/danger_6.tres" id="d6"]
+[ext_resource type="Resource" path="res://data/danger/danger_7.tres" id="d7"]
+[ext_resource type="Resource" path="res://data/danger/danger_8.tres" id="d8"]
 
 [resource]
 script = ExtResource("1_wave")
@@ -38,7 +41,7 @@ damage_growth_linear = 0.1
 speed_growth_linear = 0.025
 max_speed_multiplier = 1.6
 endless_growth = 1.1
-danger_levels = Array[ExtResource("2_dl")]([ExtResource("d0"), ExtResource("d1"), ExtResource("d2"), ExtResource("d3"), ExtResource("d4"), ExtResource("d5")])
+danger_levels = Array[ExtResource("2_dl")]([ExtResource("d0"), ExtResource("d1"), ExtResource("d2"), ExtResource("d3"), ExtResource("d4"), ExtResource("d5"), ExtResource("d6"), ExtResource("d7"), ExtResource("d8")])
 leftover_material_carry = 1.0
 material_drop_start = 1.0
 material_drop_per_wave = 0.075

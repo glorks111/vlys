@@ -100,6 +100,8 @@ func _ready() -> void:
 	version.offset_right = -14
 	version.offset_bottom = -8
 	add_child(version)
+	if not Ads.ad_free():
+		add_child(_no_ads_button())
 
 	_intro(logo)
 	if NickDialog.needed():   # ilk açılış: sıralamada görünecek takma ad
@@ -162,21 +164,64 @@ func _chips() -> Control:
 			SaveManager.meta["market_tab"] = 4
 			SceneRouter.go_to(GameConst.SCENE_SHELTER))
 		box.add_child(sp)
-	if Ads.can_buy_ad_free():   # Reklamları Kaldır (satın alma); fiyat Play'den gelince görünür
-		var na := UiKit.button("", 18, Vector2(0, 38), Color("3f7a2a"))
-		na.pressed.connect(func() -> void:
-			UiSound.click()
-			Ads.buy_ad_free())
-		box.add_child(na)
-		var upd := func() -> void:
-			if not is_instance_valid(na):
-				return
-			na.visible = Ads.can_buy_ad_free() and Ads.ad_free_price() != ""
-			na.text = tr("NO_ADS_MENU").format({"p": Ads.ad_free_price()})
-		upd.call()
-		Ads.ad_free_changed.connect(upd)
-		na.tree_exiting.connect(func() -> void: Ads.ad_free_changed.disconnect(upd))
 	return outer
+
+
+## Sol alt: REKLAMLARI KALDIR (her zaman görünür; satın alma yoksa nedenini söyler)
+func _no_ads_button() -> Control:
+	var b := UiKit.button("", 20, Vector2(330, 74), Color("2f6a24"))
+	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var safe := DisplayServer.get_display_safe_area()
+	var inset := 26.0 + (8.0 if safe.position.x > 0 else 0.0)
+	b.offset_left = inset
+	b.offset_right = inset + 330
+	b.offset_top = -inset - 74
+	b.offset_bottom = -inset
+	# Sol: üstü çizili "AD" simgesi
+	var ic := Control.new()
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic.position = Vector2(12, 13)
+	ic.size = Vector2(48, 48)
+	ic.draw.connect(func() -> void:
+		var c := Vector2(24, 24)
+		ic.draw_circle(c, 23.0, Color("1a1418"))
+		ic.draw_circle(c, 20.0, Color("f4efe6"))
+		var f := UiFonts.UI if UiFonts.UI else ThemeDB.fallback_font
+		var w := f.get_string_size("AD", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		ic.draw_string(f, Vector2(24 - w * 0.5, 31), "AD", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("1a1418"))
+		ic.draw_arc(c, 20.0, 0.0, TAU, 32, Color("e0303a"), 5.0, true)
+		ic.draw_line(c + Vector2(-14, -14), c + Vector2(14, 14), Color("e0303a"), 5.0, true))
+	b.add_child(ic)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.position = Vector2(70, 6)
+	col.size = Vector2(250, 62)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 0)
+	b.add_child(col)
+	var t := UiKit.label(tr("NO_ADS_MENU_TITLE"), 24, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(t)
+	var sub := UiKit.label("", 17, Color("ffd76a"), HORIZONTAL_ALIGNMENT_LEFT)
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(sub)
+	var upd := func() -> void:
+		if not is_instance_valid(b):
+			return
+		b.visible = not Ads.ad_free()
+		var price := Ads.ad_free_price()
+		sub.text = tr("NO_ADS_MENU_SUB").format({"g": Products.NO_ADS_GEMS}) + (" · " + price if price != "" else "")
+	upd.call()
+	Ads.ad_free_changed.connect(upd)
+	b.tree_exiting.connect(func() -> void: Ads.ad_free_changed.disconnect(upd))
+	b.pressed.connect(func() -> void:
+		UiSound.click()
+		if Ads.iap_available():
+			Ads.buy_ad_free()
+		else:
+			Achievements.toast(tr("NO_ADS_TITLE"), tr("IAP_PLAY_ONLY")))
+	return b
 
 
 func _chip(text_value: String, gem: bool) -> Control:

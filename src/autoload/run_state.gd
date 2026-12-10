@@ -7,7 +7,7 @@ const WAVE_CONFIG: WaveConfig = preload("res://data/difficulty/wave_config.tres"
 var tutorial: bool = false   ## ilk açılış eğitimi bu run'da çalışıyor
 var is_active: bool = false
 var character_id: StringName = &""
-var danger: int = 1            ## Tehlike kademesi 1-5 (0 artık seçilemez) (data/danger/danger_<n>.tres)
+var danger: int = 1            ## Tehlike kademesi 1-8 (0 artık seçilemez) (data/danger/danger_<n>.tres)
 var map_id: String = "city":   ## harita teması (MapDB)
 	set(v):
 		map_id = v

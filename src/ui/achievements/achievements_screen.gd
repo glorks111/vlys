@@ -209,7 +209,7 @@ func _build_unlocks() -> void:
 			badge.draw_string(font, Vector2(-w * 0.5, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE))
 		dangers.append({"node": badge, "offset": Vector2.ZERO, "name": tr(d.name_key).get_slice("·", 1).strip_edges(),
 			"open": RunState.is_danger_unlocked(i), "how": tr("DANGER_LOCKED").format({"n": i - 1}) if i > 0 else ""})
-	_section(tr("UNLOCKS_DANGER"), dangers, 6)
+	_section(tr("UNLOCKS_DANGER"), dangers, 9)
 
 
 func _section(title: String, entries: Array, columns: int) -> void:

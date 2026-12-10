@@ -393,6 +393,7 @@ func heal(amount: float) -> void:
 		return
 	if character:
 		amount *= character.heal_multiplier
+	amount *= float(RunState.danger_rules().get("heal_mult", 1.0))   # Tehlike 8: Son Gün
 	var before := hp
 	hp = minf(hp + amount, max_hp)
 	Fx.text(global_position + Vector2(0, -60), "+%s" % _fmt_heal(hp - before), Color("6fe08a"))

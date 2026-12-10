@@ -24,12 +24,18 @@ DANGER_2,Danger 2 · Acid,Tehlike 2 · Asit
 DANGER_3,Danger 3 · Exploding Elites,Tehlike 3 · Patlayan Elitler
 DANGER_4,Danger 4 · Night,Tehlike 4 · Gece
 DANGER_5,Danger 5 · Apocalypse,Tehlike 5 · Kıyamet
+DANGER_6,Danger 6 · Mutation,Tehlike 6 · Mutasyon
+DANGER_7,Danger 7 · Siege,Tehlike 7 · Kuşatma
+DANGER_8,Danger 8 · The Last Day,Tehlike 8 · Son Gün
 DANGER_0_DESC,"The standard run. No extra mechanics.","Standart run. Ek mekanik yok."
 DANGER_1_DESC,"Runners are 20% faster. Every 4th wave a horde of runners rushes in from one side.","Koşan zombiler %20 daha hızlı. Her 4. dalgada tek yönden koşucu sürüsü gelir."
 DANGER_2_DESC,"Spitters are more common and their acid leaves burning pools on the ground.","Asit Tüküren'ler daha sık çıkar; tükürükleri yerde yakan asit gölleri bırakır."
 DANGER_3_DESC,"Extra elite waves. Elites explode shortly after death; some zombies too.","Ek elit dalgaları. Elitler ölünce kısa süre sonra patlar; bazı zombiler de."
-DANGER_4_DESC,"Odd waves after 10 are at night: you only see around your flashlight. Shorter spawn warnings, shop +10%.","10'dan sonraki tek dalgalar gece: yalnızca fenerinin etrafını görürsün. Doğma uyarısı kısa, mağaza +%10."
-DANGER_5_DESC,"Two giants in the final wave. Some fallen zombies rise again at half health.","Son dalgada iki dev gelir. Ölen zombilerin bir kısmı yarı canla yeniden kalkar."
+DANGER_4_DESC,"Odd waves after 10 are at night: you only see around your flashlight. Shorter spawn warnings, shop +5%.","10'dan sonraki tek dalgalar gece: yalnızca fenerinin etrafını görürsün. Doğma uyarısı kısa, mağaza +%5."
+DANGER_5_DESC,"Two giants in the final wave. Some fallen zombies rise again at half health. Shop +10%.","Son dalgada iki dev gelir. Ölen zombilerin bir kısmı yarı canla yeniden kalkar. Mağaza +%10."
+DANGER_6_DESC,"Some zombies spawn as purple-glowing MUTANTS: much tougher, faster and harder-hitting. They always drop extra materials.","Bazı zombiler mor parlayan MUTANT doğar: çok daha dayanıklı, hızlı ve sert vurur. Her zaman fazladan malzeme bırakır."
+DANGER_7_DESC,"Siege: twice every wave, hordes storm in from two sides at once. Bosses are 15% faster. Shop +15%.","Kuşatma: her dalgada iki kez, iki yönden aynı anda sürü saldırır. Boss'lar %15 hızlı. Mağaza +%15."
+DANGER_8_DESC,"The Last Day: all healing -35%, some fallen zombies leave toxic puddles. Shop +20%. Only legends survive.","Son Gün: tüm iyileşme -%35, ölen zombilerin bir kısmı zehirli gölet bırakır. Mağaza +%20. Yalnızca efsaneler sağ kalır."
 DANGER_STATS,"Enemy HP +{hp}% · Damage +{dmg}% · Density +{sp}% · Materials +{mat}%","Düşman canı +%{hp} · Hasar +%{dmg} · Yoğunluk +%{sp} · Malzeme +%{mat}"
 DANGER_CUMULATIVE,Includes all previous danger mechanics.,Önceki kademelerin tüm mekaniklerini içerir.
 DANGER_LOCKED,Finish wave 20 on Danger {n} to unlock,Açmak için Tehlike {n}'de 20. dalgayı bitir
@@ -592,6 +598,8 @@ NO_ADS_WAIT,Loading price...,Fiyat yükleniyor...
 NO_ADS_OWNED,Purchased: no ads,Satın alındı: reklam yok
 NO_ADS_RESTORE,RESTORE,GERİ YÜKLE
 NO_ADS_MENU,NO ADS {p},REKLAMSIZ {p}
+NO_ADS_MENU_TITLE,REMOVE ADS,REKLAMLARI KALDIR
+NO_ADS_MENU_SUB,+{g} gems gift,+{g} elmas hediye
 WEAPON_CLEAVER,Cleaver,Kasap Satırı
 WEAPON_DRILL,Power Drill,Matkap
 WEAPON_PITCHFORK,Pitchfork,Yaba

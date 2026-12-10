@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="DangerLevelData" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://src/data_types/danger/danger_level_data.gd" id="1_dl"]
+[ext_resource type="Script" path="res://src/data_types/danger/danger_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://src/data_types/danger/runner_rush_mod.gd" id="m0"]
+[ext_resource type="Script" path="res://src/data_types/danger/acid_pool_mod.gd" id="m1"]
+[ext_resource type="Script" path="res://src/data_types/danger/exploding_elite_mod.gd" id="m2"]
+[ext_resource type="Script" path="res://src/data_types/danger/night_mod.gd" id="m3"]
+[ext_resource type="Script" path="res://src/data_types/danger/double_boss_mod.gd" id="m4"]
+[ext_resource type="Script" path="res://src/data_types/danger/revive_mod.gd" id="m5"]
+[ext_resource type="Script" path="res://src/data_types/danger/mutation_mod.gd" id="m6"]
+[ext_resource type="Script" path="res://src/data_types/danger/siege_mod.gd" id="m7"]
+[ext_resource type="Script" path="res://src/data_types/danger/last_day_mod.gd" id="m8"]
+
+[sub_resource type="Resource" id="RunnerRush"]
+script = ExtResource("m0")
+
+[sub_resource type="Resource" id="AcidPool"]
+script = ExtResource("m1")
+
+[sub_resource type="Resource" id="ExplodingElite"]
+script = ExtResource("m2")
+
+[sub_resource type="Resource" id="Night"]
+script = ExtResource("m3")
+
+[sub_resource type="Resource" id="DoubleBoss"]
+script = ExtResource("m4")
+
+[sub_resource type="Resource" id="Revive"]
+script = ExtResource("m5")
+
+[sub_resource type="Resource" id="Mutation"]
+script = ExtResource("m6")
+
+[sub_resource type="Resource" id="Siege"]
+script = ExtResource("m7")
+
+[sub_resource type="Resource" id="LastDay"]
+script = ExtResource("m8")
+
+[resource]
+script = ExtResource("1_dl")
+level = 8
+name_key = "DANGER_8"
+desc_key = "DANGER_8_DESC"
+color = Color(0.92, 0.92, 0.96, 1)
+enemy_hp_multiplier = 2.2
+enemy_damage_multiplier = 1.65
+spawn_rate_multiplier = 1.66
+material_multiplier = 1.24
+shop_price_multiplier = 1.2
+telegraph_multiplier = 0.45
+elite_wave_chance = 0.4
+gem_reward_multiplier = 3.5
+modifiers = Array[ExtResource("2_mod")]([SubResource("RunnerRush"), SubResource("AcidPool"), SubResource("ExplodingElite"), SubResource("Night"), SubResource("DoubleBoss"), SubResource("Revive"), SubResource("Mutation"), SubResource("Siege"), SubResource("LastDay")])

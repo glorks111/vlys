@@ -3,7 +3,7 @@ extends Control
 ## Arayüz koddan kurulur (UiKit).
 
 const CARD_SIZE := Vector2(166, 196)   # 13 karakter: 7 sütun × 2 satır
-const DANGER_CARD_SIZE := Vector2(388, 196)
+const DANGER_CARD_SIZE := Vector2(300, 212)   ## 8 kademe: 4 + 4
 
 var _selected: CharacterData
 var _title: Label
@@ -172,7 +172,7 @@ func _show_dangers() -> void:
 	_clear()
 	_title.text = tr("SELECT_DANGER")
 	_next.visible = true
-	# Satırlar ortalı (5 kart: 3 + 2, alt satır sola yaslanmasın)
+	# Satırlar ortalı (8 kart: 4 + 4)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	var center := CenterContainer.new()
@@ -181,7 +181,7 @@ func _show_dangers() -> void:
 	var cfg := RunState.get_config()
 	var row: HBoxContainer = null
 	for i in range(cfg.min_danger(), cfg.danger_levels.size()):
-		if row == null or row.get_child_count() >= 3:
+		if row == null or row.get_child_count() >= 4:
 			row = HBoxContainer.new()
 			row.alignment = BoxContainer.ALIGNMENT_CENTER
 			row.add_theme_constant_override("separation", 14)
@@ -211,8 +211,10 @@ func _danger_card(d: DangerLevelData) -> Control:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(box)
 	box.add_child(_skulls(d))
-	box.add_child(UiKit.label(tr(d.name_key), 24, d.color if unlocked else Color("8a8090")))
-	var desc := UiKit.label(tr(d.desc_key) if unlocked else tr("DANGER_LOCKED").format({"n": d.level - 1}), 17,
+	var nm := UiKit.label(tr(d.name_key), 21, d.color if unlocked else Color("8a8090"))
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(nm)
+	var desc := UiKit.label(tr(d.desc_key) if unlocked else tr("DANGER_LOCKED").format({"n": d.level - 1}), 16,
 			Color("e8e0f0") if unlocked else Color("ff9a9a"))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -232,10 +234,10 @@ func _skulls(d: DangerLevelData) -> Control:
 	row.draw.connect(func() -> void:
 		var max_level := RunState.get_config().max_danger()
 		for i in max_level:
-			var p := Vector2(13.0 + i * 30.0, 13.0)
+			var p := Vector2(12.0 + i * 27.0, 13.0)
 			var on := i < d.level
-			row.draw_circle(p, 11.0, Color("1a1418"))
-			row.draw_circle(p, 8.5, d.color if on else Color("3a3440"))
+			row.draw_circle(p, 10.5, Color("1a1418"))
+			row.draw_circle(p, 8.0, d.color if on else Color("3a3440"))
 			if on:
 				row.draw_circle(p + Vector2(-3, -1), 2.2, Color("1a1418"))
 				row.draw_circle(p + Vector2(3, -1), 2.2, Color("1a1418"))

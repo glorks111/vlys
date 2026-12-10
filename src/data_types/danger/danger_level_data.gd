@@ -1,6 +1,6 @@
 class_name DangerLevelData
 extends Resource
-## Tehlike kademesi (0-5). data/danger/danger_<n>.tres
+## Tehlike kademesi (0-8; 0 seçilemez). data/danger/danger_<n>.tres
 ## Çarpanlar + o kademenin mekanikleri (DangerModifier). Kademeler birikimlidir:
 ## danger_3.tres, 1-2-3'ün modifier'larını birlikte içerir.
 

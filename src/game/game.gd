@@ -462,7 +462,7 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: ölümsüzlük açık")
 
 
-## --danger=<1-5>
+## --danger=<1-8>
 func _test_danger() -> int:
 	for arg in GameArgs.user():
 		if arg.begins_with("--danger="):
