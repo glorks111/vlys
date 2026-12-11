@@ -99,5 +99,7 @@
   (eskiden her karede her pikselde ~50 gürültü); zombilerin fizik şekli kapalı, mermi isabeti WaveManager.hit_grid ızgarasıyla
   (Projectile._check_enemies); MapProp.resolve düz dizilerle; mobilde Engine.max_fps=60 + max_physics_steps_per_frame=2;
   otomatik grafik düşürmesi kaydedilir (sonraki açılışta düşük başlar). FPS göstergesi sağ üstte, duraklat tuşunun solunda.
-- SIRADAKİ: release imzası/AAB + Google Play.
+- SIRADAKİ: release imzası/AAB + Google Play. Kullanıcı Play Console hesabını açınca haber verecek; ÖNCE 'başlayalım mı?' diye sor.
+- HATIRLAT: hesap açılınca ve para kazanmaya başlayınca docs/YAYIN_VE_VERGI.md listesini (W-8BEN, 20/B istisnası, ödeme bekletme,
+  imza anahtarı yedeği) kullanıcıya madde madde hatırlat. Kullanıcı açıkça istedi.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
