@@ -150,7 +150,7 @@ a{color:var(--mavi)}
 <main><div id="gt"></div><div id="liste"></div></main>
 <script>
 const V=__VERI__, GT=__GT__, XL="__EXCEL__";
-if(XL)document.getElementById('xl').innerHTML=' · <a href="'+XL+'">Excel indir</a>';
+if(XL)document.getElementById('xl').innerHTML=' · <a href="'+XL+'">Excel indir</a>'+(/; wv\)/.test(navigator.userAgent)?'':' · <a href="oran-analizi.apk">Android uygulaması (APK)</a>');
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yz=v=>v==null?'–':'%'+v;
 function rozet(p){const c=p>=90?'r90':p>=80?'r80':'r0';return `<span class="rozet ${c}">%${p}</span>`}

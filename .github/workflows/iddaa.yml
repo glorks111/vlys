@@ -58,6 +58,43 @@ jobs:
           cp iddaa/data/nesine/*.json.gz iddaa/site/arsiv/ 2>/dev/null || true
           ls -la iddaa/site | head
 
+      - name: Android imza anahtarı (önbellek)
+        # Aynı anahtar korunur ki yeni APK eskisinin üstüne kurulsun. Repoya konmaz.
+        uses: actions/cache@v4
+        with:
+          path: ~/oran-keystore
+          key: oran-analiz-keystore-v1
+
+      - name: Android APK derle (gradle'sız)
+        # WebView uygulaması: https://glorks111.github.io/vlys/iddaa/ sayfasını açar.
+        # İndirme: https://glorks111.github.io/vlys/iddaa/oran-analizi.apk
+        working-directory: iddaa/android
+        run: |
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          JAR=$ANDROID_HOME/platforms/$(ls $ANDROID_HOME/platforms | sort -V | tail -1)/android.jar
+          echo "build-tools: $BT  platform: $JAR"
+          KS=~/oran-keystore/oran.keystore
+          if [ ! -f "$KS" ]; then
+            mkdir -p ~/oran-keystore
+            keytool -genkeypair -keystore "$KS" -storepass oranpass -keypass oranpass -alias oran \
+              -dname "CN=Oran Analizi,C=TR" -keyalg RSA -keysize 2048 -validity 10000 > /dev/null 2>&1
+          fi
+          VC=$GITHUB_RUN_NUMBER
+          rm -rf out && mkdir -p out/gen out/obj out/dex
+          $BT/aapt2 compile --dir res -o out/res.zip
+          $BT/aapt2 link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml -R out/res.zip \
+            --java out/gen --min-sdk-version 24 --target-sdk-version 34 \
+            --version-code $VC --version-name "1.$VC" --auto-add-overlay
+          javac -source 11 -target 11 -nowarn -encoding UTF-8 -classpath "$JAR" -d out/obj \
+            $(find src out/gen -name '*.java')
+          $BT/d8 --lib "$JAR" --min-api 24 --release --output out/dex $(find out/obj -name '*.class')
+          (cd out/dex && zip -q -j ../base.apk classes.dex)
+          $BT/zipalign -f 4 out/base.apk out/aligned.apk
+          $BT/apksigner sign --ks "$KS" --ks-pass pass:oranpass --key-pass pass:oranpass \
+            --out ../site/oran-analizi.apk out/aligned.apk
+          $BT/apksigner verify --print-certs ../site/oran-analizi.apk | head -2
+          ls -la ../site/oran-analizi.apk
+
       - name: gh-pages/iddaa yayınla
         uses: peaceiris/actions-gh-pages@v4
         with:
