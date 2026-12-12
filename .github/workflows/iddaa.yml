@@ -1,0 +1,69 @@
+name: Oran eşleştirme analizi (iddaa)
+
+# Nesine bültenini + Avrupa oranlarını çeker, geçmiş maçlarla oran kombinasyonu eşleştirir,
+# sonucu gh-pages/iddaa/ altına yayınlar: https://glorks111.github.io/vlys/iddaa/
+# Nesine bülten anlık görüntüleri gh-pages/iddaa/arsiv/ altında birikir (kendi Nesine oran arşivimiz).
+on:
+  push:
+    branches-ignore: [gh-pages]
+    paths: ['iddaa/**', '.github/workflows/iddaa.yml']
+  schedule:
+    - cron: '17 5,11,16 * * *'   # TR saatiyle ~08:17, 14:17, 19:17 (yalnız varsayılan dalda çalışır)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iddaa-analiz
+  cancel-in-progress: true
+
+jobs:
+  analiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bağımlılıklar
+        run: pip install -r iddaa/requirements.txt
+
+      - name: Geçmiş oran arşivi önbelleği (football-data CSV)
+        uses: actions/cache@v4
+        with:
+          path: iddaa/data/fd
+          key: fd-${{ github.run_id }}
+          restore-keys: fd-
+
+      - name: Önceki Nesine arşivini al
+        run: |
+          mkdir -p iddaa/data/nesine /tmp/ghp
+          if git fetch --depth=1 origin gh-pages 2>/dev/null; then
+            git --work-tree=/tmp/ghp checkout FETCH_HEAD -- iddaa/arsiv 2>/dev/null && cp -n /tmp/ghp/iddaa/arsiv/* iddaa/data/nesine/ || echo "arşiv henüz yok"
+            git reset -q
+          fi
+          ls iddaa/data/nesine | wc -l
+
+      - name: Analiz
+        working-directory: iddaa
+        run: python -m oran tahmin --guncelle --geritest 1500 --cikti site
+
+      - name: Siteyi hazırla
+        run: |
+          mkdir -p iddaa/site/arsiv
+          cp iddaa/data/nesine/*.json.gz iddaa/site/arsiv/ 2>/dev/null || true
+          ls -la iddaa/site | head
+
+      - name: gh-pages/iddaa yayınla
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./iddaa/site
+          destination_dir: iddaa
+          keep_files: true
+          commit_message: 'iddaa analizi güncellendi'

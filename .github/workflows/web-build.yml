@@ -5,6 +5,8 @@ name: Web derlemesi (deneme linki)
 on:
   push:
     branches-ignore: [gh-pages]
+    # Oran analizi (iddaa/) değişiklikleri oyunu yeniden derletmesin; onu iddaa.yml yayınlar
+    paths-ignore: ['iddaa/**', '.github/workflows/iddaa.yml']
   workflow_dispatch:
 
 permissions:
@@ -352,6 +354,15 @@ jobs:
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/portrait.png@300 2>&1 | grep "\[Vlys\]" || true
           ls -la build/web/screens
+
+      - name: Oran analizi sayfasını koru (gh-pages/iddaa)
+        # force_orphan gh-pages'i sıfırlar; iddaa.yml'nin yayınladığı iddaa/ klasörü kaybolmasın
+        run: |
+          mkdir -p /tmp/ghp
+          if git fetch --depth=1 origin gh-pages 2>/dev/null; then
+            git --work-tree=/tmp/ghp checkout FETCH_HEAD -- iddaa 2>/dev/null && cp -r /tmp/ghp/iddaa build/web/iddaa || echo "iddaa/ yok"
+            git reset -q
+          fi
 
       - name: GitHub Pages'e yayınla
         uses: peaceiris/actions-gh-pages@v4

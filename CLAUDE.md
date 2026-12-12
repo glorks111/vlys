@@ -39,3 +39,9 @@
   FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız; test imza anahtarı Actions önbelleğinde, repoda değil; simge+açılış: tools/gen_icon.py -> icon.png, assets/icons, assets/splash.png; menüyle aynı kan ayı/silüet dili).
 - SIRADAKİ: ödüllü reklamlar (AdMob, gradle build gerekir), mağaza için release imzası/AAB.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
+
+## Oran eşleştirme analizi (iddaa/) — ayrı araç
+- Kullanıcının isteği: Nesine + Avrupa oranları, geçmiş maçlarla oran kombinasyonu eşleştirme, %90 sinyaller.
+- Python paketi iddaa/oran (README: iddaa/README.md). .gdignore ile Godot dışında; web-build iddaa/** değişikliğinde çalışmaz.
+- .github/workflows/iddaa.yml analiz edip gh-pages/iddaa/ altına yayınlar: https://glorks111.github.io/vlys/iddaa/
+  (web-build force_orphan yayınından önce gh-pages/iddaa klasörünü korur).
